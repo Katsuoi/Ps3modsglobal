@@ -516,6 +516,50 @@ document.addEventListener("DOMContentLoaded", async function() {
         renderPagina(true);
     }
 
+    // Busca por intenção: expressões comuns em PT/EN/ES convergem para conceitos
+    // encontrados nas descrições do catálogo, sem depender do nome exato do mod.
+    var INTENCOES_BUSCA = [
+        {p:["voar","voando","fly","flying","volar","volando","flight","vôo","vuelo"],k:["voar","voo","asas","flying","flight","levitar"]},
+        {p:["casar","casamento","marriage","marry","romance","casarse","boda","esposa","wife","husband"],k:["casamento","casar","marriage","marry","romance","esposa","marido","wife","husband"]},
+        {p:["seguidor","seguidores","companheiro","companheira","follower","followers","companion","companions","seguidor","seguidores","acompanante","acompanantes"],k:["seguidor","followers","companion","companheira","companheiro","npc","aliado"]},
+        {p:["curar","cura","healer","healing","heal","sanador","sanar","curandero"],k:["curar","cura","healer","healing","restoration","restauração","restauracao"]},
+        {p:["construir","construcao","build","building","construir","construccion","casa","house","home"],k:["casa","house","construir","build","construção","construcao","player home"]},
+        {p:["melhorar graficos","graficos","graphics","visuals","textures","texturas","mejorar graficos","grafico","gráficos"],k:["gráfico","graficos","graphics","visual","textura","texture","enb","lighting","iluminação","iluminacao"]},
+        {p:["armas","weapon","weapons","weaponry","armas nuevas","nuevas armas"],k:["arma","weapon","sword","espada","bow","arco","dagger","machado","axe"]},
+        {p:["armadura","armaduras","armor","armour","armors","armaduras nuevas"],k:["armadura","armor","armour","outfit","roupa","clothing","vestimenta"]},
+        {p:["magia","magias","spell","spells","magic","hechizo","hechizos"],k:["magia","spell","feitiço","feitico","magic","conjuration","destruction","restoration"]},
+        {p:["montaria","montarias","cavalo","cavalos","horse","horses","mount","mounts","caballo","caballos"],k:["cavalo","horse","montaria","mount","saddle"]},
+        {p:["mudar clima","clima","weather","rain","lluvia","chuva","snow","neve"],k:["clima","weather","chuva","rain","snow","neve","storm","tempestade"]},
+        {p:["furtividade","stealth","sneak","sigilo","sigilo"],k:["furtividade","stealth","sneak","invisible","invisibilidade"]},
+        {p:["dificuldade","difficulty","harder","easy","combate","combat","combate"],k:["combate","combat","damage","dano","difficulty","dificuldade","enemy","inimigo"]},
+        {p:["som","sons","sound","sounds","audio","musica","music","sonido"],k:["som","sound","audio","music","musica","música","voice","voz"]},
+        {p:["animacao","animations","animation","animaciones","movimento","movement"],k:["animacao","animation","movimento","movement","idle","walk","walking"]}
+    ];
+    function traduzirIntencaoBusca(query){
+        var q=normalizarBusca(query),extra=[];
+        if(!q)return "";
+        INTENCOES_BUSCA.forEach(function(group){
+            if(group.p.some(function(phrase){var normalized=normalizarBusca(phrase);return q===normalized||(" "+q+" ").indexOf(" "+normalized+" ")!==-1;})){
+                extra=extra.concat(group.k);
+            }
+        });
+        return normalizarBusca(q+" "+extra.join(" "));
+    }
+    function buscarPorDescricaoIntencao(query){
+        var translated=traduzirIntencaoBusca(query),tokens=translated.split(/\\s+/).filter(function(t){return t.length>2&&!/^(the|and|for|with|que|para|por|una|uno|los|las|del|das|dos)$/.test(t);});
+        if(!tokens.length)return [];
+        var source=(listaBase.length?listaBase:catalogoMods).slice();
+        return source.map(function(mod){
+            var desc=normalizarBusca([mod.descricao,mod.nome,mod.categoria,mod.categorias||[],mod.detalhesEspecificos||mod.detalhes||""].join(" "));
+            var hits=0,miss=0;
+            tokens.forEach(function(token){if(desc.split(/\\s+/).some(function(word){return palavrasEquivalentes(word,token)||word.indexOf(token)===0;}))hits++;else miss++;});
+            var score=hits/(hits+miss||1);
+            return {mod:mod,score:score,hits:hits};
+        }).filter(function(row){return row.hits>0&&row.score>=0.28;})
+          .sort(function(a,b){return b.score-a.score||b.hits-a.hits;})
+          .map(function(row){return row.mod;});
+    }
+
     function montarBuscaAvancada() {
         if (!containerLista) return;
         if (document.getElementById("busca-avancada")) return;
@@ -529,6 +573,11 @@ document.addEventListener("DOMContentLoaded", async function() {
             '<div class="busca-principal"><label for="ba-texto">Pesquisar mods</label>' +
             '<input id="ba-texto" type="search" placeholder="Nome, descrição ou autor..." autocomplete="off">' +
             '<button type="button" id="ba-filtrar">Pesquisar</button></div>' +
+            '<details class="busca-intencao"><summary>🔎 Busca por descrição <span>Pesquise o que você quer que o mod faça · PT / EN / ES</span></summary>' +
+            '<div class="busca-principal"><label for="ba-intencao">O que você quer que o mod faça?</label>' +
+            '<input id="ba-intencao" type="search" placeholder="Ex.: quero voar, novos seguidores, improve graphics..." autocomplete="off">' +
+            '<button type="button" id="ba-intencao-filtrar">Buscar por função</button></div>' +
+            '<p class="busca-info">Busca discreta e separada. Entende intenções comuns em português, inglês e espanhol, usando a descrição dos mods.</p></details>' +
             '<details class="filtros-avancados"><summary>Filtros avançados <span>Categoria, gênero e mais</span></summary>' +
             '<div class="filtros-grid">' +
             '<label>Categoria<select id="ba-cat"><option value="">Todas as categorias</option></select></label>' +
@@ -613,6 +662,14 @@ document.addEventListener("DOMContentLoaded", async function() {
             renderMods(result, containerLista);
         }
 
+        document.getElementById("ba-intencao-filtrar").onclick=function(){
+            var query=document.getElementById("ba-intencao").value.trim();
+            if(!query){document.getElementById("ba-info").textContent="Digite o que você quer que o mod faça.";return;}
+            var result=buscarPorDescricaoIntencao(query);
+            document.getElementById("ba-info").textContent=result.length+" mod(s) relacionado(s) à descrição. Os resultados mais próximos aparecem primeiro.";
+            renderMods(result,containerLista);
+        };
+        document.getElementById("ba-intencao").addEventListener("keydown",function(e){if(e.key==="Enter")document.getElementById("ba-intencao-filtrar").click();});
         document.getElementById("ba-filtrar").onclick = aplicarFiltroAvancado;
         document.getElementById("ba-limpar").onclick = function() {
             document.getElementById("ba-texto").value = "";
