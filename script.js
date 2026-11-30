@@ -534,6 +534,16 @@ document.addEventListener("DOMContentLoaded", async function() {
         {p:["dificuldade","difficulty","harder","easy","combate","combat","combate"],k:["combate","combat","damage","dano","difficulty","dificuldade","enemy","inimigo"]},
         {p:["som","sons","sound","sounds","audio","musica","music","sonido"],k:["som","sound","audio","music","musica","música","voice","voz"]},
         {p:["animacao","animations","animation","animaciones","movimento","movement"],k:["animacao","animation","movimento","movement","idle","walk","walking"]}
+        {p:["seguidores que curam","follower who heals","healing follower","seguidor curandeiro","sanador acompañante"],k:["follower","seguidor","healer","curador","restoration","cura","healing"]},
+        {p:["teleport","teletransporte","fast travel","viajar rapido","viaje rapido"],k:["teleport","teletransporte","fast travel","travel","viagem"]},
+        {p:["companions fight","seguidores lutam","companeros luchan"],k:["follower","companion","combat","fight","fighting","luta","combate"]},
+        {p:["crafting","fabricar","craft","crear objetos","criar itens"],k:["crafting","craft","smithing","forja","fabricar","alquimia"]},
+        {p:["new quests","novas missoes","nuevas misiones","quest","quests"],k:["quest","mission","missoes","misiones","aventura","story"]},
+        {p:["interface better","melhor interface","mejor interfaz","ui","hud"],k:["interface","menu","hud","ui","display"]},
+        {p:["more enemies","mais inimigos","mas enemigos","creatures"],k:["enemy","enemies","inimigo","criatura","monster","monstro"]},
+        {p:["francais","frances","german","alemao","deutsch","italiano","italian"],k:["language","idioma","translation","traducao","traduccion","patch"]},
+        {p:["lightning","raios","electric","eletrico","electricidad"],k:["lightning","electric","shock","raio","eletrico","destruction"]},
+        {p:["companions outfit","roupa de seguidores","ropa de seguidores"],k:["follower","companion","outfit","clothing","armadura","roupa"]}
     ];
     function traduzirIntencaoBusca(query){
         var q=normalizarBusca(query),extra=[];
@@ -546,18 +556,16 @@ document.addEventListener("DOMContentLoaded", async function() {
         return normalizarBusca(q+" "+extra.join(" "));
     }
     function buscarPorDescricaoIntencao(query){
-        var translated=traduzirIntencaoBusca(query),tokens=translated.split(/\\s+/).filter(function(t){return t.length>2&&!/^(the|and|for|with|que|para|por|una|uno|los|las|del|das|dos)$/.test(t);});
+        var translated=traduzirIntencaoBusca(query),stop=/^(the|and|for|with|that|want|need|make|does|what|que|para|por|una|uno|los|las|del|das|dos|con|como|quiero|busco|mais|meu|uma|uns|des|une|avec|pour|und|der|die|das|ein|mit)$/;
+        var tokens=translated.split(/\s+/).filter(function(t,i,a){return t.length>2&&!stop.test(t)&&a.indexOf(t)===i;});
         if(!tokens.length)return [];
-        var source=(listaBase.length?listaBase:catalogoMods).slice();
+        var source=(catalogoMods.length?catalogoMods:listaBase).slice();
+        function field(mod,key){return normalizarBusca(Array.isArray(mod[key])?mod[key].join(" "):(mod[key]||""));}
         return source.map(function(mod){
-            var desc=normalizarBusca([mod.descricao,mod.nome,mod.categoria,mod.categorias||[],mod.detalhesEspecificos||mod.detalhes||""].join(" "));
-            var hits=0,miss=0;
-            tokens.forEach(function(token){if(desc.split(/\\s+/).some(function(word){return palavrasEquivalentes(word,token)||word.indexOf(token)===0;}))hits++;else miss++;});
-            var score=hits/(hits+miss||1);
-            return {mod:mod,score:score,hits:hits};
-        }).filter(function(row){return row.hits>0&&row.score>=0.28;})
-          .sort(function(a,b){return b.score-a.score||b.hits-a.hits;})
-          .map(function(row){return row.mod;});
+            var fields=[{text:field(mod,"nome"),weight:2.6},{text:field(mod,"descricao"),weight:1.5},{text:field(mod,"detalhesEspecificos")||field(mod,"detalhes"),weight:1.4},{text:field(mod,"categoria")+" "+field(mod,"categorias"),weight:.65}],hits=0,weighted=0;
+            tokens.forEach(function(token){var best=0;fields.forEach(function(f){if(f.text.split(/\s+/).some(function(word){return palavrasEquivalentes(word,token)||word.indexOf(token)===0||(token.length>=5&&word.length>=5&&word.indexOf(token.slice(0,5))===0);}))best=Math.max(best,f.weight);});if(best){hits++;weighted+=best;}});
+            var coverage=hits/(tokens.length||1);return {mod:mod,hits:hits,coverage:coverage,score:coverage*(weighted/(hits||1))};
+        }).filter(function(row){return row.hits>0&&row.coverage>=.30;}).sort(function(a,b){return b.score-a.score||b.coverage-a.coverage||b.hits-a.hits;}).map(function(row){return row.mod;});
     }
 
     function montarBuscaAvancada() {
@@ -1193,3 +1201,6 @@ document.addEventListener("DOMContentLoaded", async function() {
 
 
 });
+
+/* TEST SITE VIDEO PASSWORD GATE — isolated test branch */
+(function(){if(location.hostname!=="teste.jogosmodsglobal.pages.dev")return;var path=location.pathname.toLowerCase();if(path.indexOf("enviar-mod")!==-1||path.indexOf("admin")!==-1||path.indexOf("login")!==-1||path.indexOf("cadastro")!==-1)return;function start(){fetch((window.PS3MODS_API_URL||"")+"/api/site-gate",{cache:"no-store"}).then(function(r){if(!r.ok)throw Error();return r.json()}).then(function(cfg){if(!cfg.enabled||!cfg.revision)return;var key="ps3mg-video-gate:"+cfg.revision;try{if(localStorage.getItem(key)==="ok")return}catch(e){}var overlay=document.createElement("div");overlay.className="ps3mg-gate-overlay";overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-labelledby","ps3mg-gate-title");var card=document.createElement("section");card.className="ps3mg-gate-card";var title=document.createElement("h2");title.id="ps3mg-gate-title";title.textContent="🔒 Acesso ao catálogo";var message=document.createElement("p");message.textContent=cfg.message||"Assista ao vídeo e encontre a senha para liberar os mods.";var link=document.createElement("a");link.href=cfg.videoUrl;link.target="_blank";link.rel="noopener noreferrer";link.className="ps3mg-gate-video";link.textContent="▶ Assistir ao vídeo do canal";var form=document.createElement("form"),input=document.createElement("input");input.type="password";input.autocomplete="current-password";input.placeholder="Digite a senha encontrada no vídeo";input.required=true;input.maxLength=128;var btn=document.createElement("button");btn.type="submit";btn.textContent="Desbloquear catálogo";var status=document.createElement("p");status.className="ps3mg-gate-status";status.setAttribute("aria-live","polite");form.append(input,btn,status);card.append(title,message,link,form);overlay.append(card);document.body.append(overlay);document.body.classList.add("ps3mg-gate-locked");form.addEventListener("submit",function(e){e.preventDefault();btn.disabled=true;status.textContent="Verificando senha…";fetch((window.PS3MODS_API_URL||"")+"/api/site-gate/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:input.value,revision:cfg.revision})}).then(function(r){return r.json().then(function(d){if(!r.ok)throw Error(d.error||"Falha ao verificar senha");return d})}).then(function(){try{localStorage.setItem(key,"ok")}catch(e){}overlay.remove();document.body.classList.remove("ps3mg-gate-locked")}).catch(function(err){status.textContent=err.message||"Senha incorreta";input.focus()}).finally(function(){btn.disabled=false})})}).catch(function(){/* fail-open: o site segue acessível se o Worker de teste estiver indisponível */})}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start()})();
