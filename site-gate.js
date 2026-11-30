@@ -9,7 +9,7 @@
       .then(function (response) { if (!response.ok) throw new Error("Não foi possível consultar o bloqueio"); return response.json(); })
       .then(function (cfg) {
         if (!cfg.enabled || !cfg.revision) return;
-        var key = "ps3mg-video-gate:" + cfg.revision;
+        var key = "ps3mg-video-gate-v2:" + cfg.revision;
         try { if (localStorage.getItem(key) === "ok") return; } catch (e) {}
         var style = document.createElement("style");
         style.textContent = ".ps3mg-gate-overlay{position:fixed;z-index:2147483000;inset:0;display:grid;place-items:center;padding:18px;background:rgba(4,8,15,.96);backdrop-filter:blur(8px)}.ps3mg-gate-card{box-sizing:border-box;width:min(100%,460px);padding:25px;border:1px solid #38485e;border-radius:18px;background:#141d2a;color:#f2f5fa;box-shadow:0 22px 70px #0009;font-family:system-ui,sans-serif}.ps3mg-gate-card h2{margin:0 0 12px;color:#e8ca8c;font-size:23px}.ps3mg-gate-card p{line-height:1.55;color:#c1ccdc}.ps3mg-gate-video{display:block;margin:18px 0;padding:13px;text-align:center;border-radius:9px;background:#e3c17b;color:#141923;font-weight:800;text-decoration:none}.ps3mg-gate-card input{box-sizing:border-box;width:100%;padding:13px;border:1px solid #40536c;border-radius:8px;background:#0b121b;color:#fff}.ps3mg-gate-card button{width:100%;margin-top:10px;padding:13px;border:0;border-radius:8px;background:#7dbfe8;color:#07111b;font-weight:800}.ps3mg-gate-status{min-height:20px;font-size:13px}body.ps3mg-gate-locked{overflow:hidden}";
