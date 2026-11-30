@@ -533,7 +533,7 @@ document.addEventListener("DOMContentLoaded", async function() {
         {p:["furtividade","stealth","sneak","sigilo","sigilo"],k:["furtividade","stealth","sneak","invisible","invisibilidade"]},
         {p:["dificuldade","difficulty","harder","easy","combate","combat","combate"],k:["combate","combat","damage","dano","difficulty","dificuldade","enemy","inimigo"]},
         {p:["som","sons","sound","sounds","audio","musica","music","sonido"],k:["som","sound","audio","music","musica","música","voice","voz"]},
-        {p:["animacao","animations","animation","animaciones","movimento","movement"],k:["animacao","animation","movimento","movement","idle","walk","walking"]}
+        {p:["animacao","animations","animation","animaciones","movimento","movement"],k:["animacao","animation","movimento","movement","idle","walk","walking"]},
         {p:["seguidores que curam","follower who heals","healing follower","seguidor curandeiro","sanador acompañante"],k:["follower","seguidor","healer","curador","restoration","cura","healing"]},
         {p:["teleport","teletransporte","fast travel","viajar rapido","viaje rapido"],k:["teleport","teletransporte","fast travel","travel","viagem"]},
         {p:["companions fight","seguidores lutam","companeros luchan"],k:["follower","companion","combat","fight","fighting","luta","combate"]},
