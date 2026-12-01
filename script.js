@@ -755,7 +755,7 @@ document.addEventListener("DOMContentLoaded", async function() {
             hosts.forEach(function(host) {
                 var a = document.createElement("a");
                 a.textContent = label;
-                a.href = (host.classList.contains("categorias-grid") ? "index.html?categoria=" : "mods/index.html?categoria=") + encodeURIComponent(label);
+                a.href = (host.classList.contains("categorias-grid") && !host.classList.contains("home-categories-grid") ? "index.html?categoria=" : "mods/index.html?categoria=") + encodeURIComponent(label);
                 host.appendChild(a);
             });
             known[key] = true;
