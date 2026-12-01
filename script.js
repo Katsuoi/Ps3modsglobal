@@ -388,10 +388,10 @@ document.addEventListener("DOMContentLoaded", async function() {
 
                 if (a.closest(".categorias-grid")) {
                     var zeroClass = qtd === 0 ? " zero" : "";
-                    var imageKey = String(base || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").trim().toLocaleLowerCase("pt-BR"), categoryImage = "";
+                    var imageKey = String(base || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLocaleLowerCase("pt-BR"), categoryImage = "";
                     for (var ci = 0; ci < catalogoMods.length && !categoryImage; ci++) {
                         var cm = catalogoMods[ci], cmCats = [cm.categoria].concat(Array.isArray(cm.categorias) ? cm.categorias : []);
-                        if (cmCats.some(function(v){return String(v || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").trim().toLocaleLowerCase("pt-BR") === imageKey;})) categoryImage = (cm.imagensCategorias || {})[imageKey] || "";
+                        if (cmCats.some(function(v){return String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLocaleLowerCase("pt-BR") === imageKey;})) categoryImage = (cm.imagensCategorias || {})[imageKey] || "";
                     }
                     var thumb = categoryImage ? '<img class="categoria-thumb" src="' + categoryImage.replace(/&/g,"&amp;").replace(/"/g,"&quot;") + '" alt="" loading="lazy" decoding="async">' : '<span class="categoria-thumb categoria-thumb-empty" aria-hidden="true">✦</span>';
                     a.innerHTML = '<span class="categoria-card-inner">' + thumb + '<span class="categoria-card-text"><span class="cat-nome">' + base + '</span><span class="cat-badge' + zeroClass + '">' + qtd + ' mod' + (qtd === 1 ? '' : 's') + '</span></span></span>';
