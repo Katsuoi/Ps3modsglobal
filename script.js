@@ -81,7 +81,7 @@ document.addEventListener("DOMContentLoaded", async function() {
     var categoryMetaRecord = (overrideData.items || {})["999999999"] || {};
     function parseCategoryJson(value, fallback) { try { var parsed=JSON.parse(value||""); return parsed && typeof parsed==="object" ? parsed : fallback; } catch(e) { return fallback; } }
     window.PS3MODS_CATEGORY_NAMES = Array.isArray(parseCategoryJson(categoryMetaRecord.categoryNamesJson, [])) ? parseCategoryJson(categoryMetaRecord.categoryNamesJson, []) : [];
-    window.PS3MODS_CATEGORY_IMAGES = parseCategoryJson(categoryMetaRecord.categoryImagesJson, {});
+    var categoryImageJson=""; for(var ci=1;ci<=8;ci++) categoryImageJson+=categoryMetaRecord["categoryImagesJson"+ci]||""; window.PS3MODS_CATEGORY_IMAGES = parseCategoryJson(categoryImageJson, {});
     if (typeof mods !== "undefined") {
         Object.keys(overrideData.items || {}).forEach(function(id) {
             var target = mods.find(function(item) { return Number(item.id) === Number(id); });
