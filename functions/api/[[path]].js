@@ -7,8 +7,15 @@ export async function onRequest(context) {
   const browserOrigin = incoming.headers.get("Origin");
 
   // The public proxy only accepts browser requests originating from the new site.
-  if (browserOrigin && browserOrigin !== TRUSTED_SITE_ORIGIN) {
-    return Response.json({ error: "Origem não autorizada" }, { status: 403 });
+  if (browserOrigin) {
+    let allowedPreview = false;
+    try {
+      const originUrl = new URL(browserOrigin);
+      allowedPreview = originUrl.protocol === "https:" && originUrl.hostname.endsWith(".jogosmodsglobal.pages.dev");
+    } catch {}
+    if (browserOrigin !== TRUSTED_SITE_ORIGIN && !allowedPreview) {
+      return Response.json({ error: "Origem não autorizada" }, { status: 403 });
+    }
   }
 
   const sourceUrl = new URL(incoming.url);
