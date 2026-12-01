@@ -20,9 +20,111 @@ seoMeta('meta[property="og:url"]',"content",seoUrl);
 if(m.imagem)seoMeta('meta[property="og:image"]',"content",new URL(m.imagem, "https://jogosmodsglobal.pages.dev/").href);
 var canonical=document.head.querySelector('link[rel="canonical"]');if(!canonical){canonical=document.createElement("link");canonical.rel="canonical";document.head.appendChild(canonical);}canonical.href=seoUrl;
 var schema=document.createElement("script");schema.type="application/ld+json";schema.id="community-mod-seo-schema";schema.textContent=JSON.stringify({"@context":"https://schema.org","@type":"SoftwareApplication","name":m.nome,"description":seoDescription,"applicationCategory":"Game","operatingSystem":"PlayStation 3","url":seoUrl,"image":m.imagem||undefined,"author":{"@type":"Organization","name":"Jogos Mods Global"}});document.head.appendChild(schema);
-detail.appendChild(el("h1","",m.nome));var detailCount=el("span","download-count");detailCount.setAttribute("data-download-count","");detailCount.setAttribute("data-mod-id",m.id);setCommunityCount(detailCount,m.id,window.PS3MODS_DOWNLOAD_COUNTS||{});detail.appendChild(detailCount);communityCountsPromise.then(function(data){setCommunityCount(detailCount,m.id,data.counts||{});});var detailUpdatedAt=m.downloadUpdatedAt?Date.parse(m.downloadUpdatedAt):0;if(detailUpdatedAt&&Date.now()-detailUpdatedAt<7*24*60*60*1000&&Date.now()>=detailUpdatedAt){var detailBadge=el("span","badge-mod-atualizado","ATUALIZADO");detailBadge.title="Link de download atualizado nos últimos 7 dias";detail.appendChild(detailBadge);}if(m.is18){var adult=el("div","badge-18","+18 • CONTEÚDO ADULTO");adult.style.cssText="display:inline-block;margin:0 0 14px;padding:7px 12px;border-radius:7px;background:#8f2638;color:#fff;font-size:13px;font-weight:800";detail.appendChild(adult);}var im=el("img","community-cover");im.src=m.imagem;im.alt=m.nome;detail.appendChild(im);detail.appendChild(el("p","community-desc",m.descricao));if(m.videoYoutube&&/^[A-Za-z0-9_-]{11}$/.test(String(m.videoYoutube))){var videoTitle=el("h2","","Vídeo do mod");var videoBox=el("div","community-video");videoBox.style.cssText="position:relative;width:100%;max-width:800px;aspect-ratio:16/9;margin:18px auto;border-radius:12px;overflow:hidden;background:#080d14";var frame=document.createElement("iframe");frame.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(m.videoYoutube);frame.title="Vídeo do mod "+(m.nome||"");frame.loading="lazy";frame.referrerPolicy="strict-origin-when-cross-origin";frame.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";frame.allowFullscreen=true;frame.style.cssText="position:absolute;inset:0;width:100%;height:100%;border:0";videoBox.appendChild(frame);detail.append(videoTitle,videoBox);}var rows=[["Categoria",m.categoria],["Também aparece em",Array.isArray(m.categorias)?m.categorias.filter(function(c){return c!==m.categoria}).join(", "):""],["Autor",m.autor],["Versão",m.versao],["Compatibilidade",m.compatibilidade],["Tipo",m.tipo],["Forjável",m.forjavel],["Corpo",m.corpo],["Quantidade",m.quantidade],["Escola",m.escola],["Custo",m.custo],["Vendedor",m.vendedor],["Localização",m.localizacao],["Classe",m.classe],["Gênero",m.genero],["Casamento",m.casamento],["Data",m.data]];var table=el("table","tabela-mod");rows.forEach(function(row){if(row[1]){var tr=el("tr"),a=el("td","",row[0]),b=el("td","",row[1]);tr.appendChild(a);tr.appendChild(b);table.appendChild(tr)}});detail.appendChild(table);var gate=el("div","download-gate");gate.style.cssText="margin:22px 0;padding:16px;border:1px solid #344055;border-radius:10px;background:#101722";var token=localStorage.getItem("ps3member")||"";async function unlock(){try{if(!token){gate.innerHTML="";gate.appendChild(el("p","","Entre na sua conta para liberar os downloads."));var login=el("a","download","Entrar / Criar perfil");login.href="membro.html";gate.appendChild(login);return;}var me=await fetch(API+"/api/auth/me",{headers:{"Authorization":"Bearer "+token}});if(!me.ok)throw Error("Sessão expirada");var res=await fetch(API+"/api/mods/"+encodeURIComponent(m.id)+"/downloads",{headers:{"Authorization":"Bearer "+token}}),data=await res.json();if(!res.ok)throw Error(data.error||"Não foi possível liberar os downloads");gate.innerHTML="";(data.downloads||[]).forEach(function(x){var a=el("a","download",x.nome||"Download");a.setAttribute("data-monetag-download","1");a.setAttribute("data-mod-id",m.id);a.href=x.link;a.target="_blank";a.rel="noopener noreferrer";a.style.display="inline-block";a.style.margin="6px 8px 6px 0";gate.appendChild(a)});if(!data.downloads||!data.downloads.length)gate.textContent="Nenhum download disponível.";}catch(e){gate.innerHTML="";gate.appendChild(el("p","",e.message));var login=el("a","download","Fazer login novamente");login.href="membro.html";gate.appendChild(login)}}detail.appendChild(gate);unlock();
+var shell=el("div","community-detail-layout");
+var heading=el("header","detail-heading");
+var headingTop=el("div","detail-heading-top");
+headingTop.appendChild(el("span","detail-eyebrow","JOGOS MODS GLOBAL  /  COMUNIDADE"));
+var categoryChip=el("span","detail-category-chip",m.genero==="Ambos"?"Armaduras (F/M)":(m.categoria||"Mod"));
+headingTop.appendChild(categoryChip);
+heading.appendChild(headingTop);
+heading.appendChild(el("h1","",m.nome||"Mod sem nome"));
+var headingMeta=el("div","detail-heading-meta");
+var detailCount=el("span","detail-download-count");
+detailCount.setAttribute("data-download-count","");
+detailCount.setAttribute("data-mod-id",m.id);
+setCommunityCount(detailCount,m.id,window.PS3MODS_DOWNLOAD_COUNTS||{});
+headingMeta.appendChild(detailCount);
+communityCountsPromise.then(function(data){setCommunityCount(detailCount,m.id,data.counts||{});});
+var detailUpdatedAt=m.downloadUpdatedAt?Date.parse(m.downloadUpdatedAt):0;
+if(detailUpdatedAt&&Date.now()-detailUpdatedAt<7*24*60*60*1000&&Date.now()>=detailUpdatedAt){var detailBadge=el("span","badge-mod-atualizado","DOWNLOAD ATUALIZADO");detailBadge.title="Link de download atualizado nos últimos 7 dias";headingMeta.appendChild(detailBadge);}
+if(m.is18){var adult=el("span","badge-18","18+  CONTEÚDO ADULTO");headingMeta.appendChild(adult);}
+heading.appendChild(headingMeta);
+shell.appendChild(heading);
+
+var hero=el("section","detail-hero");
+var visual=el("div","detail-visual");
+var coverButton=el("button","detail-cover-button");
+coverButton.type="button";
+coverButton.setAttribute("aria-label","Ampliar imagem principal de "+(m.nome||"mod"));
+var im=el("img","community-cover");
+im.src=m.imagem||"";
+im.alt=m.nome||"Imagem do mod";
+im.loading="eager";
+im.decoding="async";
+im.fetchPriority="high";
+im.onerror=function(){this.style.visibility="hidden";};
+coverButton.appendChild(im);
+var enlarge=el("span","detail-image-hint","⌕  Ampliar imagem");
+coverButton.appendChild(enlarge);
+visual.appendChild(coverButton);
+coverButton.addEventListener("click",function(){openCommunityLightbox(m.imagem,m.nome||"Imagem do mod");});
+hero.appendChild(visual);
+
+var summary=el("div","detail-summary");
+summary.appendChild(el("span","detail-section-kicker","SOBRE ESTE MOD"));
+summary.appendChild(el("p","community-desc",m.descricao||"Sem descrição informada."));
+var quick=el("div","detail-quick-facts");
+[
+["AUTOR",m.autor||"Não informado"],
+["VERSÃO",m.versao||"Não informada"],
+["COMPATIBILIDADE",m.compatibilidade||"Skyrim Legendary Edition (PS3)"],
+["PUBLICADO EM",m.data||"Não informada"]
+].forEach(function(row){var fact=el("div","detail-fact");fact.appendChild(el("span","detail-fact-label",row[0]));fact.appendChild(el("strong","detail-fact-value",row[1]));quick.appendChild(fact);});
+summary.appendChild(quick);
+hero.appendChild(summary);
+shell.appendChild(hero);
+
+var gate=el("section","community-download-panel");
+var downloadHead=el("div","download-panel-head");
+var downloadTitle=el("div","download-panel-title");
+downloadTitle.appendChild(el("span","detail-section-kicker","PRONTO PARA JOGAR?"));
+downloadTitle.appendChild(el("h2","","Arquivos para download"));
+downloadTitle.appendChild(el("p","","Entre na sua conta para liberar os links deste mod."));
+downloadHead.appendChild(downloadTitle);
+var downloadIcon=el("span","download-panel-icon","↓");
+downloadIcon.setAttribute("aria-hidden","true");
+downloadHead.appendChild(downloadIcon);
+gate.appendChild(downloadHead);
+var downloadActions=el("div","community-download-actions");
+downloadActions.setAttribute("aria-live","polite");
+gate.appendChild(downloadActions);
+var token=localStorage.getItem("ps3member")||"";
+function showDownloadLogin(message){downloadActions.innerHTML="";downloadActions.appendChild(el("p","download-login-message",message||"Faça login para acessar os arquivos deste mod."));var login=el("a","download-login-button","Entrar ou criar perfil");login.href="membro.html";downloadActions.appendChild(login);}
+async function unlockCommunityDownloads(){
+try{
+if(!token){showDownloadLogin();return;}
+var me=await fetch(API+"/api/auth/me",{headers:{"Authorization":"Bearer "+token}});
+if(!me.ok)throw Error("Sua sessão expirou. Entre novamente para liberar os downloads.");
+var res=await fetch(API+"/api/mods/"+encodeURIComponent(m.id)+"/downloads",{headers:{"Authorization":"Bearer "+token}});
+var data=await res.json();
+if(!res.ok)throw Error(data.error||"Não foi possível liberar os downloads.");
+downloadActions.innerHTML="";
+(data.downloads||[]).forEach(function(x,index){var a=el("a","community-download-button");a.setAttribute("data-monetag-download","1");a.setAttribute("data-mod-id",m.id);a.href=x.link;a.target="_blank";a.rel="noopener noreferrer";var number=el("span","download-button-number",String(index+1).padStart(2,"0"));var name=el("span","download-button-name",x.nome||"Download");var arrow=el("span","download-button-arrow","↗");a.append(number,name,arrow);downloadActions.appendChild(a);});
+if(!data.downloads||!data.downloads.length)downloadActions.appendChild(el("p","download-login-message","Nenhum arquivo de download foi cadastrado para este mod."));
+}catch(e){showDownloadLogin(e.message||"Não foi possível liberar os downloads.");}
+}
+shell.appendChild(gate);
+
+var detailsRows=[
+["Categoria",m.categoria],["Outras categorias",Array.isArray(m.categorias)?m.categorias.filter(function(c){return c!==m.categoria}).join(", "):""],
+["Tipo",m.tipo],["Forjável",m.forjavel],["Corpo",m.corpo],["Quantidade",m.quantidade],["Escola",m.escola],
+["Custo",m.custo],["Vendedor",m.vendedor],["Localização",m.localizacao],["Classe",m.classe],["Gênero",m.genero],["Casamento",m.casamento]
+].filter(function(row){return row[1]!==undefined&&row[1]!==null&&String(row[1]).trim()!==""&&String(row[1])!=="N/A";});
+if(detailsRows.length){var detailsSection=el("section","detail-specs");var sectionHead=el("div","detail-section-heading");sectionHead.appendChild(el("span","detail-section-kicker","DETALHES"));sectionHead.appendChild(el("h2","","Informações do mod"));detailsSection.appendChild(sectionHead);var specs=el("dl","detail-spec-grid");detailsRows.forEach(function(row){var item=el("div","detail-spec");item.appendChild(el("dt","",row[0]));item.appendChild(el("dd","",String(row[1])));specs.appendChild(item);});detailsSection.appendChild(specs);shell.appendChild(detailsSection);}
+
+if(m.videoYoutube&&/^[A-Za-z0-9_-]{11}$/.test(String(m.videoYoutube))){var videoSection=el("section","detail-video-section");var videoTitle=el("div","detail-section-heading");videoTitle.appendChild(el("span","detail-section-kicker","ASSISTA ANTES DE INSTALAR"));videoTitle.appendChild(el("h2","","Veja o mod em ação"));videoSection.appendChild(videoTitle);var videoBox=el("div","community-video");var frame=document.createElement("iframe");frame.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(m.videoYoutube);frame.title="Vídeo do mod "+(m.nome||"");frame.loading="lazy";frame.referrerPolicy="strict-origin-when-cross-origin";frame.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";frame.allowFullscreen=true;videoBox.appendChild(frame);videoSection.appendChild(videoBox);shell.appendChild(videoSection);}
+
+detail.appendChild(shell);
+unlockCommunityDownloads();
+
+function openCommunityLightbox(src,alt){
+if(!src)return;
+var dialog=document.getElementById("community-image-lightbox");
+if(!dialog){dialog=document.createElement("dialog");dialog.id="community-image-lightbox";dialog.className="community-image-lightbox";var close=el("button","lightbox-close","×");close.type="button";close.setAttribute("aria-label","Fechar imagem");var image=el("img","lightbox-image");image.alt="";dialog.append(close,image);close.addEventListener("click",function(){dialog.close();});dialog.addEventListener("click",function(event){if(event.target===dialog)dialog.close();});document.body.appendChild(dialog);}
+var imageNode=dialog.querySelector("img");imageNode.src=src;imageNode.alt=alt||"Imagem do mod";if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","");
+}
 if(Array.isArray(m.translationPatches)&&m.translationPatches.length){var patchStyle=document.createElement('style');patchStyle.textContent='.translation-patches{margin:24px 0;padding:18px;border:1px solid #344956;border-radius:13px;background:#101922}.translation-patches h2{margin:0 0 5px;color:#b8edf0}.translation-patches .patch-subtitle{color:#9eabba;font-size:12px;margin:0 0 14px}.translation-patch-card{padding:13px;margin:9px 0;border:1px solid #344956;border-radius:10px;background:#0b141d}.translation-patch-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.translation-patch-head strong{color:#eaf3f5}.translation-patch-meta{color:#9eabba;font-size:12px;line-height:1.7;margin:8px 0}.translation-patch-install{white-space:pre-wrap;color:#c4ceda;font-size:12px;line-height:1.6;margin:8px 0}.translation-patch-card a{display:inline-block;margin-top:4px}';document.head.appendChild(patchStyle);var patchSection=el('section','translation-patches');patchSection.appendChild(el('h2','','🌐 Traduções e patches'));patchSection.appendChild(el('p','patch-subtitle','Baixe o mod original acima e, se quiser, aplique apenas o patch do idioma desejado.'));var langLabels={'pt-BR':'🇧🇷 Português (Brasil)','en':'🇺🇸 English','es':'🇪🇸 Español','fr':'🇫🇷 Français','de':'🇩🇪 Deutsch','it':'🇮🇹 Italiano','ja':'🇯🇵 日本語','ru':'🇷🇺 Русский','zh':'🇨🇳 中文','pl':'🇵🇱 Polski','other':'🌐 Outro idioma'};m.translationPatches.forEach(function(p){if(!p||!/^https?:\/\//i.test(String(p.link||'')))return;var card=el('article','translation-patch-card'),head=el('div','translation-patch-head');head.appendChild(el('strong','',(langLabels[p.language]||'🌐 '+String(p.language||'Tradução'))));if(p.version)head.appendChild(el('span','badge-mod-atualizado','Patch '+p.version));card.appendChild(head);var meta=[];if(p.compatibleVersion)meta.push('Compatível com mod '+p.compatibleVersion);if(p.size)meta.push('Tamanho: '+p.size);if(p.author)meta.push('Tradutor: '+p.author);if(p.updatedAt){var date=new Date(p.updatedAt);if(!isNaN(date.getTime()))meta.push('Atualizado: '+date.toLocaleDateString('pt-BR'))}if(meta.length)card.appendChild(el('p','translation-patch-meta',meta.join(' · ')));if(p.instructions)card.appendChild(el('p','translation-patch-install','Instalação: '+p.instructions));var link=el('a','download','Baixar patch '+(langLabels[p.language]||p.language||'tradução'));link.href=p.link;link.target='_blank';link.rel='noopener noreferrer';link.setAttribute('download','');card.appendChild(link);patchSection.appendChild(card)});detail.appendChild(patchSection);}
-if(m.galeria&&m.galeria.length){detail.appendChild(el("h2","","Galeria"));var gal=el("div","community-gallery");m.galeria.forEach(function(src){var im=el("img");im.src=src;im.alt=m.nome;im.loading="lazy";gal.appendChild(im)});detail.appendChild(gal)}}
+if(m.galeria&&m.galeria.length){var gallerySection=el("section","detail-gallery-section");var galleryHead=el("div","detail-section-heading");galleryHead.appendChild(el("span","detail-section-kicker","CAPTURAS DO JOGO"));galleryHead.appendChild(el("h2","","Galeria de imagens"));galleryHead.appendChild(el("p","","Toque em uma imagem para ampliar."));gallerySection.appendChild(galleryHead);var gal=el("div","community-gallery");m.galeria.forEach(function(src,index){var button=el("button","community-gallery-item");button.type="button";button.setAttribute("aria-label","Ampliar imagem "+(index+1));var im=el("img");im.src=src;im.alt=(m.nome||"Mod")+" — imagem "+(index+1);im.loading="lazy";im.decoding="async";button.appendChild(im);button.appendChild(el("span","gallery-zoom","↗"));button.addEventListener("click",function(){openCommunityLightbox(src,im.alt);});gal.appendChild(button)});gallerySection.appendChild(gal);shell.appendChild(gallerySection);}}
 }).catch(function(e){
  console.warn("PS3ModsGlobal community API:",e);
  var detail=document.getElementById("community-detail");
