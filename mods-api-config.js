@@ -2,6 +2,7 @@
 // O GitHub Pages antigo continua falando diretamente com o Worker até a migração ser validada.
 (function(){
   var host = window.location.hostname;
-  var isNewPages = host === "jogosmodsglobal.pages.dev";
-  window.PS3MODS_API_URL = isNewPages ? "" : "https://ps3modsglobal-community-api.madarauchiha76189.workers.dev";
+  var isPagesDomain = host === "jogosmodsglobal.pages.dev" || host.endsWith(".jogosmodsglobal.pages.dev");
+  // Em Pages, use o proxy same-origin. A branch de testes aponta para a API de teste.
+  window.PS3MODS_API_URL = isPagesDomain ? "" : "https://ps3modsglobal-community-api.madarauchiha76189.workers.dev";
 })();
