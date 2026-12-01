@@ -76,6 +76,12 @@ document.addEventListener("DOMContentLoaded", async function() {
     }));
     // Aplica os dados administrativos em memória, sem uma segunda espera de rede.
     var overrideData = results[1] || {items: {}};
+    // Metadados globais das categorias ficam num registro reservado do catálogo legado.
+    // Isso permite compartilhar nomes e capas sem alterar os mods existentes.
+    var categoryMetaRecord = (overrideData.items || {})["999999999"] || {};
+    function parseCategoryJson(value, fallback) { try { var parsed=JSON.parse(value||""); return parsed && typeof parsed==="object" ? parsed : fallback; } catch(e) { return fallback; } }
+    window.PS3MODS_CATEGORY_NAMES = Array.isArray(parseCategoryJson(categoryMetaRecord.categoryNamesJson, [])) ? parseCategoryJson(categoryMetaRecord.categoryNamesJson, []) : [];
+    window.PS3MODS_CATEGORY_IMAGES = parseCategoryJson(categoryMetaRecord.categoryImagesJson, {});
     if (typeof mods !== "undefined") {
         Object.keys(overrideData.items || {}).forEach(function(id) {
             var target = mods.find(function(item) { return Number(item.id) === Number(id); });
@@ -727,6 +733,10 @@ document.addEventListener("DOMContentLoaded", async function() {
                 }
             });
         });
+        (window.PS3MODS_CATEGORY_NAMES || []).forEach(function(label) {
+            label=String(label||"").trim(); var key=chaveCanonicaCategoria(label);
+            if(label&&key&&!categorias[key]) categorias[key]=label;
+        });
         Object.keys(categorias).sort(function(a,b) { return categorias[a].localeCompare(categorias[b], "pt-BR"); }).forEach(function(key) {
             if (known[key]) return;
             var label = categorias[key];
@@ -737,6 +747,14 @@ document.addEventListener("DOMContentLoaded", async function() {
                 host.appendChild(a);
             });
             known[key] = true;
+        });
+        hosts.forEach(function(host) {
+            host.querySelectorAll('a[href*="categoria="]').forEach(function(a) {
+                try {
+                    var name=new URL(a.href,location.href).searchParams.get("categoria"), image=(window.PS3MODS_CATEGORY_IMAGES||{})[chaveCanonicaCategoria(name)];
+                    if(image){a.classList.add("has-category-image");a.style.setProperty("--category-image",'url("'+String(image).replace(/["\\]/g,"")+'")');}
+                } catch(e) {}
+            });
         });
     }
     adicionarCategoriasComunidade();
@@ -867,10 +885,14 @@ document.addEventListener("DOMContentLoaded", async function() {
 
             var capa = document.getElementById("capa");
             if (capa) {
-                capa.src = mod.imagem;
+                var coverCandidates=[mod.imagem].concat(Array.isArray(mod.galeria)?mod.galeria:[]).filter(function(v,i,a){return v&&a.indexOf(v)===i;});
+                var coverIndex=0;
+                function setNextCover(){if(coverIndex>=coverCandidates.length){capa.classList.add("cover-unavailable");return;}capa.src=coverCandidates[coverIndex++];}
                 capa.alt = mod.nome;
-                capa.loading = "lazy";
+                capa.loading = "eager";
                 capa.decoding = "async";
+                capa.onerror = setNextCover;
+                setNextCover();
             }
 
             var countLabel = document.getElementById("mod-download-count");
