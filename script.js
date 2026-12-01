@@ -1,3 +1,15 @@
+function jmgImageUrl(value) {
+    var raw=String(value||"").trim();
+    if(!raw)return "";
+    if(/^https?:\/\//i.test(raw)) {
+        var preview=location.hostname!=="jogosmodsglobal.pages.dev" && location.hostname.endsWith(".jogosmodsglobal.pages.dev");
+        if(preview) raw=raw.replace(/^https:\/\/ps3modsglobal-community-api\.madarauchiha76189\.workers\.dev\/media\//i,"https://ps3modsglobal-community-api-test.madarauchiha76189.workers.dev/media/");
+        return raw;
+    }
+    if(raw.charAt(0)==="/")return raw;
+    return new URL(raw.replace(/^(?:\.\.\/)+/,"").replace(/^\.\//,""),location.origin+"/").href;
+}
+
 (function(){if(document.querySelector('script[data-ps3-notifications]'))return;var s=document.createElement("script");s.src="/notifications.js?v=20261123-1";s.defer=true;s.setAttribute("data-ps3-notifications","1");document.head.appendChild(s);})();
 // Cache público curto para que a troca entre páginas não espere a API a cada visita.
 function ps3modsCachedJson(path, key, fallback) {
@@ -829,7 +841,7 @@ document.addEventListener("DOMContentLoaded", async function() {
                 setMeta('meta[property="og:description"]', "content", description);
                 setMeta('meta[property="og:type"]', "content", "article");
                 setMeta('meta[property="og:url"]', "content", pageUrl);
-                var imagePath = String(item.imagem || "../imagens/Preview.jpg").replace(/^\.\.\//, "");
+                var imagePath = jmgImageUrl(item.imagem || "/imagens/Preview.jpg");
                 setMeta('meta[property="og:image"]', "content", new URL(imagePath, "https://jogosmodsglobal.pages.dev/").href);
                 var canonical = document.head.querySelector('link[rel="canonical"]');
                 if (!canonical) { canonical = document.createElement("link"); canonical.rel = "canonical"; document.head.appendChild(canonical); }
@@ -892,7 +904,7 @@ document.addEventListener("DOMContentLoaded", async function() {
 
             var capa = document.getElementById("capa");
             if (capa) {
-                var coverCandidates=[mod.imagem].concat(Array.isArray(mod.galeria)?mod.galeria:[]).filter(function(v,i,a){return v&&a.indexOf(v)===i;});
+                var coverCandidates=[mod.imagem].concat(Array.isArray(mod.galeria)?mod.galeria:[]).filter(function(v,i,a){return v&&a.indexOf(v)===i;}).map(jmgImageUrl);
                 var coverIndex=0;
                 function setNextCover(){if(coverIndex>=coverCandidates.length){capa.classList.add("cover-unavailable");return;}capa.src=coverCandidates[coverIndex++];}
                 capa.alt = mod.nome;
@@ -1053,8 +1065,8 @@ document.addEventListener("DOMContentLoaded", async function() {
     var destaques = document.getElementById("destaques");
     if (destaques && typeof mods !== "undefined") {
         destaques.innerHTML = "";
-        mods.slice().sort(function(a, b) { return (Number(downloadCounts[String(b.id)] || 0) - Number(downloadCounts[String(a.id)] || 0)) || (Number(b.id) - Number(a.id)); }).slice(0, 8).forEach(function(mod) {
-            var img = String(mod.imagem || "").replace("../", "");
+        catalogoMods.slice().sort(function(a, b) { return (Number(downloadCounts[String(b.id)] || 0) - Number(downloadCounts[String(a.id)] || 0)) || (Number(b.id) - Number(a.id)); }).slice(0, 8).forEach(function(mod) {
+            var img = jmgImageUrl(mod.imagem);
             destaques.innerHTML +=
                 '<div class="card-home">' +
                 '<img src="' + img + '" alt="' + mod.nome + '" loading="lazy" decoding="async">' +
@@ -1062,7 +1074,7 @@ document.addEventListener("DOMContentLoaded", async function() {
                 '<h3>' + mod.nome + '</h3>' +
                 '<p>' + String(mod.descricao || "").substring(0, 70) + '...</p>' +
                 '<span class="download-count" data-download-count data-mod-id="' + mod.id + '">↓ ' + formatarContagemDownloads(downloadCounts[String(mod.id)] || 0) + ' downloads</span>' +
-                '<a class="download" href="mods/mod.html?id=' + mod.id + '">VER MOD</a>' +
+                '<a class="download" href="' + (mod.__community ? '/mod-comunidade.html?id=' : '/mods/mod.html?id=') + encodeURIComponent(mod.id) + '">VER MOD</a>' +
                 '<button class="btn-fav" data-fav="' + mod.id + '" onclick="toggleFavorito(' + mod.id + ')">☆ Favoritar</button>' +
                 '</div>';
         });
@@ -1083,8 +1095,8 @@ document.addEventListener("DOMContentLoaded", async function() {
         }
         catalogoMods.slice().sort(function(a,b) { return dataRecente(b)-dataRecente(a) || Number(b.id)-Number(a.id); }).slice(0,3).forEach(function(mod) {
             var community = !!mod.__community;
-            var img = String(mod.imagem || "").replace("../", "");
-            var href = community ? "mod-comunidade.html?id=" + encodeURIComponent(mod.id) : "mods/mod.html?id=" + encodeURIComponent(mod.id);
+            var img = jmgImageUrl(mod.imagem);
+            var href = community ? "/mod-comunidade.html?id=" + encodeURIComponent(mod.id) : "/mods/mod.html?id=" + encodeURIComponent(mod.id);
             var wrap = document.createElement("div"); wrap.className = "ultimo-card";
             var image = document.createElement("img"); image.src = img; image.alt = mod.nome || "Mod"; image.loading = "lazy"; image.decoding = "async"; wrap.appendChild(image);
             var info = document.createElement("div"); info.className = "ultimo-info";
