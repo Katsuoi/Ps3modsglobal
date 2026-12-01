@@ -758,6 +758,13 @@ document.addEventListener("DOMContentLoaded", async function() {
         });
     }
     adicionarCategoriasComunidade();
+    var categoryStat=document.getElementById("stat-categories");
+    if(categoryStat){
+        var categoryCountMap={};
+        catalogoMods.forEach(function(mod){[mod.categoria].concat(Array.isArray(mod.categorias)?mod.categorias:[]).forEach(function(name){var label=String(name||"").trim(),key=chaveCanonicaCategoria(label);if(label&&key&&key!=="sem categoria")categoryCountMap[key]=true;});});
+        (window.PS3MODS_CATEGORY_NAMES||[]).forEach(function(name){var key=chaveCanonicaCategoria(name);if(key)categoryCountMap[key]=true;});
+        categoryStat.textContent=Object.keys(categoryCountMap).length.toLocaleString("pt-BR");
+    }
 
     // LISTA DE MODS
     var lista = document.getElementById("todos-mods") || document.getElementById("lista-mods");
