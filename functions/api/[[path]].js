@@ -1,14 +1,19 @@
-const API_ORIGIN = "https://ps3modsglobal-community-api.madarauchiha76189.workers.dev";
-const TRUSTED_SITE_ORIGIN = "https://jogosmodsglobal.pages.dev";
-const WORKER_ALLOWED_ORIGIN = "https://katsuoi.github.io";
+// Esta branch de testes usa exclusivamente a API e o banco de testes.
+const API_ORIGIN = "https://ps3modsglobal-community-api-test.madarauchiha76189.workers.dev";
+const TRUSTED_SITE_ORIGIN = "https://teste.jogosmodsglobal.pages.dev";
+const WORKER_ALLOWED_ORIGIN = TRUSTED_SITE_ORIGIN;
 
 export async function onRequest(context) {
   const incoming = context.request;
   const browserOrigin = incoming.headers.get("Origin");
 
   // The public proxy only accepts browser requests originating from the new site.
-  if (browserOrigin && browserOrigin !== TRUSTED_SITE_ORIGIN) {
-    return Response.json({ error: "Origem não autorizada" }, { status: 403 });
+  if (browserOrigin) {
+    let parsed;
+    try { parsed = new URL(browserOrigin); } catch { return Response.json({ error: "Origem não autorizada" }, { status: 403 }); }
+    const host = parsed.hostname;
+    const allowed = parsed.protocol === "https:" && (host === "jogosmodsglobal.pages.dev" || host === "teste.jogosmodsglobal.pages.dev" || host.endsWith(".jogosmodsglobal.pages.dev"));
+    if (!allowed) return Response.json({ error: "Origem não autorizada" }, { status: 403 });
   }
 
   const sourceUrl = new URL(incoming.url);
