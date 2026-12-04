@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ativar acesso administrativo | Jogos Mods Global</title>
+<link rel="stylesheet" href="style.css">
+<style>
+body{background:#0b1018;color:#e8edf5}.wrap{max-width:620px;margin:90px auto 40px;padding:16px}.panel{background:#151e2b;border:1px solid #344055;border-radius:14px;padding:20px}.panel h1,.panel h2{color:#5ec8ff}.panel input{box-sizing:border-box;width:100%;max-width:420px;padding:12px;border-radius:8px;border:1px solid #344055;background:#0e131b;color:white;margin:7px 0}.panel button{border:0;border-radius:8px;padding:11px 15px;background:#5ec8ff;color:#07111b;font-weight:800;margin-top:10px}.muted{color:#aab7c7;font-size:14px}.status{color:#8bd8ff;white-space:pre-wrap}.secret,.codes{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b1018;padding:14px;border-radius:8px;color:#8bd8ff;user-select:all}.hidden{display:none}
+</style>
+</head>
+<body><main class="wrap"><section class="panel">
+<h1>Ativar acesso administrativo</h1>
+<p class="muted">Este convite é individual e pode ser usado uma única vez. Crie uma senha própria e configure a verificação em duas etapas.</p>
+<section id="password-step"><label for="password">Crie uma senha (mínimo de 12 caracteres)</label><input id="password" type="password" autocomplete="new-password"><label for="confirm">Confirme a senha</label><input id="confirm" type="password" autocomplete="new-password"><br><button id="activate">Ativar conta</button></section>
+<section id="mfa-step" class="hidden"><h2>Configure seu autenticador</h2><p class="muted">Abra o Google Authenticator, Microsoft Authenticator ou outro app TOTP e adicione uma conta usando a chave abaixo.</p><p>Chave secreta:</p><pre id="secret" class="secret"></pre><details><summary>Mostrar URI de configuração manual</summary><pre id="uri" class="secret"></pre></details><label for="code">Código de 6 dígitos</label><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"><br><button id="verify">Concluir ativação</button></section>
+<section id="done-step" class="hidden"><h2>Conta ativada</h2><p>Guarde estes códigos de recuperação em local seguro. Cada código só pode ser usado uma vez.</p><pre id="codes" class="codes"></pre><p><strong>Usuário: Ln</strong></p><a href="admin.html" style="color:#8bd8ff">Ir para o painel administrativo</a></section>
+<p id="status" class="status" role="status" aria-live="polite"></p>
+</section></main>
+<script src="mods-api-config.js"></script>
+<script>
+(function(){
+var api=window.PS3MODS_API_URL||"",params=new URLSearchParams(location.search),invite=params.get("convite")||"",setupToken="",secret="";
+var $=function(id){return document.getElementById(id)};
+async function post(path,body,bearer){var headers={"Content-Type":"application/json"};if(bearer)headers.Authorization="Bearer "+bearer;var r=await fetch(api+path,{method:"POST",headers:headers,body:JSON.stringify(body||{})});var d={};try{d=await r.json()}catch(e){}if(!r.ok)throw Error(d.error||"Falha na ativação (HTTP "+r.status+").");return d}
+if(!invite){$("password-step").classList.add("hidden");$("status").textContent="Convite ausente. Abra o link completo que foi enviado a você."}
+$("activate").onclick=async function(){var p=$("password").value;if(p.length<12){$("status").textContent="A senha precisa ter pelo menos 12 caracteres.";return}if(p!==$("confirm").value){$("status").textContent="As senhas não coincidem.";return}$("activate").disabled=true;$("status").textContent="Validando convite…";try{var accepted=await post("/api/admin/invites/accept",{token:invite,password:p});setupToken=accepted.setupToken;var setup=await post("/api/admin/accounts/2fa/setup",{},setupToken);secret=setup.secret;$("secret").textContent=secret;$("uri").textContent=setup.otpauth;$("password-step").classList.add("hidden");$("mfa-step").classList.remove("hidden");$("status").textContent="Senha criada. Agora confirme o código do autenticador."}catch(e){$("status").textContent=e.message;$("activate").disabled=false}};
+$("verify").onclick=async function(){var code=$("code").value.trim();if(!/^\d{6}$/.test(code)){$("status").textContent="Digite o código de 6 dígitos.";return}$("verify").disabled=true;$("status").textContent="Verificando…";try{var result=await post("/api/admin/accounts/2fa/verify-setup",{secret:secret,code:code},setupToken);$("codes").textContent=(result.recoveryCodes||[]).join("\n");$("mfa-step").classList.add("hidden");$("done-step").classList.remove("hidden");$("status").textContent="A ativação foi concluída com sucesso."}catch(e){$("status").textContent=e.message;$("verify").disabled=false}};
+})();
+</script></body></html>
