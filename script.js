@@ -778,7 +778,8 @@ document.addEventListener("DOMContentLoaded", async function() {
             var elCatBanner = document.getElementById("categoria");
 
             var packedDetailsMatch = String(mod.descricao || "").match(/\n?\[\[JMG_DETAILS:([\s\S]*?)\]\]\s*$/);
-            if (packedDetailsMatch) {\n                try { mod.detalhesCategoria = JSON.parse(packedDetailsMatch[1]); mod.descricao = String(mod.descricao).slice(0, packedDetailsMatch.index).trim(); } catch (e) {}
+            if (packedDetailsMatch) {
+                try { mod.detalhesCategoria = JSON.parse(packedDetailsMatch[1]); mod.descricao = String(mod.descricao).slice(0, packedDetailsMatch.index).trim(); } catch (e) {}
             }
             if (elNome) elNome.textContent = mod.nome;
             if (elTitulo) elTitulo.textContent = mod.nome;
