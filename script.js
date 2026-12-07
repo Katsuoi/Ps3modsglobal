@@ -777,7 +777,7 @@ document.addEventListener("DOMContentLoaded", async function() {
             var elData = document.getElementById("data-mod");
             var elCatBanner = document.getElementById("categoria");
 
-            if (elNome) elNome.textContent = mod.nome;
+            var packedDetailsMatch = String(mod.descricao || "").match(/\n?\[\[JMG_DETAILS:([\s\S]*?)\]\]\s*$/);\n            if (packedDetailsMatch) {\n                try { mod.detalhesCategoria = JSON.parse(packedDetailsMatch[1]); mod.descricao = String(mod.descricao).slice(0, packedDetailsMatch.index).trim(); } catch (e) {}\n            }\n            if (elNome) elNome.textContent = mod.nome;
             if (elTitulo) elTitulo.textContent = mod.nome;
             var detailUpdatedAt=mod.downloadUpdatedAt?Date.parse(mod.downloadUpdatedAt):0;if(detailUpdatedAt&&Date.now()-detailUpdatedAt<7*24*60*60*1000&&Date.now()>=detailUpdatedAt&&elTitulo){var detailBadge=document.createElement("span");detailBadge.className="badge-mod-atualizado";detailBadge.textContent="ATUALIZADO";detailBadge.title="Link de download atualizado nos últimos 7 dias";elTitulo.insertAdjacentElement("afterend",detailBadge);}
             if (elDesc) elDesc.textContent = mod.descricao;
