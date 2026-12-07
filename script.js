@@ -47,7 +47,9 @@ window.PS3MODS_COMMUNITY_PROMISE = fetch((window.PS3MODS_API_URL || "") + "/api/
 document.addEventListener("DOMContentLoaded", async function() {
     // Dispara as três consultas em paralelo. Se houver cache, nenhuma delas bloqueia a tela.
     var overridePromise = (typeof mods !== "undefined")
-        ? ps3modsCachedJson("/api/legacy-overrides", "overrides", {items: {}})
+        ? (document.getElementById("titulo-mod")
+            ? fetch((window.PS3MODS_API_URL || "") + "/api/legacy-overrides?refresh=" + Date.now(), {cache: "no-store"}).then(function(r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).catch(function() { return {items: {}}; })
+            : ps3modsCachedJson("/api/legacy-overrides", "overrides", {items: {}}))
         : Promise.resolve({items: {}});
     // As contagens precisam ser consultadas sem o cache local de 90 segundos.
     var countsPromise = fetch((window.PS3MODS_API_URL || "") + "/api/download-counts", {cache: "no-store"})
@@ -880,7 +882,7 @@ document.addEventListener("DOMContentLoaded", async function() {
             atualizarContagensDownloads();
 
             var prerequisiteList = [];
-            function addPrerequisiteLines(raw) { String(raw || "").split(/\r?\n/).forEach(function(line) { var parts = line.split("|").map(function(x) { return x.trim(); }); if (parts.length >= 2 && parts[0] && /^https?:\\/\\//i.test(parts[1])) { var item = {name: parts[0], link: parts[1], note: parts.slice(2).join(" | ")}; var key = item.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase() + "|" + item.link; if (!prerequisiteList.some(function(x) { return x.key === key; })) { item.key = key; prerequisiteList.push(item); } } }); }
+            function addPrerequisiteLines(raw) { String(raw || "").split(/\r?\n/).forEach(function(line) { var parts = line.split("|").map(function(x) { return x.trim(); }); if (parts.length >= 2 && parts[0] && /^https?:\/\//i.test(parts[1])) { var item = {name: parts[0], link: parts[1], note: parts.slice(2).join(" | ")}; var key = item.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase() + "|" + item.link; if (!prerequisiteList.some(function(x) { return x.key === key; })) { item.key = key; prerequisiteList.push(item); } } }); }
             addPrerequisiteLines(mod.requiredModsText || "");
             var modCategories = [mod.categoria].concat(Array.isArray(mod.categorias) ? mod.categorias : []).filter(Boolean);
             Object.keys(categoryPrerequisiteConfig).forEach(function(categoryName) { var normalized = String(categoryName).normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase(); if (modCategories.some(function(value) { return String(value).normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase() === normalized; })) addPrerequisiteLines(categoryPrerequisiteConfig[categoryName]); });
