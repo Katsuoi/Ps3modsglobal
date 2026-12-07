@@ -869,6 +869,30 @@ document.addEventListener("DOMContentLoaded", async function() {
                 });
             }
 
+            var detailItems = Array.isArray(mod.detalhesCategoria) ? mod.detalhesCategoria : [];
+            if (!detailItems.length && mod.detalheCategoria) detailItems = [{titulo:"Detalhes", descricao:String(mod.detalheCategoria)}];
+            if (detailItems.length) {
+                var detailSection = document.getElementById("mod-detalhes-adicionais");
+                if (!detailSection) {
+                    detailSection = document.createElement("section");
+                    detailSection.id = "mod-detalhes-adicionais";
+                    detailSection.style.cssText = "margin:18px 0;padding:14px;border:1px solid #34465a;border-radius:10px;background:#101925";
+                    var heading = document.createElement("h2");
+                    heading.textContent = "Detalhes";
+                    heading.style.cssText = "margin:0 0 12px;color:#8bd8ff;font-size:18px";
+                    detailSection.appendChild(heading);
+                    if (tabela && tabela.parentNode) tabela.parentNode.insertBefore(detailSection, tabela.nextSibling);
+                }
+                detailItems.forEach(function(item) {
+                    if (!item || !(item.titulo || item.descricao)) return;
+                    var block = document.createElement("div");
+                    block.style.margin = "10px 0";
+                    if (item.titulo) { var title = document.createElement("h3"); title.textContent = item.titulo; title.style.cssText = "font-size:14px;margin:0 0 5px;color:#e4c09e"; block.appendChild(title); }
+                    if (item.descricao) { var paragraph = document.createElement("p"); paragraph.textContent = item.descricao; paragraph.style.cssText = "white-space:pre-wrap;margin:0;line-height:1.6"; block.appendChild(paragraph); }
+                    detailSection.appendChild(block);
+                });
+            }
+
             var capa = document.getElementById("capa");
             if (capa) {
                 capa.src = mod.imagem;
