@@ -29,10 +29,9 @@ if(relatedHost&&relatedAside){
  if(!related.length)relatedHost.appendChild(el("p","related-empty","Ainda não há outros mods cadastrados nesta categoria."));
  related.forEach(function(item){
   var card=el("article","related-mod-card"),image=el("img"),rawImage=String(item.imagem||"").trim();
-  var missingLegacyCover=!item.__community&&/^\.\.\/imagens\/mod(?:50|51|52|53|54|56|57)\.jpg$/i.test(rawImage);
   var fallbackSvg='<svg xmlns="http://www.w3.org/2000/svg" width="320" height="220" viewBox="0 0 320 220"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#24394a"/><stop offset="1" stop-color="#101923"/></linearGradient></defs><rect width="320" height="220" rx="14" fill="url(#g)"/><path d="M160 66l12 25 28 4-20 19 5 28-25-13-25 13 5-28-20-19 28-4z" fill="#d6bd83" opacity=".85"/><text x="160" y="178" text-anchor="middle" fill="#e5d5ae" font-family="Arial,sans-serif" font-size="15">Imagem não cadastrada</text></svg>';
   var fallbackSrc="data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(fallbackSvg);
-  try{image.src=(!rawImage||missingLegacyCover)?fallbackSrc:new URL(rawImage,window.location.origin+"/").href;}catch(e){image.src=fallbackSrc;}
+  try{image.src=rawImage?new URL(rawImage,window.location.origin+"/").href:fallbackSrc;}catch(e){image.src=fallbackSrc;}
   image.alt=item.nome||"Mod";image.loading="lazy";image.decoding="async";
   image.onerror=function(){if(this.dataset.fallbackApplied!=="1"){this.dataset.fallbackApplied="1";this.src=fallbackSrc;}else{this.removeAttribute("src");this.alt="";this.style.visibility="hidden";}};
   card.appendChild(image);
