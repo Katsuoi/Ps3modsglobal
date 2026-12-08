@@ -29,9 +29,10 @@ if(relatedHost&&relatedAside){
  if(!related.length)relatedHost.appendChild(el("p","related-empty","Ainda não há outros mods cadastrados nesta categoria."));
  related.forEach(function(item){
   var card=el("article","related-mod-card"),image=el("img"),rawImage=String(item.imagem||"").trim();
-  try{image.src=rawImage?new URL(rawImage,window.location.origin+"/").href:"/imagens/Preview.jpg";}catch(e){image.src="/imagens/Preview.jpg";}
+  var missingLegacyCover=!item.__community&&/^\.\.\/imagens\/mod(?:50|51|52|53|54|56|57)\.jpg$/i.test(rawImage);
+  try{image.src=(!rawImage||missingLegacyCover)?"/imagens/Preview.jpg":new URL(rawImage,window.location.origin+"/").href;}catch(e){image.src="/imagens/Preview.jpg";}
   image.alt=item.nome||"Mod";image.loading="lazy";image.decoding="async";
-  image.onerror=function(){if(this.dataset.fallbackApplied!=="1"){this.dataset.fallbackApplied="1";this.src="/imagens/Preview.jpg";}else{this.style.visibility="hidden";}};
+  image.onerror=function(){if(this.dataset.fallbackApplied!=="1"){this.dataset.fallbackApplied="1";this.src="/imagens/Preview.jpg";}else{this.removeAttribute("src");this.alt="Capa indisponível";this.style.visibility="visible";}};
   card.appendChild(image);
   var content=el("div","related-mod-card-content");content.appendChild(el("h3","",item.nome||"Mod sem nome"));
   var count=el("span","related-count");count.textContent="↓ "+Math.max(0,Number((window.PS3MODS_DOWNLOAD_COUNTS||{})[String(item.id)])||0).toLocaleString("pt-BR")+" downloads";content.appendChild(count);
