@@ -46,7 +46,9 @@
 <a href="index.html" class="btn-voltar">← Voltar para os Mods</a>
 <a id="admin-edit-mod" class="download" href="#" style="display:none;margin:10px 0;">✏️ Editar este mod (admin)</a>
 <div class="container">
-
+<div class="mod-detail-breadcrumb"><a href="../index.html">⌂ Início</a><span>›</span><a href="index.html">Mods</a><span>›</span><span id="mod-breadcrumb-category">Categoria</span><span>›</span><strong id="mod-breadcrumb-name">Mod</strong></div>
+<div class="mod-detail-layout">
+<div class="mod-detail-main">
 <img id="capa" class="capa-mod" src="" alt="">
 
 <div class="info-mod">
@@ -70,6 +72,13 @@
 <div class="galeria" id="galeria"></div>
 <section id="video-mod" style="display:none;margin:24px 0"><h2 class="titulo-galeria">Vídeo do mod</h2><div id="video-mod-frame" style="position:relative;width:100%;max-width:850px;aspect-ratio:16/9;margin:12px auto;border-radius:12px;overflow:hidden;background:#080d14"></div></section>
 
+</div>
+<aside class="related-mods" id="related-mods" aria-label="Outros mods desta categoria">
+<h2>★ Outros mods desta categoria</h2>
+<div class="related-mods-list" id="related-mods-list"><p class="related-empty">Carregando mods relacionados...</p></div>
+<a class="related-all" id="related-mods-all" href="index.html">Ver todos os mods desta categoria →</a>
+</aside>
+</div>
 </div>
 </section>
 
@@ -97,7 +106,7 @@
 
 <script src="../mods.js"></script>
 <script src="../mods-api-config.js"></script>
-<script src="../script.js?v=20261123-notifications-1"></script>
+<script src="../script.js?v=20261208-related-sidebar-1"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function() {
     var editLink = document.getElementById("admin-edit-mod");
