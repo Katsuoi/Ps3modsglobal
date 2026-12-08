@@ -922,7 +922,7 @@ document.addEventListener("DOMContentLoaded", async function() {
                 var crumbName = document.getElementById("mod-breadcrumb-name");
                 if (crumbCategory) crumbCategory.textContent = labelCategoria(currentMod) || "Mods";
                 if (crumbName) crumbName.textContent = currentMod.nome || "Mod";
-                function norm(value) { return String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").trim().toLowerCase(); }
+                function norm(value) { return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase(); }
                 var wanted = categories.map(norm).filter(Boolean);
                 var related = catalogoMods.filter(function(candidate) {
                     if (!candidate || String(candidate.id) === String(currentMod.id)) return false;
