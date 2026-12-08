@@ -922,20 +922,20 @@ document.addEventListener("DOMContentLoaded", async function() {
                 var crumbName = document.getElementById("mod-breadcrumb-name");
                 if (crumbCategory) crumbCategory.textContent = labelCategoria(currentMod) || "Mods";
                 if (crumbName) crumbName.textContent = currentMod.nome || "Mod";
-                function norm(value) { return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase(); }
+                function norm(value) { return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/\s+/g, " ").replace(/\b([a-z]{4,})s\b/g, "$1"); }
                 var wanted = categories.map(norm).filter(Boolean);
                 var related = catalogoMods.filter(function(candidate) {
                     if (!candidate || String(candidate.id) === String(currentMod.id)) return false;
                     var candidateCategories = [candidate.categoria].concat(Array.isArray(candidate.categorias) ? candidate.categorias : []).map(norm);
                     return candidateCategories.some(function(value) { return wanted.indexOf(value) !== -1; });
-                }).slice(0, 7);
+                });
                 host.innerHTML = "";
                 if (!related.length) {
                     host.innerHTML = '<p class="related-empty">Ainda não há outros mods cadastrados nesta categoria.</p>';
                 }
                 related.forEach(function(item) {
                     var card = document.createElement("article"); card.className = "related-mod-card";
-                    var image = document.createElement("img"); image.src = item.imagem || "../imagens/Preview.jpg"; image.alt = item.nome || "Mod"; image.loading = "lazy"; image.onerror = function() { this.style.visibility = "hidden"; }; card.appendChild(image);
+                    var image = document.createElement("img"); var fallbackImage = "../imagens/Preview.jpg"; var imagePath = String(item.imagem || "").trim(); if (imagePath.indexOf("imagens/") === 0) imagePath = "../" + imagePath; image.src = imagePath || fallbackImage; image.alt = item.nome || "Mod"; image.loading = "lazy"; image.onerror = function() { if (this.dataset.fallbackApplied !== "1") { this.dataset.fallbackApplied = "1"; this.src = fallbackImage; } else { this.style.visibility = "hidden"; } }; card.appendChild(image);
                     var content = document.createElement("div"); content.className = "related-mod-card-content";
                     var title = document.createElement("h3"); title.textContent = item.nome || "Mod sem nome"; content.appendChild(title);
                     var count = document.createElement("span"); count.className = "related-count"; count.textContent = "↓ " + Math.max(0, Number(downloadCounts[String(item.id)]) || 0).toLocaleString("pt-BR") + " downloads"; content.appendChild(count);
