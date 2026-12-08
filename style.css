@@ -987,10 +987,11 @@ footer{margin-top:60px!important;background:#080e14!important;border-top:1px sol
 .mod-detail-main .galeria img{height:120px}
 .related-mods{position:sticky;top:18px;min-width:0;padding:16px;background:linear-gradient(145deg,#121e2a,#0e1721);border:1px solid #26384a;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.18)}
 .related-mods>h2{margin:0 0 12px;padding:0 0 13px;border-bottom:1px solid #29394b;color:#f0c879;font-size:19px}
-.related-mods-list{display:flex;flex-direction:column}
+.related-mods-list{display:flex;flex-direction:column};max-height:min(72vh,900px);overflow-y:auto;overflow-x:hidden;padding-right:5px;scrollbar-width:thin
 .related-mod-card{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid #29394b;min-width:0}
 .related-mod-card:last-child{border-bottom:0}
 .related-mod-card>img{width:104px;height:112px;object-fit:cover;border:1px solid #304257;border-radius:9px;background:#0a111a}
+.related-mod-thumb-fallback{width:104px;height:112px;display:flex;align-items:center;justify-content:center;border:1px solid #304257;border-radius:9px;background:linear-gradient(145deg,#26384a,#101a25);color:#f0c879;font-size:30px;font-weight:800}
 .related-mod-card-content{display:flex;flex-direction:column;align-items:flex-start;min-width:0;gap:7px}
 .related-mod-card h3{margin:2px 0;color:#e9eef5;font-size:14px;line-height:1.35;overflow-wrap:anywhere}
 .related-mod-card .related-count{color:#aebbc9;font-size:11px}
