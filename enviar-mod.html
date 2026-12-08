@@ -164,4 +164,132 @@ async function loadMine(){if(!token){msg('Entre no perfil para consultar seus en
 if(token){fetch(API+'/api/auth/me',{headers:{'Authorization':'Bearer '+token}}).then(r=>r.json().then(d=>({ok:r.ok,data:d}))).then(x=>{if(x.ok)show(x.data.member);else logout()}).catch(logout)}
 })();
 </script>
+
+<script>
+/* Autocomplete resiliente de categorias — fallback independente do script principal. */
+(function () {
+  function iniciarSugestoesCategoria() {
+    var campo = document.getElementById("categoria");
+    var lista = document.getElementById("categorias-disponiveis");
+    var host = document.getElementById("category-suggestions");
+    if (!campo || !host) return;
+
+    if (lista) campo.setAttribute("list", "categorias-disponiveis");
+    var nomes = [];
+    function normalizar(s) {
+      return String(s || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
+        .toLocaleLowerCase("pt-BR").replace(/[^a-z0-9]+/g, " ").trim();
+    }
+    function adicionar(valor) {
+      var nome = String(valor || "").trim();
+      var chave = normalizar(nome);
+      if (!chave || nomes.some(function (n) { return normalizar(n) === chave; })) return;
+      nomes.push(nome);
+      if (lista && !Array.from(lista.options).some(function (o) { return normalizar(o.value) === chave; })) {
+        var opt = document.createElement("option"); opt.value = nome; lista.appendChild(opt);
+      }
+    }
+    function distancia(a, b) {
+      if (Math.abs(a.length - b.length) > 2) return 99;
+      var prev = Array.from({length: b.length + 1}, function (_, i) { return i; });
+      for (var i = 1; i <= a.length; i++) {
+        var cur = [i];
+        for (var j = 1; j <= b.length; j++) {
+          cur[j] = Math.min(cur[j - 1] + 1, prev[j] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        }
+        prev = cur;
+      }
+      return prev[b.length];
+    }
+    function coletar() {
+      (typeof mods !== "undefined" && Array.isArray(mods) ? mods : []).forEach(function (m) {
+        adicionar(m.categoria);
+        (Array.isArray(m.categorias) ? m.categorias : []).forEach(adicionar);
+      });
+      document.querySelectorAll("#multi-categorias label").forEach(function (el) {
+        adicionar(el.textContent);
+      });
+      if (lista) Array.from(lista.options).forEach(function (o) { adicionar(o.value); });
+    }
+    function selecionar(nome) {
+      campo.value = nome;
+      campo.dispatchEvent(new Event("change", {bubbles: true}));
+      host.innerHTML = "";
+      var msg = document.createElement("span");
+      msg.className = "category-empty";
+      msg.textContent = "Categoria selecionada: " + nome;
+      host.appendChild(msg);
+    }
+    function renderizar() {
+      coletar();
+      var termo = campo.value.trim(), q = normalizar(termo);
+      host.innerHTML = "";
+      if (!q) {
+        var vazio = document.createElement("span");
+        vazio.className = "category-empty";
+        vazio.textContent = "Digite para encontrar categorias existentes.";
+        host.appendChild(vazio);
+        return;
+      }
+      var palavras = q.split(" ");
+      var resultados = nomes.map(function (nome) {
+        var k = normalizar(nome), score = 0;
+        if (k === q) score = 100;
+        else if (k.indexOf(q) === 0) score = 90;
+        else if (k.indexOf(q) >= 0) score = 80;
+        else {
+          var tokens = k.split(" ");
+          if (palavras.every(function (p) { return tokens.some(function (t) { return t.indexOf(p) === 0 || (p.length >= 4 && distancia(p, t) <= 1); }); })) score = 65;
+          else if (palavras.some(function (p) { return tokens.some(function (t) { return t.indexOf(p) >= 0 || (p.length >= 5 && distancia(p, t) <= 1); }); })) score = 40;
+        }
+        return {nome: nome, score: score};
+      }).filter(function (x) { return x.score > 0; })
+        .sort(function (a, b) { return b.score - a.score || a.nome.localeCompare(b.nome, "pt-BR"); }).slice(0, 7);
+
+      if (!resultados.length) {
+        var nenhum = document.createElement("span");
+        nenhum.className = "category-empty";
+        nenhum.textContent = "Nenhuma categoria parecida encontrada.";
+        host.appendChild(nenhum);
+        if (termo.length >= 2) {
+          var nova = document.createElement("div");
+          nova.className = "category-new";
+          nova.textContent = "Não encontramos uma categoria parecida. Se ela realmente for diferente, você pode usar este nome como nova categoria.";
+          var botao = document.createElement("button");
+          botao.type = "button"; botao.textContent = "Usar “" + termo + "” como nova categoria";
+          botao.addEventListener("click", function () { selecionar(termo); });
+          nova.appendChild(document.createElement("br")); nova.appendChild(botao); host.appendChild(nova);
+        }
+        return;
+      }
+      resultados.forEach(function (item) {
+        var botao = document.createElement("button");
+        var etiqueta = document.createElement("small");
+        botao.type = "button"; botao.className = "category-suggestion";
+        botao.appendChild(document.createTextNode(item.nome));
+        etiqueta.textContent = item.score >= 90 ? "CORRESPONDE" : "PARECIDA";
+        botao.appendChild(etiqueta);
+        botao.addEventListener("click", function () { selecionar(item.nome); });
+        host.appendChild(botao);
+      });
+    }
+    campo.addEventListener("input", renderizar);
+    campo.addEventListener("focus", renderizar);
+    coletar();
+    renderizar();
+    fetch((window.PS3MODS_API_URL || "") + "/api/mods", {cache: "no-store"})
+      .then(function (r) { if (!r.ok) throw new Error("Falha ao buscar categorias"); return r.json(); })
+      .then(function (d) {
+        (d.items || []).forEach(function (m) {
+          adicionar(m.categoria);
+          (Array.isArray(m.categorias) ? m.categorias : []).forEach(adicionar);
+        });
+        renderizar();
+      }).catch(function () {});
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciarSugestoesCategoria);
+  else iniciarSugestoesCategoria();
+})();
+</script>
+
 </body></html>
