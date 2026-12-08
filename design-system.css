@@ -365,3 +365,130 @@ button,a,select,input{touch-action:manipulation}
   html{scroll-behavior:auto!important}
   .card-home,.card-mod,.ultimo-card,.categorias-grid a{transition:none!important}
 }
+
+
+/* =========================================================
+   JMG PREVIEW — ARQUIVO NÓRDICO
+   Tema de teste: grafite fosco, ouro envelhecido e superfícies limpas.
+   Sem imagem, textura ou gradiente colorido no fundo global.
+   ========================================================= */
+:root{
+  --jmg-bg:#0b0d10;
+  --jmg-panel:#15181d;
+  --jmg-panel-2:#1b2026;
+  --jmg-line:#30343a;
+  --jmg-text:#f0eee8;
+  --jmg-muted:#a5a39d;
+  --jmg-copper:#c7a76a;
+  --jmg-ice:#e0c58e;
+  --jmg-glow:rgba(199,167,106,.12);
+}
+html,body{background:#0b0d10!important}
+body{
+  color:var(--jmg-text)!important;
+  background:#0b0d10!important;
+  background-image:none!important;
+}
+.topo{
+  background:rgba(10,12,15,.97)!important;
+  border-bottom:1px solid #292c30!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.28)!important;
+  backdrop-filter:blur(12px);
+}
+.logo h1{color:#eee8dc!important}
+.logo h1:before{
+  color:#17130d!important;
+  background:linear-gradient(145deg,#ead6a9,#b99454)!important;
+  box-shadow:none!important;
+}
+.logo span{color:#96938c!important;border-color:#38352f!important}
+nav a{color:#c8c4ba!important}
+nav a:hover,nav a:focus-visible{
+  color:#e6c98e!important;
+  background:#1b1a17!important;
+  border-color:#4a4030!important;
+}
+.search input{
+  background:#111419!important;
+  border-color:#34383d!important;
+  color:#f0eee8!important;
+}
+.hero{
+  background-color:#101216!important;
+  border-bottom:1px solid #303238!important;
+}
+.hero:after{
+  background:linear-gradient(90deg,rgba(8,10,12,.76),rgba(8,10,12,.2) 55%,rgba(8,10,12,.62))!important;
+}
+.hero-content span{color:#dfc28a!important}
+.hero-content span:before{background:#b89458!important}
+.hero-content h2{color:#f4efe5!important}
+.hero-content p{color:#cbc7bd!important}
+.hero-content button,.hero-content a button,.download,
+.busca-principal button,.filtros-acoes button{
+  color:#19150e!important;
+  background:linear-gradient(135deg,#ead6a9,#b89458)!important;
+  border:1px solid #d4b779!important;
+  box-shadow:0 4px 12px rgba(0,0,0,.18)!important;
+}
+.hero-content button:hover,.download:hover{background:#f0dfb9!important}
+.stats-bar .stat-item,
+.side-cats,.card-home,.card-mod,.ultimo-card,
+.info-mod,.stat-item,.categorias-grid a,
+#community-detail,.busca-catalogo{
+  background:#15181d!important;
+  border:1px solid #30343a!important;
+  box-shadow:0 8px 22px rgba(0,0,0,.16)!important;
+}
+.card-home:after,.card-mod:after{background:#b89458!important}
+.card-home:hover,.card-mod:hover{
+  border-color:#8c754d!important;
+  box-shadow:0 12px 28px rgba(0,0,0,.3)!important;
+}
+.card-home h3,.card-mod h3,.titulo h2{color:#f0eee8!important}
+.card-home p,.card-mod p,.ultimo-info p{color:#aaa79f!important}
+.categoria,.titulo a,.side-cats h3,.info-mod h1,
+#community-detail h1,#community-detail h2{color:#d5b879!important}
+.side-cats a{color:#c5c1b8!important}
+.side-cats a:hover{background:#211e18!important;color:#e6c98e!important}
+.info-mod,.tabela-mod td,.community-gallery img{border-color:#30343a!important}
+.tabela-mod td:first-child{color:#d5b879!important}
+.btn-fav{border-color:#494237!important;color:#bcb6aa!important}
+.btn-fav:hover,.btn-fav.favoritado{border-color:#c7a76a!important;color:#e0c58e!important}
+.banner-pequeno{
+  background:#111419!important;
+  border-bottom:1px solid #30343a!important;
+}
+.banner-pequeno h2{color:#f0eee8!important}
+.categorias-grid a{color:#eee8dc!important}
+.categorias-grid a:hover{border-color:#9a8050!important;color:#e0c58e!important}
+.categorias-grid a .cat-badge{
+  background:#c7a76a!important;color:#17130e!important;
+}
+footer{
+  background:#090b0e!important;
+  border-top:1px solid #303238!important;
+}
+.footer h3,.footer a:hover{color:#d5b879!important}
+.footer h4{color:#d4d0c7!important}
+.footer p,.footer a,.copyright{color:#918f89!important}
+input,textarea,select{
+  background:#101318!important;
+  border-color:#353940!important;
+  color:#eeeae1!important;
+}
+input:focus,textarea:focus,select:focus{
+  outline:2px solid rgba(199,167,106,.2)!important;
+  border-color:#a88a55!important;
+}
+button{accent-color:#c7a76a}
+#community-detail{color:#eeeae1!important}
+#community-detail .community-desc{color:#c2beb5!important}
+#community-detail .community-gallery img{border:1px solid #30343a!important}
+@media(max-width:900px){
+  .topo{background:#0a0c0f!important}
+  .hero{background-position:center!important}
+}
+@media(prefers-reduced-motion:reduce){
+  *{scroll-behavior:auto!important;transition:none!important}
+}
