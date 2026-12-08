@@ -14,11 +14,31 @@ if(relatedHost&&relatedAside){
  var legacyItems=typeof mods!=="undefined"&&Array.isArray(mods)?mods.map(function(x){var copy=Object.assign({},x);copy.__community=false;return copy}):[];
  var communityItems=items.map(function(x){var copy=Object.assign({},x);copy.__community=true;return copy});
  var allMods=legacyItems.concat(communityItems);
- var related=allMods.filter(function(candidate){if(String(candidate.id)===String(m.id)&&candidate.__community)return false;var candidateCats=[candidate.categoria].concat(Array.isArray(candidate.categorias)?candidate.categorias:[]);return candidateCats.some(function(cat){return currentCategories.some(function(wanted){return normCat(cat)===normCat(wanted)})})});
+ function normalizeRelatedCategory(value){return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase().replace(/\s+/g," ").replace(/\b([a-z]{4,})s\b/g,"$1");}
+ var wanted=currentCategories.map(normalizeRelatedCategory).filter(Boolean);
+ var related=allMods.filter(function(candidate){
+  if(!candidate)return false;
+  if(candidate.__community&&String(candidate.id)===String(m.id))return false;
+  var candidateCats=[candidate.categoria].concat(Array.isArray(candidate.categorias)?candidate.categorias:[]);
+  return candidateCats.some(function(cat){return wanted.indexOf(normalizeRelatedCategory(cat))!==-1;});
+ });
+ var primary=normalizeRelatedCategory(m.categoria||currentCategories[0]||"");
+ related.sort(function(a,b){return (normalizeRelatedCategory(b.categoria)===primary?1:0)-(normalizeRelatedCategory(a.categoria)===primary?1:0);});
+ related=related.slice(0,7);
  relatedHost.innerHTML="";
  if(!related.length)relatedHost.appendChild(el("p","related-empty","Ainda não há outros mods cadastrados nesta categoria."));
- related.forEach(function(item){var card=el("article","related-mod-card"),image=el("img");image.src=item.imagem?String(item.imagem).replace(/^\.\.\//,""):"imagens/Preview.jpg";image.alt=item.nome||"Mod";image.loading="lazy";image.onerror=function(){if(this.dataset.fallbackApplied!=="1"){this.dataset.fallbackApplied="1";this.src="imagens/Preview.jpg"}else{this.style.visibility="hidden"}};card.appendChild(image);var content=el("div","related-mod-card-content");content.appendChild(el("h3","",item.nome||"Mod sem nome"));var count=el("span","related-count");count.textContent="↓ "+Math.max(0,Number((window.PS3MODS_DOWNLOAD_COUNTS||{})[String(item.id)])||0).toLocaleString("pt-BR")+" downloads";content.appendChild(count);var link=el("a","download","Ver mod →");link.href=item.__community?"mod-comunidade.html?id="+encodeURIComponent(item.id):"mods/mod.html?id="+encodeURIComponent(item.id);content.appendChild(link);card.appendChild(content);relatedHost.appendChild(card)});
- communityCountsPromise.then(function(data){relatedHost.querySelectorAll(".related-mod-card").forEach(function(card,index){var item=related[index],count=card.querySelector(".related-count");if(item&&count)count.textContent="↓ "+Math.max(0,Number((data.counts||{})[String(item.id)])||0).toLocaleString("pt-BR")+" downloads"})});
+ related.forEach(function(item){
+  var card=el("article","related-mod-card"),image=el("img"),rawImage=String(item.imagem||"").trim();
+  try{image.src=rawImage?new URL(rawImage,window.location.origin+"/").href:"/imagens/Preview.jpg";}catch(e){image.src="/imagens/Preview.jpg";}
+  image.alt=item.nome||"Mod";image.loading="lazy";image.decoding="async";
+  image.onerror=function(){if(this.dataset.fallbackApplied!=="1"){this.dataset.fallbackApplied="1";this.src="/imagens/Preview.jpg";}else{this.style.visibility="hidden";}};
+  card.appendChild(image);
+  var content=el("div","related-mod-card-content");content.appendChild(el("h3","",item.nome||"Mod sem nome"));
+  var count=el("span","related-count");count.textContent="↓ "+Math.max(0,Number((window.PS3MODS_DOWNLOAD_COUNTS||{})[String(item.id)])||0).toLocaleString("pt-BR")+" downloads";content.appendChild(count);
+  var link=el("a","download","Ver mod →");link.href=item.__community?"mod-comunidade.html?id="+encodeURIComponent(item.id):"mods/mod.html?id="+encodeURIComponent(item.id);content.appendChild(link);
+  card.appendChild(content);relatedHost.appendChild(card);
+ });
+ communityCountsPromise.then(function(data){relatedHost.querySelectorAll(".related-mod-card").forEach(function(card,index){var item=related[index],count=card.querySelector(".related-count");if(item&&count)count.textContent="↓ "+Math.max(0,Number((data.counts||{})[String(item.id)])||0).toLocaleString("pt-BR")+" downloads";});});
  var all=document.getElementById("related-mods-all");if(all)all.href="mods/index.html?categoria="+encodeURIComponent(currentCategories[0]||m.categoria||"");
 }
 var breadcrumb=el("div","mod-detail-breadcrumb");breadcrumb.appendChild(el("a","","⌂ Início"));breadcrumb.lastChild.href="index.html";breadcrumb.appendChild(el("span","","›"));var modsCrumb=el("a","","Mods");modsCrumb.href="mods/index.html";breadcrumb.appendChild(modsCrumb);breadcrumb.appendChild(el("span","","›"));breadcrumb.appendChild(el("span","",m.categoria||"Mods"));breadcrumb.appendChild(el("span","","›"));breadcrumb.appendChild(el("strong","",m.nome||"Mod"));detail.insertBefore(breadcrumb,detail.firstChild);
