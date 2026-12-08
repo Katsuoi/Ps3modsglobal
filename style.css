@@ -1026,3 +1026,46 @@ footer{margin-top:60px!important;background:#080e14!important;border-top:1px sol
  .related-mods>h2{font-size:16px}
  .related-mod-card{flex-basis:215px}
 }
+
+
+/* ===== FUNDO GLOBAL REFINADO — JOGOS MODS GLOBAL =====
+   Fundo sem imagem repetida: azul-ardósia, luz ambiente discreta
+   e contraste suficiente para manter os cards e textos legíveis. */
+body{
+  background-color:#111923 !important;
+  background-image:
+    radial-gradient(ellipse at 14% 8%,rgba(104,145,164,.16) 0%,transparent 38%),
+    radial-gradient(ellipse at 88% 38%,rgba(119,105,79,.10) 0%,transparent 34%),
+    linear-gradient(135deg,#121d28 0%,#172330 48%,#101923 100%) !important;
+  background-attachment:fixed !important;
+}
+.topo{
+  background:rgba(9,15,21,.96) !important;
+  border-bottom-color:rgba(173,190,197,.16) !important;
+}
+footer{
+  background:rgba(8,14,20,.97) !important;
+  border-top-color:rgba(173,190,197,.16) !important;
+}
+.mod-detail-breadcrumb{
+  background:rgba(13,23,33,.88) !important;
+  border-color:rgba(145,169,183,.2) !important;
+}
+.mod-detail-main,.related-mods,#community-detail.community-detail-main{
+  background:linear-gradient(145deg,rgba(27,42,55,.97),rgba(18,30,41,.97)) !important;
+  border-color:rgba(145,169,183,.22) !important;
+  box-shadow:0 16px 42px rgba(0,0,0,.22) !important;
+}
+.related-mod-card{
+  border-bottom-color:rgba(145,169,183,.18) !important;
+}
+.related-mod-card .download,.download{
+  background:linear-gradient(135deg,#e9cf98,#c9a96b) !important;
+  color:#171b20 !important;
+}
+.related-mod-card .download:hover,.download:hover{
+  background:linear-gradient(135deg,#f3dfb5,#ddbd80) !important;
+}
+@media(max-width:900px){
+  body{background-attachment:scroll !important}
+}
