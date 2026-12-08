@@ -913,6 +913,38 @@ document.addEventListener("DOMContentLoaded", async function() {
             function addPrerequisiteLines(raw) { String(raw || "").split(/\r?\n/).forEach(function(line) { var parts = line.split("|").map(function(x) { return x.trim(); }); if (parts.length >= 2 && parts[0] && /^https?:\/\//i.test(parts[1])) { var item = {name: parts[0], link: parts[1], note: parts.slice(2).join(" | ")}; var key = item.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase() + "|" + item.link; if (!prerequisiteList.some(function(x) { return x.key === key; })) { item.key = key; prerequisiteList.push(item); } } }); }
             addPrerequisiteLines(mod.requiredModsText || "");
             var modCategories = [mod.categoria].concat(Array.isArray(mod.categorias) ? mod.categorias : []).filter(Boolean);
+            // Preenche a barra lateral com outros mods reais das mesmas categorias.
+            (function renderRelatedMods(currentMod, categories) {
+                var host = document.getElementById("related-mods-list");
+                var aside = document.getElementById("related-mods");
+                if (!host || !aside) return;
+                var crumbCategory = document.getElementById("mod-breadcrumb-category");
+                var crumbName = document.getElementById("mod-breadcrumb-name");
+                if (crumbCategory) crumbCategory.textContent = labelCategoria(currentMod) || "Mods";
+                if (crumbName) crumbName.textContent = currentMod.nome || "Mod";
+                function norm(value) { return String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").trim().toLowerCase(); }
+                var wanted = categories.map(norm).filter(Boolean);
+                var related = catalogoMods.filter(function(candidate) {
+                    if (!candidate || String(candidate.id) === String(currentMod.id)) return false;
+                    var candidateCategories = [candidate.categoria].concat(Array.isArray(candidate.categorias) ? candidate.categorias : []).map(norm);
+                    return candidateCategories.some(function(value) { return wanted.indexOf(value) !== -1; });
+                }).slice(0, 7);
+                host.innerHTML = "";
+                if (!related.length) {
+                    host.innerHTML = '<p class="related-empty">Ainda não há outros mods cadastrados nesta categoria.</p>';
+                }
+                related.forEach(function(item) {
+                    var card = document.createElement("article"); card.className = "related-mod-card";
+                    var image = document.createElement("img"); image.src = item.imagem || "../imagens/Preview.jpg"; image.alt = item.nome || "Mod"; image.loading = "lazy"; image.onerror = function() { this.style.visibility = "hidden"; }; card.appendChild(image);
+                    var content = document.createElement("div"); content.className = "related-mod-card-content";
+                    var title = document.createElement("h3"); title.textContent = item.nome || "Mod sem nome"; content.appendChild(title);
+                    var count = document.createElement("span"); count.className = "related-count"; count.textContent = "↓ " + Math.max(0, Number(downloadCounts[String(item.id)]) || 0).toLocaleString("pt-BR") + " downloads"; content.appendChild(count);
+                    var link = document.createElement("a"); link.className = "download"; link.textContent = "Ver mod →"; link.href = item.__community ? "../mod-comunidade.html?id=" + encodeURIComponent(item.id) : "mod.html?id=" + encodeURIComponent(item.id); content.appendChild(link);
+                    card.appendChild(content); host.appendChild(card);
+                });
+                var all = document.getElementById("related-mods-all");
+                if (all) all.href = "index.html?categoria=" + encodeURIComponent(categories[0] || currentMod.categoria || "");
+            })(mod, modCategories);
             if (!mod.ignoreCategoryRequirements) Object.keys(categoryPrerequisiteConfig).forEach(function(categoryName) { var normalized = String(categoryName).normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase(); if (modCategories.some(function(value) { return String(value).normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase() === normalized; })) addPrerequisiteLines(categoryPrerequisiteConfig[categoryName]); });
             var prerequisiteNotice = document.getElementById("mod-prerequisites");
             if (prerequisiteNotice) { prerequisiteNotice.innerHTML = ""; if (prerequisiteList.length) { prerequisiteNotice.style.cssText = "margin:18px 0;padding:16px 18px;border:1px solid #b98b45;border-left:4px solid #e5b85c;border-radius:12px;background:#211b10;color:#f5e7c7"; var heading = document.createElement("h2"); heading.textContent = "⚠️ Requisitos antes de instalar"; heading.style.cssText = "margin:0 0 8px;color:#ffe0a0;font-size:18px"; prerequisiteNotice.appendChild(heading); var intro = document.createElement("p"); intro.textContent = "Este mod depende dos seguintes arquivos. Instale-os primeiro para evitar erros ou incompatibilidades:"; prerequisiteNotice.appendChild(intro); var list = document.createElement("ul"); list.style.cssText = "padding-left:22px;margin:10px 0"; prerequisiteList.forEach(function(item) { var li = document.createElement("li"); var a = document.createElement("a"); a.href = item.link; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = item.name; a.style.color = "#9ddcff"; li.appendChild(a); if (item.note) { var note = document.createElement("div"); note.textContent = item.note; note.style.cssText = "font-size:13px;color:#d4c6a8;margin:3px 0 8px"; li.appendChild(note); } list.appendChild(li); }); prerequisiteNotice.appendChild(list); var foot = document.createElement("p"); foot.textContent = "O aviso é informativo; o download do mod continua disponível."; foot.style.cssText = "font-size:12px;color:#d4c6a8;margin:8px 0 0"; prerequisiteNotice.appendChild(foot); document.addEventListener("click", function(event) { var anchor = event.target && event.target.closest ? event.target.closest("a[data-monetag-download]") : null; if (!anchor || anchor.dataset.prerequisitesConfirmed === "1") return; var names = prerequisiteList.map(function(x) { return x.name; }).join(", "); if (!window.confirm("Atenção: instale primeiro " + names + ". Você já instalou os requisitos?\n\nOK para continuar o download; Cancelar para voltar.")) { event.preventDefault(); event.stopImmediatePropagation(); } else { anchor.dataset.prerequisitesConfirmed = "1"; } }, true); } }
