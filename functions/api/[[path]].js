@@ -1,6 +1,6 @@
-const API_ORIGIN = "https://ps3modsglobal-community-api-test.madarauchiha76189.workers.dev";
+const API_ORIGIN = "https://ps3modsglobal-community-api.madarauchiha76189.workers.dev";
 const TRUSTED_SITE_ORIGIN = "https://jogosmodsglobal.pages.dev";
-const WORKER_ALLOWED_ORIGIN = "https://teste.jogosmodsglobal.pages.dev";
+const WORKER_ALLOWED_ORIGIN = "https://katsuoi.github.io";
 
 export async function onRequest(context) {
   const incoming = context.request;
