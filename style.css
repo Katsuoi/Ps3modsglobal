@@ -1037,7 +1037,7 @@ body{
     radial-gradient(ellipse at 14% 8%,rgba(104,145,164,.16) 0%,transparent 38%),
     radial-gradient(ellipse at 88% 38%,rgba(119,105,79,.10) 0%,transparent 34%),
     linear-gradient(135deg,#121d28 0%,#172330 48%,#101923 100%) !important;
-  background-attachment:fixed !important;
+  background-attachment:scroll !important;
 }
 .topo{
   background:rgba(9,15,21,.96) !important;
