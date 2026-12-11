@@ -36,6 +36,18 @@
 .home-poll{display:grid;grid-template-columns:minmax(210px,.8fr) minmax(0,1.2fr);gap:24px;align-items:center;margin:28px 0 34px;padding:clamp(18px,3vw,28px);border:1px solid #29434d;border-radius:16px;background:linear-gradient(135deg,#12232b,#0d171e 75%);color:#eaf3f4}
 .home-poll-heading>span{font-size:10px;letter-spacing:2px;font-weight:800;color:#8ed8df}.home-poll-heading h2{margin:7px 0;font-size:25px}.home-poll-heading p,.poll-foot,.poll-empty{color:#a9bbc1;font-size:13px;line-height:1.6}.poll-question{font-size:18px;margin:0 0 14px}.poll-options{display:grid;gap:9px}.poll-choice{width:100%;text-align:left;padding:12px 14px;border-radius:9px;border:1px solid #344e59;background:#101d25;color:#eaf3f4;cursor:pointer;font-weight:700}.poll-choice.selected{border-color:#8ed8df;background:#1b343d}.poll-vote{margin-top:12px;padding:11px 20px;border:0;border-radius:9px;background:#8ed8df;color:#0b171b;font-weight:800;cursor:pointer}.poll-vote:disabled{opacity:.6}.poll-result-line{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:5px}.poll-option-votes{white-space:nowrap;color:#b9dadd}.poll-track{height:8px;background:#263943;border-radius:9px;overflow:hidden}.poll-bar{display:block;height:100%;background:#79c6cc;border-radius:9px}.poll-foot{margin:10px 0 0}.poll-empty{margin:0}
 @media(max-width:700px){.home-poll{grid-template-columns:1fr;gap:14px}}
+
+.poll-popup-backdrop{position:fixed;inset:0;z-index:2147482000;display:grid;place-items:center;padding:18px;background:rgba(3,8,12,.82);backdrop-filter:blur(7px);animation:jmgPollFade .18s ease-out}
+.poll-popup-backdrop[hidden]{display:none}
+.poll-popup-card{position:relative;width:min(100%,470px);padding:clamp(22px,5vw,32px);border:1px solid #49616b;border-radius:20px;background:linear-gradient(145deg,#172d37,#0e1a22);color:#edf6f7;box-shadow:0 24px 80px rgba(0,0,0,.5);text-align:center}
+.poll-popup-kicker{display:inline-block;margin-bottom:12px;color:#8ed8df;font-size:10px;font-weight:900;letter-spacing:2px}
+.poll-popup-card h2{margin:0 0 12px;color:#f2f6f7;font-size:clamp(21px,5vw,27px);line-height:1.25}
+.poll-popup-card p{margin:0 0 20px;color:#b6c8cc;font-size:13px;line-height:1.6}
+.poll-popup-actions{display:grid;gap:9px}
+.poll-popup-primary{width:100%;padding:13px 18px;border:0;border-radius:10px;background:linear-gradient(135deg,#a7e0df,#70c5cb);color:#102025;font-weight:900;cursor:pointer}
+.poll-popup-close{padding:10px;border:1px solid #40545d;border-radius:9px;background:transparent;color:#c0d0d3;font-weight:700;cursor:pointer}
+@keyframes jmgPollFade{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.poll-popup-backdrop{animation:none}}
 </style>
 </head>
 <body>
@@ -79,7 +91,7 @@
 <div class="stats-bar" id="stats-bar">
   <div class="stat-item"><strong id="stat-mods">0</strong><span>Mods Disponíveis</span></div>
   <div class="stat-item"><strong id="stat-downloads">0</strong><span>Downloads realizados</span></div>
-  <div class="stat-item"><strong>8</strong><span>Categorias</span></div>
+  <div class="stat-item"><strong id="stat-categories">--</strong><span>Categorias</span></div>
   <div class="stat-item">
     <strong>LE</strong>
     <span>Só Legendary Edition</span>
@@ -165,10 +177,10 @@
 
 <script src="mods.js"></script>
 <script src="mods-api-config.js"></script>
-<script src="script.js?v=20261130-main-intent-search-1"></script>
+<script src="script.js?v=20261211-infinite-scroll-1"></script>
 <script src="community.js?v=20261123-notifications-1"></script>
 <script src="notifications.js?v=20261123-fix2" defer></script>
-<script src="poll.js?v=20261211-1" defer></script>
+<script src="poll.js?v=20261211-popup-1" defer></script>
 <script src="site-gate.js" defer></script>
 </body>
 </html>
