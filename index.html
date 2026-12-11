@@ -31,6 +31,12 @@
 <meta name="twitter:image:alt" content="Skyrim — Jogos Mods Global">
 
 <link rel="stylesheet" href="design-system.css">
+
+<style>
+.home-poll{display:grid;grid-template-columns:minmax(210px,.8fr) minmax(0,1.2fr);gap:24px;align-items:center;margin:28px 0 34px;padding:clamp(18px,3vw,28px);border:1px solid #29434d;border-radius:16px;background:linear-gradient(135deg,#12232b,#0d171e 75%);color:#eaf3f4}
+.home-poll-heading>span{font-size:10px;letter-spacing:2px;font-weight:800;color:#8ed8df}.home-poll-heading h2{margin:7px 0;font-size:25px}.home-poll-heading p,.poll-foot,.poll-empty{color:#a9bbc1;font-size:13px;line-height:1.6}.poll-question{font-size:18px;margin:0 0 14px}.poll-options{display:grid;gap:9px}.poll-choice{width:100%;text-align:left;padding:12px 14px;border-radius:9px;border:1px solid #344e59;background:#101d25;color:#eaf3f4;cursor:pointer;font-weight:700}.poll-choice.selected{border-color:#8ed8df;background:#1b343d}.poll-vote{margin-top:12px;padding:11px 20px;border:0;border-radius:9px;background:#8ed8df;color:#0b171b;font-weight:800;cursor:pointer}.poll-vote:disabled{opacity:.6}.poll-result-line{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:5px}.poll-option-votes{white-space:nowrap;color:#b9dadd}.poll-track{height:8px;background:#263943;border-radius:9px;overflow:hidden}.poll-bar{display:block;height:100%;background:#79c6cc;border-radius:9px}.poll-foot{margin:10px 0 0}.poll-empty{margin:0}
+@media(max-width:700px){.home-poll{grid-template-columns:1fr;gap:14px}}
+</style>
 </head>
 <body>
 
@@ -83,6 +89,8 @@
     <span>Última atualização</span>
   </div>
 </div>
+
+<section class="home-poll" id="enquete"><div class="home-poll-heading"><span>COMUNIDADE</span><h2>Enquete</h2><p>Participe e ajude a escolher os próximos conteúdos.</p></div><div id="home-poll-content" class="home-poll-content"><p>Carregando enquete…</p></div></section>
 
 <div class="home-grid">
 
@@ -160,6 +168,7 @@
 <script src="script.js?v=20261130-main-intent-search-1"></script>
 <script src="community.js?v=20261123-notifications-1"></script>
 <script src="notifications.js?v=20261123-fix2" defer></script>
+<script src="poll.js?v=20261211-1" defer></script>
 <script src="site-gate.js" defer></script>
 </body>
 </html>
