@@ -441,16 +441,16 @@ document.addEventListener("DOMContentLoaded", async function() {
             }
             carregamentoObserver.observe(sentinel);
         } else {
-            var fallback = function() {
-                if (!sentinel.isConnected) return;
-                if (sentinel.getBoundingClientRect().top < window.innerHeight + 500) carregarProximaPagina();
-            };
+            // O listener consulta o sentinel atual, mesmo depois de uma nova página ser anexada.
             if (!window.__jmgModsScrollFallback) {
-                window.__jmgModsScrollFallback = fallback;
-                window.addEventListener("scroll", fallback, {passive:true});
-                window.addEventListener("resize", fallback);
-            } else {
-                window.__jmgModsScrollFallback = fallback;
+                window.__jmgModsScrollFallback = function() {
+                    var activeSentinel = document.getElementById("mods-scroll-sentinel");
+                    if (activeSentinel && activeSentinel.getBoundingClientRect().top < window.innerHeight + 500) {
+                        carregarProximaPagina();
+                    }
+                };
+                window.addEventListener("scroll", window.__jmgModsScrollFallback, {passive:true});
+                window.addEventListener("resize", window.__jmgModsScrollFallback);
             }
         }
     }
