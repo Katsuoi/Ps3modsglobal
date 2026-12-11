@@ -369,91 +369,103 @@ document.addEventListener("DOMContentLoaded", async function() {
     }
 
     function aplicarContagemCategorias() {
-        if (!catalogoMods.length) return;
         var contagem = contarCategorias();
         document.querySelectorAll("a[href*='categoria=']").forEach(function(a) {
             try {
                 var url = new URL(a.href, window.location.href);
                 var cat = url.searchParams.get("categoria");
                 if (!cat) return;
-                // URLSearchParams já decodifica o valor; decodificar novamente
-                // quebra categorias com "%" ou sequências especiais.
                 var qtd = qtdDaCategoria(contagem, cat);
-
-                // recupera nome limpo
-                var base = cat;
-                if (a.getAttribute("data-cat-nome")) {
-                    base = a.getAttribute("data-cat-nome");
-                } else {
-                    var bruto = a.textContent.replace(/\s*\(\d+\)\s*$/, "").replace(/\d+\s*mods?/i, "").trim();
-                    if (bruto) base = bruto;
-                    a.setAttribute("data-cat-nome", base);
-                }
-
+                var base = a.getAttribute("data-cat-nome") || a.textContent.replace(/\\s*\\(\\d+\\)\\s*$/, "").replace(/\\d+\\s*mods?/i, "").trim() || cat;
+                a.setAttribute("data-cat-nome", base);
                 if (a.closest(".categorias-grid")) {
                     var zeroClass = qtd === 0 ? " zero" : "";
-                    a.innerHTML =
-                        '<span class="cat-nome">' + base + '</span>' +
-                        '<span class="cat-badge' + zeroClass + '">' + qtd + ' mod' + (qtd === 1 ? '' : 's') + '</span>';
+                    a.innerHTML = '<span class="cat-nome">' + base + '</span><span class="cat-badge' + zeroClass + '">' + qtd + ' mod' + (qtd === 1 ? '' : 's') + '</span>';
                 } else {
                     var zeroClass2 = qtd === 0 ? " zero" : "";
-                    a.innerHTML =
-                        '<span class="cat-nome-side">' + base + '</span>' +
-                        '<span class="side-count' + zeroClass2 + '">' + qtd + '</span>';
+                    a.innerHTML = '<span class="cat-nome-side">' + base + '</span><span class="side-count' + zeroClass2 + '">' + qtd + '</span>';
                 }
             } catch (e) {}
         });
-        var stats = document.querySelectorAll("#stats-bar .stat-item strong");
-        if (stats && stats[1]) {
-            var unicas = {};
-            catalogoMods.forEach(function(m) {
-                if (m.categoria) unicas[m.categoria] = true;
-                if (m.categorias) m.categorias.forEach(function(c) { unicas[c] = true; });
-            });
-            if (unicas["Armaduras"] && (unicas["Armaduras Femininas"] || unicas["Armaduras Masculinas"])) {
-                delete unicas["Armaduras"];
-            }
-            stats[1].textContent = Object.keys(unicas).length;
+
+        // A contagem inclui as categorias fixas da navegação e as novas categorias
+        // que já foram atribuídas a mods do catálogo ou da comunidade.
+        var unicas = Object.create(null);
+        function incluirCategoria(nome) {
+            nome = String(nome || "").trim();
+            var chave = normalizarBusca(nome);
+            if (chave && chave !== "sem categoria") unicas[chave] = true;
         }
+        document.querySelectorAll("a[href*='categoria=']").forEach(function(a) {
+            try { incluirCategoria(new URL(a.href, window.location.href).searchParams.get("categoria")); } catch (e) {}
+        });
+        Object.keys(contagem).forEach(incluirCategoria);
+        if (unicas.armaduras && (unicas["armaduras femininas"] || unicas["armaduras masculinas"])) delete unicas.armaduras;
+        var statCategories = document.getElementById("stat-categories");
+        if (statCategories) statCategories.textContent = String(Object.keys(unicas).length);
+    }
+
+    var carregamentoObserver = null;
+    var carregamentoBusy = false;
+    function carregarProximaPagina() {
+        if (carregamentoBusy || paginaAtual * POR_PAGINA >= listaAtual.length) return;
+        carregamentoBusy = true;
+        if (carregamentoObserver) carregamentoObserver.disconnect();
+        paginaAtual++;
+        renderPagina(false);
+        carregamentoBusy = false;
     }
 
     function garantirBotaoMais() {
-        if (document.getElementById("btn-carregar-mais")) return;
         if (!containerLista || !containerLista.parentNode) return;
         var wrap = document.createElement("div");
         wrap.id = "wrap-carregar-mais";
-        wrap.style.cssText = "grid-column:1/-1;text-align:center;padding:24px 10px 10px;";
-        var btn = document.createElement("button");
-        btn.id = "btn-carregar-mais";
-        btn.type = "button";
-        btn.textContent = "Carregar mais";
-        btn.style.cssText = "padding:12px 22px;border:none;border-radius:8px;background:#5ec8ff;color:#0b0e14;font-weight:700;font-size:14px;cursor:pointer;";
-        btn.onclick = function() {
-            paginaAtual++;
-            renderPagina(false);
-        };
+        wrap.style.cssText = "grid-column:1/-1;text-align:center;padding:18px 10px 22px;";
         var info = document.createElement("p");
         info.id = "info-paginacao";
-        info.style.cssText = "margin-top:10px;color:#8b95a5;font-size:13px;";
-        wrap.appendChild(btn);
+        info.setAttribute("aria-live", "polite");
+        info.style.cssText = "margin:0;color:#8b95a5;font-size:12px;";
+        var sentinel = document.createElement("div");
+        sentinel.id = "mods-scroll-sentinel";
+        sentinel.setAttribute("aria-hidden", "true");
+        sentinel.style.cssText = "height:2px;width:100%;";
         wrap.appendChild(info);
+        wrap.appendChild(sentinel);
         containerLista.appendChild(wrap);
+
+        if ("IntersectionObserver" in window) {
+            if (!carregamentoObserver) {
+                carregamentoObserver = new IntersectionObserver(function(entries) {
+                    if (entries.some(function(entry) { return entry.isIntersecting; })) carregarProximaPagina();
+                }, {root:null,rootMargin:"500px 0px",threshold:0});
+            }
+            carregamentoObserver.observe(sentinel);
+        } else {
+            var fallback = function() {
+                if (!sentinel.isConnected) return;
+                if (sentinel.getBoundingClientRect().top < window.innerHeight + 500) carregarProximaPagina();
+            };
+            if (!window.__jmgModsScrollFallback) {
+                window.__jmgModsScrollFallback = fallback;
+                window.addEventListener("scroll", fallback, {passive:true});
+                window.addEventListener("resize", fallback);
+            } else {
+                window.__jmgModsScrollFallback = fallback;
+            }
+        }
     }
 
     function atualizarInfoPaginacao() {
         var info = document.getElementById("info-paginacao");
-        var btn = document.getElementById("btn-carregar-mais");
         var wrap = document.getElementById("wrap-carregar-mais");
-        if (!info || !btn || !wrap) return;
+        if (!info || !wrap) return;
         var total = listaAtual.length;
         var mostrando = Math.min(paginaAtual * POR_PAGINA, total);
-        if (total === 0) {
-            wrap.style.display = "none";
-            return;
-        }
         wrap.style.display = "block";
-        info.textContent = "Mostrando " + mostrando + " de " + total + " mods";
-        btn.style.display = mostrando >= total ? "none" : "inline-block";
+        info.textContent = mostrando >= total
+            ? "Todos os " + total + " mods foram carregados."
+            : "Mostrando " + mostrando + " de " + total + " mods · continue rolando";
+        if (mostrando >= total && carregamentoObserver) carregamentoObserver.disconnect();
     }
 
     function criarCard(mod) {
@@ -499,6 +511,7 @@ document.addEventListener("DOMContentLoaded", async function() {
         }
         var wrap = document.getElementById("wrap-carregar-mais");
         if (wrap) wrap.remove();
+        if (carregamentoObserver) carregamentoObserver.disconnect();
         if (listaAtual.length === 0) {
             containerLista.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#8b95a5;padding:40px;">Nenhum mod encontrado.</p>';
             return;
@@ -1266,6 +1279,7 @@ document.addEventListener("DOMContentLoaded", async function() {
             var totalModsEl = document.getElementById("stat-mods");
             if (totalModsEl) totalModsEl.textContent = catalogoMods.length;
             atualizarContagensDownloads();
+            aplicarContagemCategorias();
             atualizarDataUltimaAtualizacao(catalogoMods, freshOverrides);
         } catch (error) {
             console.warn("Não foi possível atualizar os indicadores da página inicial:", error);
