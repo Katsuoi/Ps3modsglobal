@@ -12,7 +12,7 @@
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://jogosmodsglobal.pages.dev/mods/index.html">
 
-<link rel="stylesheet" href="../style.css?v=20261125-cat-center-1">
+<link rel="stylesheet" href="../style.css?v=20261211-perf-1">
 
 
 <link rel="stylesheet" href="../design-system.css">
@@ -185,11 +185,11 @@ Mods convertidos e otimizados para Skyrim Legendary Edition no PlayStation 3.
 
 </footer>
 
-<script src="../mods.js"></script>
+<script src="../mods.js" defer></script>
 
-<script src="../mods-api-config.js"></script>
-<script src="../script.js?v=20261130-main-intent-search-2"></script>
-<script src="../community.js?v=20261123-download-counts-1"></script>
+<script src="../mods-api-config.js" defer></script>
+<script src="../script.js?v=20261130-main-intent-search-2" defer></script>
+<script src="../community.js?v=20261123-download-counts-1" defer></script>
 
 <script>
 document.addEventListener("DOMContentLoaded",function(){var token=sessionStorage.getItem("ps3adm")||localStorage.getItem("ps3adm")||"";var box=document.getElementById("admin-quick-tools");if(!token||!box||!window.PS3MODS_API_URL)return;fetch(window.PS3MODS_API_URL+"/api/admin/session",{headers:{"Authorization":"Bearer "+token},cache:"no-store"}).then(function(r){if(!r.ok)throw Error("Sem acesso");return r.json()}).then(function(){box.style.display="block"}).catch(function(){});});
