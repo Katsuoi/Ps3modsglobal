@@ -27,6 +27,9 @@ export async function onRequest(context) {
       if (u.origin !== SITE) return false;
       return u.pathname === "/" ||
         u.pathname === "/mods/index.html" ||
+        u.pathname === "/mods/categorias.html" ||
+        u.pathname === "/tutoriais.html" ||
+        u.pathname === "/contato.html" ||
         (u.pathname === "/mods/mod.html" && /^\d+$/.test(u.searchParams.get("id") || "")) ||
         (u.pathname === "/mod-comunidade.html" && !!u.searchParams.get("id"));
     } catch (_) { return false; }
