@@ -485,6 +485,11 @@ document.addEventListener("DOMContentLoaded", async function() {
         if ((savedLanguage === "en" || autoEnglish) && savedEnglish && savedEnglish.status === "done") {
             displayMod = Object.assign({}, mod, { nome: savedEnglish.nome || mod.nome, categoria: savedEnglish.categoria || mod.categoria, descricao: savedEnglish.descricao || mod.descricao });
         }
+        var displayMod = mod;
+        var savedEnglish = mod.translations && mod.translations.en;
+        if (window.JMGLanguage && window.JMGLanguage.isEnglish() && savedEnglish && savedEnglish.status === "done") {
+            displayMod = Object.assign({}, mod, { nome: savedEnglish.nome || mod.nome, categoria: savedEnglish.categoria || mod.categoria, descricao: savedEnglish.descricao || mod.descricao });
+        }
         var card = document.createElement("article");
         if (displayMod !== mod) card.setAttribute("data-no-translate", "true");
         card.className = "card-mod" + (mod.__community ? " card-comunidade" : "");
