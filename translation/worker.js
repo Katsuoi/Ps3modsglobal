@@ -44,7 +44,7 @@ async function translateOne(env, text) {
   try {
     const preserved = [];
     const prepared = text.replace(
-      /(?:https?:\\/\\/|www\\.)[^\\s<>"']+|[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}|\\b(?:PlayStation 3|PS3|Xbox 360|Skyrim(?: Legendary Edition)?|Fallout 4|GTA V|Nexus Mods|Monetag|Cloudflare)\\b/gi,
+      /(?:https?:\/\/|www\.)[^\s<>"']+|[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}|\b(?:PlayStation 3|PS3|Xbox 360|Skyrim(?: Legendary Edition)?|Fallout 4|GTA V|Nexus Mods|Monetag|Cloudflare)\b/gi,
       value => {
         const token = "ZXQJMGKEEP" + preserved.length + "QXZ";
         preserved.push({ token, value });
