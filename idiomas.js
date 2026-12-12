@@ -63,9 +63,12 @@
   function addTarget(text, target) {
     var key = String(text || "").trim();
     if (!shouldTranslate(key)) return;
+    if (isEnglish() && cache[key]) {
+      applyTarget(target, key, cache[key]);
+      return;
+    }
     if (!nodesByText.has(key)) nodesByText.set(key, []);
     nodesByText.get(key).push(target);
-    if (isEnglish() && cache[key]) applyTarget(target, key, cache[key]);
     if (!cache[key] && !queued.has(key) && !completed.has(key)) {
       queued.add(key);
       queue.push(key);
@@ -89,6 +92,15 @@
   }
   function scanText(root) {
     if (!root || !document.createTreeWalker) return;
+    if (root.nodeType === 3) {
+      if (root.parentElement && !excluded(root.parentElement)) {
+        var singleText = root.nodeValue || "";
+        if (shouldTranslate(singleText.trim())) {
+          addTarget(singleText.trim(), { kind: "text", node: root, original: singleText });
+        }
+      }
+      return;
+    }
     var start = root.nodeType === 1 ? root : root.parentElement;
     if (start && excluded(start)) return;
     var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
