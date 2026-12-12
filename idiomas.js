@@ -116,8 +116,8 @@
     let data = {};
     try { data = JSON.parse(raw); } catch {}
     if (!response.ok) {
-      const detail = data.error || raw || response.statusText || "unknown error";
-      throw new Error("HTTP " + response.status + ": " + String(detail).slice(0, 240));
+      const detail = [data.error, data.code, data.detail, raw && !data.error ? raw : ""].filter(Boolean).join(" — ") || response.statusText || "unknown error";
+      throw new Error("HTTP " + response.status + ": " + String(detail).slice(0, 320));
     }
     const translated = String(data.translated_text || "").trim();
     if (!translated) throw new Error("Empty response from translation service: " + raw.slice(0, 180));
