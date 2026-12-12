@@ -37,7 +37,7 @@
     window.location.reload();
   }
   function mount(){
-    var host=document.querySelector(".topo .container");
+    var host=document.querySelector(".topo .container")||document.querySelector("header .container")||document.querySelector("header");
     if(host&&!host.querySelector(".jmg-platform-switch")){
       var wrap=document.createElement("label");
       wrap.className="jmg-platform-switch";
