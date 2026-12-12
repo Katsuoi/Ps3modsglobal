@@ -94,15 +94,17 @@
     }
     return nodes;
   };
+  // Lotes maiores reduzem o número de chamadas à IA por página.
+  // Mantemos margem abaixo do limite de 4500 caracteres do Worker.
   const chunksFor = nodes => {
     const chunks = [];
     let chunk = [];
     let length = 0;
     for (const node of nodes) {
       const value = node.nodeValue;
-      if (value.length > 1400) continue;
+      if (value.length > 3400) continue;
       const next = value.length + 18;
-      if (chunk.length && length + next > 1400) {
+      if (chunk.length && length + next > 3600) {
         chunks.push(chunk); chunk = []; length = 0;
       }
       chunk.push(node); length += next;
@@ -189,11 +191,14 @@
     const target = getTarget();
     const nodes = collectNodes();
     const chunks = chunksFor(nodes);
-    for (const chunk of chunks) {
-      try {
-        await translateChunk(chunk, target);
-      } catch (error) {
-        // Fail open: keep the original Portuguese content.
+    // Duas chamadas simultâneas reduzem a espera sem criar rajadas grandes
+    // que possam atingir o limite por minuto do Worker.
+    for (let i = 0; i < chunks.length; i += 2) {
+      const batch = chunks.slice(i, i + 2);
+      const results = await Promise.allSettled(batch.map(chunk => translateChunk(chunk, target)));
+      const failed = results.find(result => result.status === "rejected");
+      if (failed) {
+        const error = failed.reason;
         console.error("[JMG tradução] Falha ao traduzir:", error);
         if (String(error).includes("429")) showLimitNotice();
         else showTranslationError(error);
@@ -214,6 +219,6 @@
     });
     observer.observe(document.body, { childList: true, subtree: true });
   };
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(start, 1200), { once: true });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(start, 350), { once: true });
   else setTimeout(start, 1200);
 })();
