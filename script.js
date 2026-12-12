@@ -1040,21 +1040,55 @@ document.addEventListener("DOMContentLoaded", async function() {
                     .then(function(r) { return r.json().then(function(d) { if (!r.ok) throw new Error(d.error || "Não foi possível liberar os downloads."); return d; }); })
                     .then(function(data) {
                         downloadBox.innerHTML = "";
-                        (data.downloads || []).forEach(function(item) {
-                            var a = document.createElement("a");
-                            a.className = "download";
-                            a.setAttribute("data-monetag-download", "1");
-                            a.setAttribute("data-mod-id", mod.id);
-                            a.href = item.link;
-                            a.target = "_blank";
-                            a.rel = "noopener noreferrer";
-                            a.textContent = item.nome || "Download";
-                            a.style.display = "inline-block";
-                            a.style.margin = "6px 8px 6px 0";
-                            a.addEventListener("click", function() { registrarCliqueDownload(mod.id); });
-                            downloadBox.appendChild(a);
-                        });
-                        if (!downloadBox.children.length) downloadBox.textContent = "Nenhum download disponível.";
+                        var availablePlatforms = window.JMGPlatform ? window.JMGPlatform.getModPlatforms(mod) : ["ps3"];
+                        var preferredPlatform = window.JMGPlatform ? window.JMGPlatform.get() : "ps3";
+                        var selectedDownloadPlatform = availablePlatforms.indexOf(preferredPlatform) >= 0 ? preferredPlatform : availablePlatforms[0];
+                        if (availablePlatforms.length > 1) {
+                            var platformLabel = document.createElement("label");
+                            platformLabel.textContent = "Escolha a plataforma para baixar";
+                            platformLabel.style.cssText = "display:block;margin:8px 0;color:#b8c8ce;font-size:13px;font-weight:800";
+                            var platformSelect = document.createElement("select");
+                            platformSelect.setAttribute("aria-label", "Plataforma do download");
+                            platformSelect.style.cssText = "display:block;width:100%;max-width:320px;margin:6px 0 12px;padding:10px;border:1px solid #40545d;border-radius:8px;background:#0b141d;color:#edf6f7";
+                            availablePlatforms.forEach(function(key) {
+                                var option = document.createElement("option");
+                                option.value = key;
+                                option.textContent = window.JMGPlatform.labels[key] || key;
+                                platformSelect.appendChild(option);
+                            });
+                            platformSelect.value = selectedDownloadPlatform;
+                            platformSelect.addEventListener("change", function() { selectedDownloadPlatform = this.value; renderPlatformDownloads(); });
+                            downloadBox.append(platformLabel, platformSelect);
+                        }
+                        function renderPlatformDownloads() {
+                            downloadBox.querySelectorAll("a[data-monetag-download], .platform-download-empty").forEach(function(node) { node.remove(); });
+                            var filteredDownloads = (data.downloads || []).filter(function(item) {
+                                var platform = String(item.platform || item.plataforma || "ps3").toLowerCase();
+                                platform = platform.indexOf("xbox") === 0 ? "xbox" : "ps3";
+                                return platform === selectedDownloadPlatform;
+                            });
+                            filteredDownloads.forEach(function(item) {
+                                var a = document.createElement("a");
+                                a.className = "download";
+                                a.setAttribute("data-monetag-download", "1");
+                                a.setAttribute("data-mod-id", mod.id);
+                                a.href = item.link;
+                                a.target = "_blank";
+                                a.rel = "noopener noreferrer";
+                                a.textContent = item.nome || "Download";
+                                a.style.display = "inline-block";
+                                a.style.margin = "6px 8px 6px 0";
+                                a.addEventListener("click", function() { registrarCliqueDownload(mod.id); });
+                                downloadBox.appendChild(a);
+                            });
+                            if (!filteredDownloads.length) {
+                                var empty = document.createElement("p");
+                                empty.className = "platform-download-empty";
+                                empty.textContent = "Nenhum download cadastrado para esta plataforma.";
+                                downloadBox.appendChild(empty);
+                            }
+                        }
+                        renderPlatformDownloads();
                     })
                     .catch(function(err) { showLogin(err.message); });
                 }
