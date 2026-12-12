@@ -1,5 +1,7 @@
 const ALLOWED_ORIGIN = /^https:\/\/[a-z0-9-]+\.jogosmodsglobal\.pages\.dev$/i;
-const ALLOWED_LANGS = new Set(["af","am","ar","ast","az","ba","be","bg","bn","br","bs","ca","ceb","cs","cv","cy","da","de","el","en","es","et","fa","ff","fi","fr","fy","ga","gd","gl","gu","ha","he","hi","hr","ht","hu","hy","id","ig","ilo","is","it","ja","jv","ka","kk","km","kn","ko","lb","ln","lo","lt","lv","mg","mk","ml","mn","mr","ms","my","ne","nl","no","ns","oc","or","pa","pl","ps","pt","ro","ru","sd","si","sk","sl","so","sq","sr","ss","su","sv","sw","ta","th","tl","tn","tr","uk","ur","uz","vi","xh","yi","yo","zh"]);
+const MAX_DAILY_NEURONS = 8000;
+const NEURON_SCALE = 1000;
+const MAX_TEXT_CHARS = 4500;
 const allowed = origin => ALLOWED_ORIGIN.test(origin || "");
 const cors = origin => ({
   "Access-Control-Allow-Origin": allowed(origin) ? origin : "null",
@@ -15,79 +17,97 @@ async function digest(value) {
   const bytes = await crypto.subtle.digest("SHA-256", encoder.encode(value));
   return [...new Uint8Array(bytes)].map(x => x.toString(16).padStart(2, "0")).join("");
 }
+function todayUtc() { return new Date().toISOString().slice(0, 10); }
+function estimateUnits(text) {
+  // Reserva conservadoramente 0,1 Neuron por caractere e reconcilia com o uso real.
+  return Math.max(1, Math.ceil(String(text).length * 100));
+}
+async function translateOne(env, text) {
+  const source = "pt", target = "en";
+  const hash = await digest(source + "|" + target + "|" + text);
+  const cached = await env.DB.prepare(
+    "SELECT translated_text FROM jmg_translation_cache WHERE source_hash=?"
+  ).bind(hash).first();
+  if (cached && typeof cached.translated_text === "string" && cached.translated_text) {
+    return { translated_text: cached.translated_text, cached: true };
+  }
+  const day = todayUtc(), estimate = estimateUnits(text), now = new Date().toISOString();
+  const reservation = await env.DB.prepare(
+    "INSERT INTO jmg_translation_usage(day,reserved_units,calls,updated_at) VALUES(?,?,1,?) " +
+    "ON CONFLICT(day) DO UPDATE SET reserved_units=reserved_units+excluded.reserved_units," +
+    "calls=calls+1,updated_at=excluded.updated_at " +
+    "WHERE reserved_units+excluded.reserved_units<=? RETURNING reserved_units"
+  ).bind(day, estimate, now, MAX_DAILY_NEURONS * NEURON_SCALE).first();
+  if (!reservation) return { pending: true, code: "DAILY_BUDGET", error: "Limite diário seguro de tradução atingido." };
+
+  let reserved = true;
+  try {
+    const output = await env.AI.run("@cf/meta/m2m100-1.2b", { text, source_lang: source, target_lang: target });
+    const translated = String(output?.translated_text ?? output?.result?.translated_text ?? output?.answer ?? output?.result?.answer ?? output?.translation ?? "").trim();
+    if (!translated) throw new Error("O modelo não retornou texto traduzido.");
+    const reported = Number(output?.usage?.neurons ?? output?.result?.usage?.neurons);
+    const actualUnits = Number.isFinite(reported) && reported >= 0 ? Math.ceil(reported * NEURON_SCALE) : estimate;
+    await env.DB.prepare(
+      "UPDATE jmg_translation_usage SET reserved_units=MAX(0,reserved_units-?+?),updated_at=? WHERE day=?"
+    ).bind(estimate, actualUnits, new Date().toISOString(), day).run();
+    reserved = false;
+    const savedAt = new Date().toISOString();
+    await env.DB.prepare(
+      "INSERT INTO jmg_translation_cache(source_hash,source_lang,target_lang,source_text,translated_text,created_at,updated_at) " +
+      "VALUES(?,?,?,?,?,?,?) ON CONFLICT(source_hash) DO UPDATE SET translated_text=excluded.translated_text,updated_at=excluded.updated_at"
+    ).bind(hash, source, target, text, translated, savedAt, savedAt).run();
+    return { translated_text: translated, cached: false, neurons: Number.isFinite(reported) ? reported : null };
+  } catch (error) {
+    if (reserved) {
+      try { await env.DB.prepare("UPDATE jmg_translation_usage SET reserved_units=MAX(0,reserved_units-?),updated_at=? WHERE day=?").bind(estimate, new Date().toISOString(), day).run(); } catch (_) {}
+    }
+    const message = String(error?.message || error), code = error?.code || error?.cause?.code || null;
+    console.error("[JMG_TRANSLATION_AI_ERROR]", JSON.stringify({ message, code, textLength: text.length }));
+    if (/3036|daily free allocation|used up|quota|neurons/i.test(message + " " + code)) {
+      return { pending: true, code: "CLOUDFLARE_DAILY_LIMIT", error: "A franquia diária gratuita da Cloudflare foi atingida." };
+    }
+    return { pending: true, code: "AI_REQUEST_FAILED", error: "Não foi possível gerar a tradução agora." };
+  }
+}
 export default {
-  async fetch(request, env, ctx) {
-    const url = new URL(request.url);
-    const origin = request.headers.get("Origin") || "";
+  async fetch(request, env) {
+    const url = new URL(request.url), origin = request.headers.get("Origin") || "";
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(origin) });
     if (request.method === "GET" && url.pathname === "/health") {
-      return json({ ok: true, service: "jmg-translation-test", provider: "Cloudflare Workers AI", model: "@cf/meta/m2m100-1.2b", free_plan_hard_stop: true }, 200, origin);
+      return json({ ok: true, service: "jmg-translation-test", provider: "Cloudflare Workers AI", model: "@cf/meta/m2m100-1.2b", languages: ["pt","en"], persistent_cache: "D1", daily_neuron_hard_stop: MAX_DAILY_NEURONS }, 200, origin);
     }
-    if (request.method !== "POST" || url.pathname !== "/translate") return json({ error: "Not found" }, 404, origin);
     if (!allowed(origin)) return json({ error: "Origin not allowed" }, 403, origin);
-    if (Number(request.headers.get("Content-Length") || 0) > 12000) return json({ error: "Request too large" }, 413, origin);
+    if (request.method !== "POST" || !["/translate","/translate-batch"].includes(url.pathname)) return json({ error: "Not found" }, 404, origin);
+    if (!env.DB || !env.AI) return json({ error: "Translation service is not configured." }, 503, origin);
     let body;
     try { body = await request.json(); } catch { return json({ error: "Invalid JSON" }, 400, origin); }
-    const target = String(body?.target_lang || "").toLowerCase().split("-")[0];
-    const source = String(body?.source_lang || "pt").toLowerCase().split("-")[0];
-    const text = String(body?.text || "").trim();
-    if (!ALLOWED_LANGS.has(target) || !ALLOWED_LANGS.has(source) || target === source) return json({ error: "Unsupported language" }, 400, origin);
-    if (!text || text.length > 4500) return json({ error: "Text must contain 1 to 4500 characters" }, 413, origin);
-    const key = await digest(source + "|" + target + "|" + text);
-    const cache = caches.default;
-    const cacheKey = new Request(new URL("/__translation_cache/" + key, url.origin));
-    const hit = await cache.match(cacheKey);
-    if (hit) return json({ translated_text: await hit.text(), cached: true }, 200, origin);
-    const now = Date.now();
-    const bucket = Math.floor(now / 60000);
-    const clientKey = request.headers.get("CF-Connecting-IP") || "unknown";
-    globalThis.__jmgTranslationRate ||= new Map();
-    const rates = globalThis.__jmgTranslationRate;
-    for (const [k, v] of rates) if (v.bucket < bucket) rates.delete(k);
-    const rateKey = clientKey + "|" + bucket;
-    const used = rates.get(rateKey)?.count || 0;
-    // A tarefa Translation da Cloudflare suporta até 720 solicitações/minuto.
-    // Mantemos 120/min por IP para permitir lotes paralelos sem rajadas excessivas.
-    if (used >= 120) return json({ error: "Translation temporarily limited. Please try again shortly." }, 429, origin);
-    rates.set(rateKey, { bucket, count: used + 1 });
-    try {
-      const output = await env.AI.run("@cf/meta/m2m100-1.2b", { text, source_lang: source, target_lang: target });
-      const translated = String(
-        output?.translated_text ??
-        output?.result?.translated_text ??
-        output?.answer ??
-        output?.result?.answer ??
-        output?.translation ??
-        output?.response ??
-        ""
-      ).trim();
-      if (!translated) {
-        const shape = output && typeof output === "object" ? Object.keys(output).join(",") : typeof output;
-        console.error("[JMG_TRANSLATION_EMPTY_OUTPUT]", JSON.stringify({ shape, sample: JSON.stringify(output)?.slice(0, 500), source, target }));
-        throw new Error("Empty translation output; received fields: " + (shape || "none"));
-      }
-      ctx.waitUntil(cache.put(cacheKey, new Response(translated, { headers: { "Cache-Control": "public, max-age=604800" } })));
-      return json({ translated_text: translated, cached: false }, 200, origin);
-    } catch (error) {
-      const message = String(error?.message || error);
-      const code = error?.code || error?.cause?.code || null;
-      console.error("[JMG_TRANSLATION_AI_ERROR]", JSON.stringify({
-        name: error?.name || "Error",
-        message,
-        code,
-        target,
-        source,
-        textLength: text.length
-      }));
-      if (/3036|daily free allocation|used up|quota|neurons/i.test(message + " " + code)) {
-        return json({ error: "Daily free translation allowance reached. It will reset automatically.", code: "FREE_DAILY_LIMIT" }, 429, origin);
-      }
-      // Return a short diagnostic so the browser can show the actual cause.
-      return json({
-        error: "Workers AI request failed.",
-        code: code ? String(code) : "AI_REQUEST_FAILED",
-        detail: message.slice(0, 240)
-      }, 503, origin);
+    const source = String(body?.source_lang || "pt").toLowerCase().split("-")[0], target = String(body?.target_lang || "en").toLowerCase().split("-")[0];
+    if (source !== "pt" || target !== "en") return json({ error: "Somente tradução de português para inglês está habilitada." }, 400, origin);
+    if (url.pathname === "/translate") {
+      const text = String(body?.text || "").trim();
+      if (!text || text.length > MAX_TEXT_CHARS) return json({ error: "Text must contain 1 to " + MAX_TEXT_CHARS + " characters" }, 413, origin);
+      const result = await translateOne(env, text);
+      return json(result, result.pending ? 429 : 200, origin);
     }
+    const items = Array.isArray(body?.items) ? body.items : [];
+    if (!items.length || items.length > 16) return json({ error: "Envie de 1 a 16 textos por lote." }, 400, origin);
+    const clean = []; let total = 0;
+    for (let i = 0; i < items.length; i++) {
+      const text = String(items[i]?.text || "").trim();
+      if (!text || text.length > MAX_TEXT_CHARS) { clean.push({ id: items[i]?.id ?? i, pending: true, code: "INVALID_TEXT" }); continue; }
+      total += text.length; clean.push({ id: items[i]?.id ?? i, text });
+    }
+    if (total > 16000) return json({ error: "O lote excede 16.000 caracteres." }, 413, origin);
+    const results = [];
+    for (const item of clean) {
+      if (!item.text) { results.push(item); continue; }
+      const result = await translateOne(env, item.text);
+      results.push({ id: item.id, ...result });
+      if (result.code === "DAILY_BUDGET" || result.code === "CLOUDFLARE_DAILY_LIMIT") {
+        for (const pending of clean.slice(results.length)) results.push({ id: pending.id, pending: true, code: result.code, error: result.error });
+        break;
+      }
+    }
+    return json({ results }, 200, origin);
   }
 };
