@@ -81,6 +81,29 @@
     if (parent.isContentEditable) return false;
     return true;
   };
+  // Cache local: textos já traduzidos não precisam esperar a IA novamente.
+  const CACHE_PREFIX = "jmg_translation_cache_v2:";
+  const CACHE_MAX = 500;
+  const getCachedTranslation = (text, target) => {
+    if (text.length > 500) return null;
+    try { return localStorage.getItem(CACHE_PREFIX + target + ":" + text); }
+    catch { return null; }
+  };
+  const saveCachedTranslation = (original, translated, target) => {
+    if (!original || original.length > 500 || !translated) return;
+    try {
+      const key = CACHE_PREFIX + target + ":" + original;
+      localStorage.setItem(key, translated);
+      const keys = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const name = localStorage.key(i);
+        if (name && name.startsWith(CACHE_PREFIX)) keys.push(name);
+      }
+      if (keys.length > CACHE_MAX) {
+        keys.slice(0, keys.length - CACHE_MAX).forEach(name => localStorage.removeItem(name));
+      }
+    } catch {}
+  };
   const seenNodes = new WeakSet();
   const collectNodes = () => {
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -141,7 +164,11 @@
       if (mapped.size === nodes.length && nodes.every((_, i) => mapped.has(i))) {
         nodes.forEach((node, i) => {
           const value = mapped.get(i);
-          if (typeof value === "string" && value.trim()) node.nodeValue = value.trim();
+          if (typeof value === "string" && value.trim()) {
+            const translatedValue = value.trim();
+            saveCachedTranslation(originals[i], translatedValue, target);
+            node.nodeValue = translatedValue;
+          }
         });
         return;
       }
@@ -161,7 +188,10 @@
     // Último recurso: traduzir o único trecho sem marcador.
     try {
       const value = await requestTranslation(originals[0], target);
-      if (value) nodes[0].nodeValue = value;
+      if (value) {
+        saveCachedTranslation(originals[0], value, target);
+        nodes[0].nodeValue = value;
+      }
     } catch (error) {
       console.warn("[JMG tradução] Trecho individual mantido no idioma original:", error);
     }
@@ -190,11 +220,18 @@
   const processNewText = async () => {
     const target = getTarget();
     const nodes = collectNodes();
-    const chunks = chunksFor(nodes);
-    // Duas chamadas simultâneas reduzem a espera sem criar rajadas grandes
-    // que possam atingir o limite por minuto do Worker.
-    for (let i = 0; i < chunks.length; i += 2) {
-      const batch = chunks.slice(i, i + 2);
+    const pendingNodes = [];
+    for (const node of nodes) {
+      const cached = getCachedTranslation(node.nodeValue, target);
+      if (cached) node.nodeValue = cached;
+      else pendingNodes.push(node);
+    }
+    const chunks = chunksFor(pendingNodes);
+    // Até 8 lotes em paralelo; o Worker aplica um limite por visitante
+    // e a Cloudflare mantém o bloqueio diário gratuito da conta.
+    const concurrency = 8;
+    for (let i = 0; i < chunks.length; i += concurrency) {
+      const batch = chunks.slice(i, i + concurrency);
       const results = await Promise.allSettled(batch.map(chunk => translateChunk(chunk, target)));
       const failed = results.find(result => result.status === "rejected");
       if (failed) {
