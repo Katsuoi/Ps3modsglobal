@@ -47,7 +47,8 @@
       select.value=get();select.addEventListener("change",function(){set(this.value);});
       wrap.append(caption,select);host.appendChild(wrap);
     }
-    if(!localStorage.getItem(KEY)){
+    var hasPreference=false;try{hasPreference=!!localStorage.getItem(KEY);}catch(e){}
+    if(!hasPreference){
       var backdrop=document.createElement("div");backdrop.className="jmg-platform-welcome";
       var card=document.createElement("section");card.className="jmg-platform-welcome-card";
       var eyebrow=document.createElement("span");eyebrow.textContent="JOGOS MODS GLOBAL";
