@@ -38,8 +38,8 @@
   function saveCache() {
     try {
       var keys = Object.keys(cache);
-      if (keys.length > 700) {
-        keys.slice(0, keys.length - 700).forEach(function (key) { delete cache[key]; });
+      if (keys.length > 1500) {
+        keys.slice(0, keys.length - 1500).forEach(function (key) { delete cache[key]; });
       }
       localStorage.setItem(CACHE_KEY, JSON.stringify(cache));
     } catch (_) {}
@@ -216,13 +216,18 @@
       location.reload();
     });
     wrap.appendChild(select);
+    if (header === document.body) {
+      wrap.style.position = "fixed"; wrap.style.top = "8px"; wrap.style.right = "10px";
+      wrap.style.zIndex = "99999"; wrap.style.padding = "7px 9px";
+      wrap.style.border = "1px solid #48616b"; wrap.style.borderRadius = "9px";
+      wrap.style.background = "#10212a";
+    }
     header.appendChild(wrap);
     var style = document.createElement("style");
     style.textContent =
       ".jmg-language-wrap{display:flex;align-items:center;gap:6px;margin:10px 0;color:#a9c4c9;font-size:12px;font-weight:700;white-space:nowrap}" +
       ".jmg-language-wrap select{max-width:145px;padding:7px 9px;border:1px solid #48616b;border-radius:8px;background:#10212a;color:#eef7f7;font:inherit;cursor:pointer}" +
-      "@media(max-width:700px){.jmg-language-wrap{justify-content:center;margin:8px auto}.jmg-language-wrap select{max-width:180px}}" +
-      "body:not(:has(.topo)) .jmg-language-wrap{position:fixed;top:8px;right:10px;z-index:99999;padding:7px 9px;border:1px solid #48616b;border-radius:9px;background:#10212a}";
+      "@media(max-width:700px){.jmg-language-wrap{justify-content:center;margin:8px auto}.jmg-language-wrap select{max-width:180px}}";
     document.head.appendChild(style);
   }
 
@@ -271,13 +276,20 @@
     if (window.MutationObserver && document.body) {
       observer = new MutationObserver(function (records) {
         records.forEach(function (record) {
+          if (record.type === "characterData" && record.target && record.target.nodeType === 3) {
+            var changed = record.target;
+            if (changed.parentElement && !excluded(changed.parentElement)) {
+              var value = changed.nodeValue || "";
+              if (shouldTranslate(value.trim())) addTarget(value.trim(), { kind: "text", node: changed, original: value });
+            }
+          }
           record.addedNodes && record.addedNodes.forEach(function (node) {
             if (node.nodeType === 3) scanText(node);
             else if (node.nodeType === 1) scan(node);
           });
         });
       });
-      observer.observe(document.body, { childList: true, subtree: true });
+      observer.observe(document.body, { childList: true, subtree: true, characterData: true });
     }
     loadDictionary().finally(function () {
       dictionaryReady = true;
