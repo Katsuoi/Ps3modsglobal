@@ -477,10 +477,19 @@ document.addEventListener("DOMContentLoaded", async function() {
     }
 
     function criarCard(mod) {
+        var displayMod = mod;
+        var savedLanguage = "";
+        try { savedLanguage = localStorage.getItem("jmg_language_preference") || "auto"; } catch (e) {}
+        var autoEnglish = savedLanguage === "auto" && ((navigator.languages || [navigator.language || ""]).some(function(v) { return String(v).toLowerCase().indexOf("en") === 0; }));
+        var savedEnglish = mod.translations && mod.translations.en;
+        if ((savedLanguage === "en" || autoEnglish) && savedEnglish && savedEnglish.status === "done") {
+            displayMod = Object.assign({}, mod, { nome: savedEnglish.nome || mod.nome, categoria: savedEnglish.categoria || mod.categoria, descricao: savedEnglish.descricao || mod.descricao });
+        }
         var card = document.createElement("article");
+        if (displayMod !== mod) card.setAttribute("data-no-translate", "true");
         card.className = "card-mod" + (mod.__community ? " card-comunidade" : "");
         var img = document.createElement("img");
-        img.src = mod.imagem || ""; img.alt = mod.nome || "Mod";
+        img.src = mod.imagem || ""; img.alt = displayMod.nome || "Mod";
         img.loading = "lazy"; img.decoding = "async";
         img.onerror = function() { this.style.display = "none"; };
         card.appendChild(img);
@@ -489,13 +498,13 @@ document.addEventListener("DOMContentLoaded", async function() {
         origem.textContent = mod.__community ? "Comunidade" : "Administração";
         card.appendChild(origem);
         var cat = document.createElement("span");
-        cat.className = "categoria"; cat.textContent = labelCategoria(mod) || "Comunidade";
+        cat.className = "categoria"; cat.textContent = labelCategoria(displayMod) || "Community";
         card.appendChild(cat);
         if (window.JMGPlatform) card.appendChild(window.JMGPlatform.badgeNode(mod));
         var updatedAt = mod.downloadUpdatedAt ? Date.parse(mod.downloadUpdatedAt) : 0;
         if (updatedAt && Date.now() - updatedAt < 7 * 24 * 60 * 60 * 1000 && Date.now() >= updatedAt) { var updateBadge=document.createElement("span"); updateBadge.className="badge-mod-atualizado"; updateBadge.textContent="ATUALIZADO"; updateBadge.title="Link de download atualizado nos últimos 7 dias"; card.appendChild(updateBadge); }
-        var title = document.createElement("h3"); title.textContent = mod.nome || "Mod sem nome"; card.appendChild(title);
-        var desc = document.createElement("p"); desc.textContent = mod.descricao || ""; card.appendChild(desc);
+        var title = document.createElement("h3"); title.textContent = displayMod.nome || "Unnamed mod"; card.appendChild(title);
+        var desc = document.createElement("p"); desc.textContent = displayMod.descricao || ""; card.appendChild(desc);
         // Exibe a contagem para mods do catálogo e da comunidade usando o mesmo endpoint.
         var count = document.createElement("span");
         count.className = "download-count"; count.setAttribute("data-download-count", "");
