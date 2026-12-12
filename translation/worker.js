@@ -42,9 +42,19 @@ async function translateOne(env, text) {
 
   let reserved = true;
   try {
-    const output = await env.AI.run("@cf/meta/m2m100-1.2b", { text, source_lang: source, target_lang: target });
-    const translated = String(output?.translated_text ?? output?.result?.translated_text ?? output?.answer ?? output?.result?.answer ?? output?.translation ?? "").trim();
+    const preserved = [];
+    const prepared = text.replace(
+      /(?:https?:\\/\\/|www\\.)[^\\s<>"']+|[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}|\\b(?:PlayStation 3|PS3|Xbox 360|Skyrim(?: Legendary Edition)?|Fallout 4|GTA V|Nexus Mods|Monetag|Cloudflare)\\b/gi,
+      value => {
+        const token = "ZXQJMGKEEP" + preserved.length + "QXZ";
+        preserved.push({ token, value });
+        return token;
+      }
+    );
+    const output = await env.AI.run("@cf/meta/m2m100-1.2b", { text: prepared, source_lang: source, target_lang: target });
+    let translated = String(output?.translated_text ?? output?.result?.translated_text ?? output?.answer ?? output?.result?.answer ?? output?.translation ?? "").trim();
     if (!translated) throw new Error("O modelo não retornou texto traduzido.");
+    preserved.forEach(item => { translated = translated.split(item.token).join(item.value); });
     const reported = Number(output?.usage?.neurons ?? output?.result?.usage?.neurons);
     const actualUnits = Number.isFinite(reported) && reported >= 0 ? Math.ceil(reported * NEURON_SCALE) : estimate;
     await env.DB.prepare(
