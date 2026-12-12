@@ -77,6 +77,11 @@ export default {
       return json({ ok: true, service: "jmg-translation-test", provider: "Cloudflare Workers AI", model: "@cf/meta/m2m100-1.2b", languages: ["pt","en"], persistent_cache: "D1", daily_neuron_hard_stop: MAX_DAILY_NEURONS }, 200, origin);
     }
     if (!allowed(origin)) return json({ error: "Origin not allowed" }, 403, origin);
+    if (request.method === "GET" && url.pathname === "/dictionary") {
+      if (!env.DB) return json({ error: "Translation storage is not configured." }, 503, origin);
+      const rows = await env.DB.prepare("SELECT source_text,translated_text FROM jmg_translation_cache WHERE source_lang='pt' AND target_lang='en' ORDER BY updated_at DESC LIMIT 1500").all();
+      return json({ entries: rows.results || [] }, 200, origin);
+    }
     if (request.method !== "POST" || !["/translate","/translate-batch"].includes(url.pathname)) return json({ error: "Not found" }, 404, origin);
     if (!env.DB || !env.AI) return json({ error: "Translation service is not configured." }, 503, origin);
     let body;
