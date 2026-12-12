@@ -95,7 +95,7 @@
     let length = 0;
     for (const node of nodes) {
       const value = node.nodeValue;
-      if (value.length > 600) continue;
+      if (value.length > 4400) continue;
       const next = value.length + 18;
       if (chunk.length && length + next > 4200) {
         chunks.push(chunk); chunk = []; length = 0;
