@@ -123,10 +123,10 @@
     const originals = nodes.map(n => n.nodeValue);
     const text = originals.map((value, i) => marker(i) + value).join(" ");
     const translated = await requestTranslation(text, target);
-    const parts = translated.split(/JMGX(\\d{4})X/g);
+    const parts = translated.split(/JMGX(\d{4})X/g);
     const mapped = new Map();
     for (let i = 1; i < parts.length; i += 2) mapped.set(Number(parts[i]), parts[i + 1] || "");
-    if (mapped.size === nodes.length) {
+    if (mapped.size === nodes.length && nodes.every((_, i) => mapped.has(i))) {
       nodes.forEach((node, i) => {
         const value = mapped.get(i);
         if (typeof value === "string" && value.trim()) node.nodeValue = value.trim();
