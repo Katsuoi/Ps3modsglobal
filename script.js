@@ -740,7 +740,12 @@ document.addEventListener("DOMContentLoaded", async function() {
             });
         });
         var categorias = {};
+        var categoriasDisponiveis = {};
         catalogoMods.forEach(function(mod) {
+            [mod.categoria].concat(Array.isArray(mod.categorias) ? mod.categorias : []).forEach(function(nome) {
+                var key = chaveCanonicaCategoria(String(nome || "").trim());
+                if (key) categoriasDisponiveis[key] = true;
+            });
             [mod.categoria].concat(Array.isArray(mod.categorias) ? mod.categorias : []).forEach(function(nome) {
                 var label = String(nome || "").trim();
                 var key = chaveCanonicaCategoria(label);
@@ -751,6 +756,16 @@ document.addEventListener("DOMContentLoaded", async function() {
                         categorias[key] = label;
                     }
                 }
+            });
+        });
+        hosts.forEach(function(host) {
+            host.querySelectorAll('a[href*="categoria="]').forEach(function(a) {
+                try {
+                    var category = new URL(a.href, window.location.href).searchParams.get("categoria");
+                    var visible = !!categoriasDisponiveis[chaveCanonicaCategoria(category)];
+                    a.style.display = visible ? "" : "none";
+                    if (visible) a.removeAttribute("aria-hidden"); else a.setAttribute("aria-hidden", "true");
+                } catch (e) {}
             });
         });
         Object.keys(categorias).sort(function(a,b) { return categorias[a].localeCompare(categorias[b], "pt-BR"); }).forEach(function(key) {
