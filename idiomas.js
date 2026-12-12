@@ -110,16 +110,30 @@
     } catch {}
   };
   const seenNodes = new WeakSet();
-  const collectNodes = () => {
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  // Na primeira carga percorre a página inteira; depois, examina apenas os elementos novos.
+  // Isso evita revarrer todo o site a cada atualização do catálogo ou carregamento dinâmico.
+  const collectNodes = (root = document.body) => {
     const nodes = [];
-    while (walker.nextNode()) {
-      const node = walker.currentNode;
-      if (eligible(node) && !seenNodes.has(node)) {
-        seenNodes.add(node);
-        nodes.push(node);
+    const add = node => {
+      if (node && node.nodeType === Node.TEXT_NODE) {
+        if (eligible(node) && !seenNodes.has(node)) {
+          seenNodes.add(node);
+          nodes.push(node);
+        }
+        return;
       }
-    }
+      if (!node || !node.childNodes) return;
+      const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const textNode = walker.currentNode;
+        if (eligible(textNode) && !seenNodes.has(textNode)) {
+          seenNodes.add(textNode);
+          nodes.push(textNode);
+        }
+      }
+    };
+    if (Array.isArray(root)) root.forEach(add);
+    else add(root);
     return nodes;
   };
   // Lotes maiores reduzem o número de chamadas à IA por página.
@@ -130,9 +144,9 @@
     let length = 0;
     for (const node of nodes) {
       const value = node.nodeValue;
-      if (value.length > 3400) continue;
+      if (value.length > 4000) continue;
       const next = value.length + 18;
-      if (chunk.length && length + next > 3600) {
+      if (chunk.length && length + next > 4200) {
         chunks.push(chunk); chunk = []; length = 0;
       }
       chunk.push(node); length += next;
@@ -222,9 +236,9 @@
     document.body.appendChild(note);
     setTimeout(() => note.remove(), 7000);
   };
-  const processNewText = async () => {
+  const processNewText = async (newRoots = null) => {
     const target = getTarget();
-    const nodes = collectNodes();
+    const nodes = newRoots ? collectNodes(newRoots) : collectNodes();
     const pendingNodes = [];
     for (const node of nodes) {
       const cached = getCachedTranslation(node.nodeValue, target);
@@ -270,6 +284,21 @@
       debounce = setTimeout(processNewText, 650);
     });
     observer.observe(document.body, { childList: true, subtree: true });
+    const onAddedNodes = records => {
+      const roots = [];
+      for (const record of records) {
+        for (const node of record.addedNodes) roots.push(node);
+      }
+      if (!roots.length) return;
+      clearTimeout(debounce);
+      debounce = setTimeout(() => processNewText(roots), 180);
+    };
+    observer.disconnect();
+    observer.observe(document.body, { childList: true, subtree: true });
+    observer.takeRecords();
+    observer.disconnect();
+    const incrementalObserver = new MutationObserver(onAddedNodes);
+    incrementalObserver.observe(document.body, { childList: true, subtree: true });
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(start, 350), { once: true });
   else setTimeout(start, 1200);
