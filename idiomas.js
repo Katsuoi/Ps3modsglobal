@@ -72,6 +72,10 @@
   const eligible = node => {
     const parent = node.parentElement;
     if (!parent || !node.nodeValue || !node.nodeValue.trim()) return false;
+    // Não enviar números, símbolos, siglas ou fragmentos de 1–2 letras ao modelo:
+    // o M2M100 pode responder com translated_text vazio para esses nós isolados.
+    const letters = node.nodeValue.replace(/[^\\p{L}]/gu, "");
+    if (letters.length < 3) return false;
     if (/Jogos Mods Global/i.test(node.nodeValue)) return false;
     if (parent.closest("script,style,noscript,textarea,input,select,option,pre,code,svg,[translate='no'],[data-no-translate]")) return false;
     if (parent.isContentEditable) return false;
@@ -140,10 +144,21 @@
     }
     // Alguns idiomas/modelos alteram os marcadores. Nesse caso, traduz cada trecho
     // isoladamente, sem marcadores, para não deixar a página inteira sem tradução.
+    let translatedCount = 0;
+    let lastError = null;
     for (let i = 0; i < nodes.length; i++) {
-      const value = await requestTranslation(originals[i], target);
-      if (value) nodes[i].nodeValue = value;
+      try {
+        const value = await requestTranslation(originals[i], target);
+        if (value) {
+          nodes[i].nodeValue = value;
+          translatedCount++;
+        }
+      } catch (error) {
+        lastError = error;
+        console.warn("[JMG tradução] Trecho ignorado:", error);
+      }
     }
+    if (!translatedCount && lastError) throw lastError;
   };
   let limitNoticeShown = false;
   let translationErrorShown = false;
