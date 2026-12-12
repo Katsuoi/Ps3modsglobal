@@ -50,8 +50,20 @@ export default {
     rates.set(rateKey, { bucket, count: used + 1 });
     try {
       const output = await env.AI.run("@cf/meta/m2m100-1.2b", { text, source_lang: source, target_lang: target });
-      const translated = String(output?.translated_text || "").trim();
-      if (!translated) throw new Error("Empty translation");
+      const translated = String(
+        output?.translated_text ??
+        output?.result?.translated_text ??
+        output?.answer ??
+        output?.result?.answer ??
+        output?.translation ??
+        output?.response ??
+        ""
+      ).trim();
+      if (!translated) {
+        const shape = output && typeof output === "object" ? Object.keys(output).join(",") : typeof output;
+        console.error("[JMG_TRANSLATION_EMPTY_OUTPUT]", JSON.stringify({ shape, sample: JSON.stringify(output)?.slice(0, 500), source, target }));
+        throw new Error("Empty translation output; received fields: " + (shape || "none"));
+      }
       ctx.waitUntil(cache.put(cacheKey, new Response(translated, { headers: { "Cache-Control": "public, max-age=604800" } })));
       return json({ translated_text: translated, cached: false }, 200, origin);
     } catch (error) {
