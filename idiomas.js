@@ -112,10 +112,15 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ source_lang: "pt", target_lang: target, text })
     });
-    if (!response.ok) throw new Error(response.status === 429 ? "429 daily limit or rate limit" : "translation unavailable");
-    const data = await response.json();
+    const raw = await response.text();
+    let data = {};
+    try { data = JSON.parse(raw); } catch {}
+    if (!response.ok) {
+      const detail = data.error || raw || response.statusText || "unknown error";
+      throw new Error("HTTP " + response.status + ": " + String(detail).slice(0, 240));
+    }
     const translated = String(data.translated_text || "").trim();
-    if (!translated) throw new Error("empty translation");
+    if (!translated) throw new Error("Empty response from translation service: " + raw.slice(0, 180));
     return translated;
   };
   const translateChunk = async (nodes, target) => {
