@@ -72,6 +72,7 @@
   const eligible = node => {
     const parent = node.parentElement;
     if (!parent || !node.nodeValue || !node.nodeValue.trim()) return false;
+    if (/Jogos Mods Global/i.test(node.nodeValue)) return false;
     if (parent.closest("script,style,noscript,textarea,input,select,option,pre,code,svg,[translate='no'],[data-no-translate]")) return false;
     if (parent.isContentEditable) return false;
     return true;
