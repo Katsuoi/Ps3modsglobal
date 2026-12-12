@@ -96,9 +96,9 @@
     let length = 0;
     for (const node of nodes) {
       const value = node.nodeValue;
-      if (value.length > 4400) continue;
+      if (value.length > 1400) continue;
       const next = value.length + 18;
-      if (chunk.length && length + next > 4200) {
+      if (chunk.length && length + next > 1400) {
         chunks.push(chunk); chunk = []; length = 0;
       }
       chunk.push(node); length += next;
@@ -128,6 +128,16 @@
     });
   };
   let limitNoticeShown = false;
+  let translationErrorShown = false;
+  const showTranslationError = error => {
+    if (translationErrorShown) return;
+    translationErrorShown = true;
+    const note = document.createElement("div");
+    note.textContent = "A tradução não conseguiu concluir esta página. Motivo: " + String(error.message || error) + ". O conteúdo original foi mantido.";
+    note.style.cssText = "position:fixed;bottom:12px;left:12px;z-index:99999;max-width:min(92vw,440px);padding:10px 12px;border:1px solid #9a7544;border-radius:9px;background:#241d12;color:#ffdfad;font:12px/1.45 sans-serif;box-shadow:0 4px 18px #0005";
+    document.body.appendChild(note);
+    setTimeout(() => note.remove(), 10000);
+  };
   const showLimitNotice = () => {
     if (limitNoticeShown) return;
     limitNoticeShown = true;
@@ -147,7 +157,7 @@
         await translateChunk(chunk, target);
       } catch (error) {
         // Fail open: keep the original Portuguese content.
-        if (String(error).includes("429")) showLimitNotice();
+        console.error("[JMG tradução] Falha ao traduzir:", error);\n        if (String(error).includes("429")) showLimitNotice();\n        else showTranslationError(error);
         break;
       }
     }
