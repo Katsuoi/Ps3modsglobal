@@ -56,10 +56,24 @@ export default {
       return json({ translated_text: translated, cached: false }, 200, origin);
     } catch (error) {
       const message = String(error?.message || error);
-      if (/3036|daily free allocation|used up|quota|neurons/i.test(message)) {
-        return json({ error: "Daily free translation allowance reached. It will reset automatically." }, 429, origin);
+      const code = error?.code || error?.cause?.code || null;
+      console.error("[JMG_TRANSLATION_AI_ERROR]", JSON.stringify({
+        name: error?.name || "Error",
+        message,
+        code,
+        target,
+        source,
+        textLength: text.length
+      }));
+      if (/3036|daily free allocation|used up|quota|neurons/i.test(message + " " + code)) {
+        return json({ error: "Daily free translation allowance reached. It will reset automatically.", code: "FREE_DAILY_LIMIT" }, 429, origin);
       }
-      return json({ error: "Translation unavailable. Original text was not changed." }, 503, origin);
+      // Return a short diagnostic so the browser can show the actual cause.
+      return json({
+        error: "Workers AI request failed.",
+        code: code ? String(code) : "AI_REQUEST_FAILED",
+        detail: message.slice(0, 240)
+      }, 503, origin);
     }
   }
 };
