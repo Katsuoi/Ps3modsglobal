@@ -279,12 +279,7 @@
     document.documentElement.lang = target;
     await processNewText();
     let debounce;
-    const observer = new MutationObserver(() => {
-      clearTimeout(debounce);
-      debounce = setTimeout(processNewText, 650);
-    });
-    observer.observe(document.body, { childList: true, subtree: true });
-    const onAddedNodes = records => {
+    const observer = new MutationObserver(records => {
       const roots = [];
       for (const record of records) {
         for (const node of record.addedNodes) roots.push(node);
@@ -292,13 +287,8 @@
       if (!roots.length) return;
       clearTimeout(debounce);
       debounce = setTimeout(() => processNewText(roots), 180);
-    };
-    observer.disconnect();
+    });
     observer.observe(document.body, { childList: true, subtree: true });
-    observer.takeRecords();
-    observer.disconnect();
-    const incrementalObserver = new MutationObserver(onAddedNodes);
-    incrementalObserver.observe(document.body, { childList: true, subtree: true });
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(start, 350), { once: true });
   else setTimeout(start, 1200);
