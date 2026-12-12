@@ -76,6 +76,7 @@ document.addEventListener("DOMContentLoaded", async function() {
     var catalogoMods = (typeof mods !== "undefined" ? mods.slice() : []).concat(comunidadeMods.map(function(item) {
         var mod = Object.assign({}, item); mod.__community = true; return mod;
     }));
+    if (window.JMGPlatform) catalogoMods = catalogoMods.filter(window.JMGPlatform.matches);
     // Aplica os dados administrativos em memória, sem uma segunda espera de rede.
     var overrideData = results[1] || {items: {}};
     var categoryPrerequisiteConfig = {};
@@ -483,6 +484,7 @@ document.addEventListener("DOMContentLoaded", async function() {
         var cat = document.createElement("span");
         cat.className = "categoria"; cat.textContent = labelCategoria(mod) || "Comunidade";
         card.appendChild(cat);
+        if (window.JMGPlatform) card.appendChild(window.JMGPlatform.badgeNode(mod));
         var updatedAt = mod.downloadUpdatedAt ? Date.parse(mod.downloadUpdatedAt) : 0;
         if (updatedAt && Date.now() - updatedAt < 7 * 24 * 60 * 60 * 1000 && Date.now() >= updatedAt) { var updateBadge=document.createElement("span"); updateBadge.className="badge-mod-atualizado"; updateBadge.textContent="ATUALIZADO"; updateBadge.title="Link de download atualizado nos últimos 7 dias"; card.appendChild(updateBadge); }
         var title = document.createElement("h3"); title.textContent = mod.nome || "Mod sem nome"; card.appendChild(title);
