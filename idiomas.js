@@ -4,6 +4,9 @@
   var PREFERENCE_KEY = "jmg_language_preference";
   var CACHE_KEY = "jmg_translation_local_cache_v1";
   var API_URL = "https://jmg-translation-test.madarauchiha76189.workers.dev/translate-batch";
+  var DICTIONARY_URL = "https://jmg-translation-test.madarauchiha76189.workers.dev/dictionary";
+  var DICTIONARY_TIME_KEY = "jmg_translation_dictionary_time";
+  var dictionaryReady = false;
   var LANGUAGES = [["auto", "Automático"], ["pt", "Português"], ["en", "English"]];
   var BATCH_SIZE = 16;
   var queue = [];
@@ -139,7 +142,7 @@
     if (root.nodeType === 1) scanAttributes(root);
   }
   function schedulePump() {
-    if (pumping) return;
+    if (!dictionaryReady || pumping) return;
     pumping = true;
     setTimeout(pump, 60);
   }
@@ -230,6 +233,36 @@
     refresh: function () { scan(document.body); }
   };
 
+  function applyDictionaryEntries(entries) {
+    (entries || []).forEach(function (entry) {
+      if (entry && typeof entry.source_text === "string" && typeof entry.translated_text === "string" && entry.source_text) {
+        cache[entry.source_text] = entry.translated_text;
+      }
+    });
+    nodesByText.forEach(function (targets, original) {
+      if (cache[original]) {
+        if (isEnglish()) targets.forEach(function (target) { applyTarget(target, original, cache[original]); });
+        nodesByText.delete(original);
+      }
+    });
+    queue = queue.filter(function (original) { return !cache[original]; });
+    saveCache();
+  }
+  function loadDictionary() {
+    var timestamp = 0;
+    try { timestamp = Number(localStorage.getItem(DICTIONARY_TIME_KEY) || 0); } catch (_) {}
+    var fresh = timestamp && Date.now() - timestamp < 10 * 60 * 1000 && Object.keys(cache).length > 0;
+    if (fresh) return Promise.resolve();
+    return fetch(DICTIONARY_URL, { method: "GET", mode: "cors", credentials: "omit", cache: "no-store" })
+      .then(function (response) { if (!response.ok) throw new Error("Dictionary HTTP " + response.status); return response.json(); })
+      .then(function (data) {
+        applyDictionaryEntries(data.entries || []);
+        try { localStorage.setItem(DICTIONARY_TIME_KEY, String(Date.now())); } catch (_) {}
+      })
+      .catch(function () {
+        // Sem o dicionário, o lote automático continua funcionando; o site permanece acessível.
+      });
+  }
   function start() {
     document.documentElement.lang = isEnglish() ? "en" : "pt-BR";
     addSelector();
@@ -246,6 +279,12 @@
       });
       observer.observe(document.body, { childList: true, subtree: true });
     }
+    loadDictionary().finally(function () {
+      dictionaryReady = true;
+      scan(document.body);
+      if (document.title) addTarget(document.title, { kind: "title", original: document.title });
+      schedulePump();
+    });
   }
 
   if (document.readyState === "loading") {
