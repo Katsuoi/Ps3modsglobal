@@ -1,18 +1,187 @@
 (function () {
   "use strict";
-  var KEY = "jmg_language_preference";
+
+  var PREFERENCE_KEY = "jmg_language_preference";
+  var CACHE_KEY = "jmg_translation_local_cache_v1";
+  var API_URL = "https://jmg-translation-test.madarauchiha76189.workers.dev/translate-batch";
   var LANGUAGES = [["auto", "Automático"], ["pt", "Português"], ["en", "English"]];
+  var BATCH_SIZE = 16;
+  var queue = [];
+  var queued = new Set();
+  var completed = new Set();
+  var nodesByText = new Map();
+  var observer = null;
+  var pumping = false;
+  var cache = Object.create(null);
+
   function browserLanguage() {
-    return (navigator.languages || [navigator.language || "pt"])
-      .some(function (value) { return String(value).toLowerCase().indexOf("en") === 0; }) ? "en" : "pt";
+    var first = (navigator.languages && navigator.languages[0]) || navigator.language || "pt";
+    return /^en(?:-|$)/i.test(String(first)) ? "en" : "pt";
+  }
+  function preference() {
+    try { return localStorage.getItem(PREFERENCE_KEY) || "auto"; } catch (_) { return "auto"; }
   }
   function selectedLanguage() {
-    var saved = "auto";
-    try { saved = localStorage.getItem(KEY) || "auto"; } catch (e) {}
-    return saved === "auto" ? browserLanguage() : (saved === "en" ? "en" : "pt");
+    var pref = preference();
+    return pref === "auto" ? browserLanguage() : (pref === "en" ? "en" : "pt");
+  }
+  function isEnglish() { return selectedLanguage() === "en"; }
+
+  try {
+    var stored = JSON.parse(localStorage.getItem(CACHE_KEY) || "{}");
+    if (stored && typeof stored === "object") cache = stored;
+  } catch (_) {}
+
+  function saveCache() {
+    try {
+      var keys = Object.keys(cache);
+      if (keys.length > 700) {
+        keys.slice(0, keys.length - 700).forEach(function (key) { delete cache[key]; });
+      }
+      localStorage.setItem(CACHE_KEY, JSON.stringify(cache));
+    } catch (_) {}
+  }
+  function shouldTranslate(value) {
+    var text = String(value || "").trim();
+    if (text.length < 2 || text.length > 4500) return false;
+    if (!/[A-Za-zÀ-ÿ]/.test(text)) return false;
+    if (/^(?:https?:\/\/|www\.)/i.test(text)) return false;
+    if (/^[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}$/.test(text)) return false;
+    return true;
+  }
+  function excluded(element) {
+    if (!element || !element.closest) return true;
+    return !!element.closest(
+      "script,style,noscript,pre,code,textarea,svg,math,iframe,canvas,object," +
+      "[data-no-translate],[translate='no'],.jmg-language-wrap"
+    );
+  }
+  function withWhitespace(original, translated) {
+    var match = String(original).match(/^(\s*)([\s\S]*?)(\s*)$/);
+    return (match ? match[1] : "") + translated + (match ? match[3] : "");
+  }
+  function addTarget(text, target) {
+    var key = String(text || "").trim();
+    if (!shouldTranslate(key)) return;
+    if (!nodesByText.has(key)) nodesByText.set(key, []);
+    nodesByText.get(key).push(target);
+    if (isEnglish() && cache[key]) applyTarget(target, key, cache[key]);
+    if (!cache[key] && !queued.has(key) && !completed.has(key)) {
+      queued.add(key);
+      queue.push(key);
+      schedulePump();
+    }
+  }
+  function applyTarget(target, original, translated) {
+    if (!target || !translated) return;
+    if (target.kind === "text") {
+      if (target.node && target.node.isConnected && target.node.nodeValue === target.original) {
+        target.node.nodeValue = withWhitespace(target.original, translated);
+      }
+    } else if (target.kind === "attr") {
+      if (target.element && target.element.isConnected &&
+          target.element.getAttribute(target.name) === target.original) {
+        target.element.setAttribute(target.name, translated);
+      }
+    } else if (target.kind === "title") {
+      if (document.title === target.original) document.title = translated;
+    }
+  }
+  function scanText(root) {
+    if (!root || !document.createTreeWalker) return;
+    var start = root.nodeType === 1 ? root : root.parentElement;
+    if (start && excluded(start)) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    var node;
+    while ((node = walker.nextNode())) {
+      if (!node.parentElement || excluded(node.parentElement)) continue;
+      var raw = node.nodeValue || "", trimmed = raw.trim();
+      if (shouldTranslate(trimmed)) addTarget(trimmed, { kind: "text", node: node, original: raw });
+    }
+  }
+  function scanAttributes(root) {
+    if (!root || root.nodeType !== 1) return;
+    var elements = [root].concat(Array.from(root.querySelectorAll ? root.querySelectorAll("*") : []));
+    var attrs = ["placeholder", "title", "aria-label", "alt"];
+    elements.forEach(function (element) {
+      if (excluded(element)) return;
+      attrs.forEach(function (name) {
+        var value = element.getAttribute && element.getAttribute(name);
+        if (value && shouldTranslate(value)) {
+          addTarget(value, { kind: "attr", element: element, name: name, original: value });
+        }
+      });
+      var tag = String(element.tagName || "").toLowerCase();
+      var type = String(element.getAttribute("type") || "").toLowerCase();
+      if (tag === "input" && /^(button|submit|reset)$/.test(type)) {
+        var value = element.getAttribute("value");
+        if (value && shouldTranslate(value)) {
+          addTarget(value, { kind: "attr", element: element, name: "value", original: value });
+        }
+      }
+    });
+  }
+  function scan(root) {
+    if (!root) return;
+    scanText(root);
+    if (root.nodeType === 1) scanAttributes(root);
+  }
+  function schedulePump() {
+    if (pumping) return;
+    pumping = true;
+    setTimeout(pump, 60);
+  }
+  async function pump() {
+    try {
+      while (queue.length) {
+        var batch = queue.splice(0, BATCH_SIZE);
+        var items = batch.map(function (text, index) { return { id: index, text: text }; });
+        try {
+          var response = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ source_lang: "pt", target_lang: "en", items: items }),
+            mode: "cors",
+            credentials: "omit"
+          });
+          if (!response.ok) throw new Error("Translation HTTP " + response.status);
+          var data = await response.json();
+          (data.results || []).forEach(function (result) {
+            var original = batch[Number(result.id)];
+            if (!original) return;
+            queued.delete(original);
+            if (result.translated_text) {
+              cache[original] = String(result.translated_text);
+              (nodesByText.get(original) || []).forEach(function (target) {
+                if (isEnglish()) applyTarget(target, original, cache[original]);
+              });
+              nodesByText.delete(original);
+              completed.add(original);
+            } else if (result.pending) {
+              completed.add(original);
+            }
+          });
+          batch.forEach(function (text) {
+            queued.delete(text);
+            if (!cache[text]) completed.add(text);
+          });
+          saveCache();
+        } catch (_) {
+          batch.forEach(function (text) {
+            queued.delete(text);
+            completed.add(text);
+          });
+          // Falha de tradução nunca bloqueia a navegação; o português permanece visível.
+        }
+      }
+    } finally {
+      pumping = false;
+      if (queue.length) schedulePump();
+    }
   }
   function addSelector() {
-    var header = document.querySelector(".topo .container") || document.querySelector("header");
+    var header = document.querySelector(".topo .container") ||
+      document.querySelector("header") || document.querySelector(".admin-header") || document.body;
     if (!header || document.getElementById("jmg-language-select")) return;
     var wrap = document.createElement("label");
     wrap.className = "jmg-language-wrap";
@@ -22,19 +191,54 @@
     select.setAttribute("aria-label", "Idioma do site");
     LANGUAGES.forEach(function (entry) {
       var option = document.createElement("option");
-      option.value = entry[0]; option.textContent = entry[1]; select.appendChild(option);
+      option.value = entry[0];
+      option.textContent = entry[1];
+      select.appendChild(option);
     });
-    try { select.value = localStorage.getItem(KEY) || "auto"; } catch (e) { select.value = "auto"; }
+    select.value = preference();
     select.addEventListener("change", function () {
-      try { localStorage.setItem(KEY, select.value); } catch (e) {}
+      try { localStorage.setItem(PREFERENCE_KEY, select.value); } catch (_) {}
       location.reload();
     });
-    wrap.appendChild(select); header.appendChild(wrap);
+    wrap.appendChild(select);
+    header.appendChild(wrap);
     var style = document.createElement("style");
-    style.textContent = ".jmg-language-wrap{display:flex;align-items:center;gap:6px;margin:10px 0;color:#a9c4c9;font-size:12px;font-weight:700;white-space:nowrap}.jmg-language-wrap select{max-width:145px;padding:7px 9px;border:1px solid #48616b;border-radius:8px;background:#10212a;color:#eef7f7;font:inherit;cursor:pointer}@media(max-width:700px){.jmg-language-wrap{justify-content:center;margin:8px auto}.jmg-language-wrap select{max-width:180px}}";
+    style.textContent =
+      ".jmg-language-wrap{display:flex;align-items:center;gap:6px;margin:10px 0;color:#a9c4c9;font-size:12px;font-weight:700;white-space:nowrap}" +
+      ".jmg-language-wrap select{max-width:145px;padding:7px 9px;border:1px solid #48616b;border-radius:8px;background:#10212a;color:#eef7f7;font:inherit;cursor:pointer}" +
+      "@media(max-width:700px){.jmg-language-wrap{justify-content:center;margin:8px auto}.jmg-language-wrap select{max-width:180px}}" +
+      "body:not(:has(.topo)) .jmg-language-wrap{position:fixed;top:8px;right:10px;z-index:99999;padding:7px 9px;border:1px solid #48616b;border-radius:9px;background:#10212a}";
     document.head.appendChild(style);
   }
-  window.JMGLanguage = { get: selectedLanguage, isEnglish: function () { return selectedLanguage() === "en"; } };
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", addSelector, { once: true });
-  else addSelector();
+
+  window.JMGLanguage = {
+    get: selectedLanguage,
+    preference: preference,
+    isEnglish: isEnglish,
+    refresh: function () { scan(document.body); }
+  };
+
+  function start() {
+    document.documentElement.lang = isEnglish() ? "en" : "pt-BR";
+    addSelector();
+    scan(document.body);
+    if (document.title) addTarget(document.title, { kind: "title", original: document.title });
+    if (window.MutationObserver && document.body) {
+      observer = new MutationObserver(function (records) {
+        records.forEach(function (record) {
+          record.addedNodes && record.addedNodes.forEach(function (node) {
+            if (node.nodeType === 3) scanText(node);
+            else if (node.nodeType === 1) scan(node);
+          });
+        });
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start, { once: true });
+  } else {
+    start();
+  }
 })();
