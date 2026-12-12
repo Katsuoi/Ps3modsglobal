@@ -133,7 +133,7 @@
     const payload = originals.map((value, i) => marker(i) + value).join(" ");
     try {
       const translated = await requestTranslation(payload, target);
-      const parts = translated.split(/JMGX(\\d{4})X/g);
+      const parts = translated.split(/JMGX(\d{4})X/g);
       const mapped = new Map();
       for (let i = 1; i < parts.length; i += 2) mapped.set(Number(parts[i]), parts[i + 1] || "");
       if (mapped.size === nodes.length && nodes.every((_, i) => mapped.has(i))) {
