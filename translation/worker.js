@@ -46,7 +46,9 @@ export default {
     for (const [k, v] of rates) if (v.bucket < bucket) rates.delete(k);
     const rateKey = clientKey + "|" + bucket;
     const used = rates.get(rateKey)?.count || 0;
-    if (used >= 10) return json({ error: "Translation temporarily limited. Please try again shortly." }, 429, origin);
+    // A tarefa Translation da Cloudflare suporta até 720 solicitações/minuto.
+    // Mantemos 120/min por IP para permitir lotes paralelos sem rajadas excessivas.
+    if (used >= 120) return json({ error: "Translation temporarily limited. Please try again shortly." }, 429, origin);
     rates.set(rateKey, { bucket, count: used + 1 });
     try {
       const output = await env.AI.run("@cf/meta/m2m100-1.2b", { text, source_lang: source, target_lang: target });
