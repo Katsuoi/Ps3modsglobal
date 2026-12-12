@@ -1247,6 +1247,7 @@ document.addEventListener("DOMContentLoaded", async function() {
             var image = document.createElement("img"); image.src = img; image.alt = mod.nome || "Mod"; image.loading = "lazy"; image.decoding = "async"; wrap.appendChild(image);
             var info = document.createElement("div"); info.className = "ultimo-info";
             var cat = document.createElement("span"); cat.className = "categoria"; cat.textContent = (community ? "Comunidade · " : "Administração · ") + labelCategoria(mod); info.appendChild(cat);
+            if (window.JMGPlatform) info.appendChild(window.JMGPlatform.badgeNode(mod));
             var title = document.createElement("h3"); title.textContent = mod.nome || "Mod"; info.appendChild(title);
             var desc = document.createElement("p"); desc.textContent = String(mod.descricao || "").substring(0,90) + "..."; info.appendChild(desc);
             var link = document.createElement("a"); link.href = href; link.textContent = "Ler mais →"; info.appendChild(link);
