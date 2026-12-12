@@ -86,8 +86,13 @@
   const CACHE_MAX = 500;
   const getCachedTranslation = (text, target) => {
     if (text.length > 500) return null;
-    try { return localStorage.getItem(CACHE_PREFIX + target + ":" + text); }
-    catch { return null; }
+    try {
+      const key = CACHE_PREFIX + target + ":" + text;
+      const value = localStorage.getItem(key);
+      // Atualizar a posição da chave transforma a limpeza em LRU aproximado.
+      if (value !== null) { localStorage.removeItem(key); localStorage.setItem(key, value); }
+      return value;
+    } catch { return null; }
   };
   const saveCachedTranslation = (original, translated, target) => {
     if (!original || original.length > 500 || !translated) return;
@@ -226,9 +231,19 @@
       if (cached) node.nodeValue = cached;
       else pendingNodes.push(node);
     }
+    // Priorizar o que está na tela melhora a percepção de velocidade:
+    // o visitante vê primeiro traduzidos o cabeçalho e o conteúdo visível.
+    const viewportHeight = window.innerHeight || document.documentElement.clientHeight || 0;
+    const priority = node => {
+      const rect = node.parentElement?.getBoundingClientRect();
+      if (!rect) return 1;
+      const style = window.getComputedStyle(node.parentElement);
+      if (style.display === "none" || style.visibility === "hidden") return 2;
+      return rect.bottom >= 0 && rect.top <= viewportHeight ? 0 : 1;
+    };
+    pendingNodes.sort((a, b) => priority(a) - priority(b));
     const chunks = chunksFor(pendingNodes);
-    // Até 8 lotes em paralelo; o Worker aplica um limite por visitante
-    // e a Cloudflare mantém o bloqueio diário gratuito da conta.
+    // Concorrência mantida em 8 para evitar rajadas ainda maiores de chamadas.
     const concurrency = 8;
     for (let i = 0; i < chunks.length; i += concurrency) {
       const batch = chunks.slice(i, i + concurrency);
