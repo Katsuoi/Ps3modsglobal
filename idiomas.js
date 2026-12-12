@@ -106,10 +106,7 @@
     if (chunk.length) chunks.push(chunk);
     return chunks;
   };
-  const translateChunk = async (nodes, target) => {
-    const marker = i => "JMGX" + String(i).padStart(4, "0") + "X";
-    const originals = nodes.map(n => n.nodeValue);
-    const text = originals.map((value, i) => marker(i) + value).join(" ");
+  const requestTranslation = async (text, target) => {
     const response = await fetch(API, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -117,15 +114,31 @@
     });
     if (!response.ok) throw new Error(response.status === 429 ? "429 daily limit or rate limit" : "translation unavailable");
     const data = await response.json();
-    const translated = String(data.translated_text || "");
-    const parts = translated.split(/JMGX(\d{4})X/g);
+    const translated = String(data.translated_text || "").trim();
+    if (!translated) throw new Error("empty translation");
+    return translated;
+  };
+  const translateChunk = async (nodes, target) => {
+    const marker = i => "JMGX" + String(i).padStart(4, "0") + "X";
+    const originals = nodes.map(n => n.nodeValue);
+    const text = originals.map((value, i) => marker(i) + value).join(" ");
+    const translated = await requestTranslation(text, target);
+    const parts = translated.split(/JMGX(\\d{4})X/g);
     const mapped = new Map();
     for (let i = 1; i < parts.length; i += 2) mapped.set(Number(parts[i]), parts[i + 1] || "");
-    if (mapped.size !== nodes.length) throw new Error("translation markers changed");
-    nodes.forEach((node, i) => {
-      const value = mapped.get(i);
-      if (typeof value === "string" && value.trim()) node.nodeValue = value;
-    });
+    if (mapped.size === nodes.length) {
+      nodes.forEach((node, i) => {
+        const value = mapped.get(i);
+        if (typeof value === "string" && value.trim()) node.nodeValue = value.trim();
+      });
+      return;
+    }
+    // Alguns idiomas/modelos alteram os marcadores. Nesse caso, traduz cada trecho
+    // isoladamente, sem marcadores, para não deixar a página inteira sem tradução.
+    for (let i = 0; i < nodes.length; i++) {
+      const value = await requestTranslation(originals[i], target);
+      if (value) nodes[i].nodeValue = value;
+    }
   };
   let limitNoticeShown = false;
   let translationErrorShown = false;
