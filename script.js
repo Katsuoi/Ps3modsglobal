@@ -810,8 +810,7 @@ document.addEventListener("DOMContentLoaded", async function() {
             var elCat = document.getElementById("categoria-mod");
             var elAutor = document.getElementById("autor-mod");
             var elVersao = document.getElementById("versao-mod");
-            var elCompat = document.getElementById("compatibilidade-mod");
-            var elData = document.getElementById("data-mod");
+                      var elData = document.getElementById("data-mod");
             var elCatBanner = document.getElementById("categoria");
 
             var packedDetailsMatch = String(mod.descricao || "").match(/\n?\[\[JMG_DETAILS:([\s\S]*?)\]\]\s*$/);
@@ -827,8 +826,7 @@ document.addEventListener("DOMContentLoaded", async function() {
             if (elCatBanner) elCatBanner.textContent = labelCategoria(mod);
             if (elAutor) elAutor.textContent = mod.autor || "Desconhecido";
             if (elVersao) elVersao.textContent = mod.versao || "-";
-            if (elCompat) elCompat.textContent = mod.compatibilidade || "Skyrim LE PS3";
-            if (elData) elData.textContent = mod.data || "-";
+                      if (elData) elData.textContent = mod.data || "-";
 
             // SEO dinâmico: cada mod do catálogo recebe metadados próprios.
             (function aplicarSeoDoMod(item) {
