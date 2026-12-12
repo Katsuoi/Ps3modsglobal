@@ -1,0 +1,150 @@
+(() => {
+  "use strict";
+  const API = "https://jmg-translation-test.madarauchiha76189.workers.dev/translate";
+  const STORAGE_KEY = "jmg_language_preference";
+  const LANGUAGES = [
+    ["auto", "Automático"], ["pt", "Português"], ["en", "English"], ["es", "Español"],
+    ["fr", "Français"], ["de", "Deutsch"], ["it", "Italiano"], ["nl", "Nederlands"],
+    ["ru", "Русский"], ["uk", "Українська"], ["pl", "Polski"], ["tr", "Türkçe"],
+    ["ar", "العربية"], ["he", "עברית"], ["hi", "हिन्दी"], ["bn", "বাংলা"],
+    ["ja", "日本語"], ["ko", "한국어"], ["zh", "中文"], ["th", "ไทย"],
+    ["vi", "Tiếng Việt"], ["id", "Bahasa Indonesia"], ["ms", "Bahasa Melayu"],
+    ["sv", "Svenska"], ["no", "Norsk"], ["da", "Dansk"], ["fi", "Suomi"],
+    ["el", "Ελληνικά"], ["cs", "Čeština"], ["ro", "Română"], ["hu", "Magyar"],
+    ["bg", "Български"], ["hr", "Hrvatski"], ["sr", "Српски"], ["sk", "Slovenčina"],
+    ["sl", "Slovenščina"], ["et", "Eesti"], ["lv", "Latviešu"], ["lt", "Lietuvių"],
+    ["fa", "فارسی"], ["ur", "اردو"], ["sw", "Kiswahili"], ["af", "Afrikaans"],
+    ["ca", "Català"], ["gl", "Galego"], ["cy", "Cymraeg"], ["ga", "Gaeilge"],
+    ["is", "Íslenska"], ["eu", "Euskara"], ["az", "Azərbaycanca"], ["hy", "Հայերեն"],
+    ["ka", "ქართული"], ["kk", "Қазақша"], ["uz", "Oʻzbekcha"], ["mn", "Монгол"],
+    ["ne", "नेपाली"], ["si", "සිංහල"], ["ta", "தமிழ்"], ["te", "తెలుగు"],
+    ["ml", "മലയാളം"], ["kn", "ಕನ್ನಡ"], ["mr", "मराठी"], ["gu", "ગુજરાતી"],
+    ["pa", "ਪੰਜਾਬੀ"], ["or", "ଓଡ଼ିଆ"], ["my", "မြန်မာ"], ["km", "ខ្មែរ"],
+    ["lo", "ລາວ"], ["am", "አማርኛ"], ["ha", "Hausa"], ["yo", "Yorùbá"],
+    ["ig", "Igbo"], ["zu", "isiZulu"], ["xh", "isiXhosa"], ["so", "Soomaali"],
+    ["sq", "Shqip"], ["bs", "Bosanski"], ["be", "Беларуская"], ["mk", "Македонски"],
+    ["lb", "Lëtzebuergesch"], ["fy", "Frysk"], ["br", "Brezhoneg"], ["oc", "Occitan"],
+    ["ht", "Kreyòl ayisyen"], ["ceb", "Cebuano"], ["jv", "Basa Jawa"], ["su", "Basa Sunda"],
+    ["tl", "Filipino"], ["ilo", "Ilokano"], ["la", "Latina"], ["ps", "پښتو"],
+    ["sd", "سنڌي"], ["ff", "Fulfulde"], ["ln", "Lingála"], ["mg", "Malagasy"],
+    ["ba", "Башҡортса"], ["cv", "Чӑвашла"], ["yi", "ייִדיש"], ["tn", "Setswana"],
+    ["ss", "siSwati"], ["ns", "Sepedi"], ["ast", "Asturianu"]
+  ];
+  const SUPPORTED = new Set(["af","am","ar","ast","az","ba","be","bg","bn","br","bs","ca","ceb","cs","cv","cy","da","de","el","en","es","et","fa","ff","fi","fr","fy","ga","gd","gl","gu","ha","he","hi","hr","ht","hu","hy","id","ig","ilo","is","it","ja","jv","ka","kk","km","kn","ko","lb","ln","lo","lt","lv","mg","mk","ml","mn","mr","ms","my","ne","nl","no","ns","oc","or","pa","pl","ps","pt","ro","ru","sd","si","sk","sl","so","sq","sr","ss","su","sv","sw","ta","th","tl","tn","tr","uk","ur","uz","vi","xh","yi","yo","zh"]);
+  const browserLang = () => {
+    for (const candidate of (navigator.languages || [navigator.language || "pt"])) {
+      const code = String(candidate).toLowerCase().split("-")[0];
+      if (SUPPORTED.has(code)) return code;
+    }
+    return "pt";
+  };
+  const getTarget = () => {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved && saved !== "auto" ? saved : browserLang();
+  };
+  const addSelector = () => {
+    const header = document.querySelector(".topo .container") || document.querySelector("header");
+    if (!header || document.getElementById("jmg-language-select")) return;
+    const wrap = document.createElement("label");
+    wrap.className = "jmg-language-wrap";
+    wrap.textContent = "Idioma ";
+    const select = document.createElement("select");
+    select.id = "jmg-language-select";
+    select.setAttribute("aria-label", "Idioma do site");
+    for (const [code, name] of LANGUAGES) {
+      if (code !== "auto" && !SUPPORTED.has(code)) continue;
+      const option = document.createElement("option");
+      option.value = code;
+      option.textContent = name;
+      select.appendChild(option);
+    }
+    select.value = localStorage.getItem(STORAGE_KEY) || "auto";
+    select.addEventListener("change", () => {
+      localStorage.setItem(STORAGE_KEY, select.value);
+      location.reload();
+    });
+    wrap.appendChild(select);
+    header.appendChild(wrap);
+    const style = document.createElement("style");
+    style.textContent = ".jmg-language-wrap{display:flex;align-items:center;gap:6px;margin:10px 0;color:#a9c4c9;font-size:12px;font-weight:700;white-space:nowrap}.jmg-language-wrap select{max-width:145px;padding:7px 9px;border:1px solid #48616b;border-radius:8px;background:#10212a;color:#eef7f7;font:inherit;cursor:pointer}@media(max-width:700px){.jmg-language-wrap{justify-content:center;margin:8px auto}.jmg-language-wrap select{max-width:180px}}";
+    document.head.appendChild(style);
+  };
+  const eligible = node => {
+    const parent = node.parentElement;
+    if (!parent || !node.nodeValue || !node.nodeValue.trim()) return false;
+    if (parent.closest("script,style,noscript,textarea,input,select,option,pre,code,svg,[translate='no'],[data-no-translate]")) return false;
+    if (parent.isContentEditable) return false;
+    return true;
+  };
+  const collectNodes = () => {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) if (eligible(walker.currentNode)) nodes.push(walker.currentNode);
+    return nodes;
+  };
+  const chunksFor = nodes => {
+    const chunks = [];
+    let chunk = [];
+    let length = 0;
+    for (const node of nodes) {
+      const value = node.nodeValue;
+      if (value.length > 600) continue;
+      const next = value.length + 18;
+      if (chunk.length && length + next > 4200) {
+        chunks.push(chunk); chunk = []; length = 0;
+      }
+      chunk.push(node); length += next;
+    }
+    if (chunk.length) chunks.push(chunk);
+    return chunks;
+  };
+  const translateChunk = async (nodes, target) => {
+    const marker = i => "JMGX" + String(i).padStart(4, "0") + "X";
+    const originals = nodes.map(n => n.nodeValue);
+    const text = originals.map((value, i) => marker(i) + value).join(" ");
+    const response = await fetch(API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ source_lang: "pt", target_lang: target, text })
+    });
+    if (!response.ok) throw new Error("translation unavailable");
+    const data = await response.json();
+    const translated = String(data.translated_text || "");
+    const parts = translated.split(/JMGX(\d{4})X/g);
+    const mapped = new Map();
+    for (let i = 1; i < parts.length; i += 2) mapped.set(Number(parts[i]), parts[i + 1] || "");
+    if (mapped.size !== nodes.length) throw new Error("translation markers changed");
+    nodes.forEach((node, i) => {
+      const value = mapped.get(i);
+      if (typeof value === "string" && value.trim()) node.nodeValue = value;
+    });
+  };
+  const start = async () => {
+    addSelector();
+    const target = getTarget();
+    if (!target || target === "pt") return;
+    document.documentElement.lang = target;
+    const nodes = collectNodes();
+    const chunks = chunksFor(nodes);
+    let done = 0;
+    for (const chunk of chunks) {
+      try {
+        await translateChunk(chunk, target);
+        done++;
+      } catch (error) {
+        // Fail open: preserve original Portuguese content if translation is unavailable.
+        if (String(error).includes("429")) break;
+      }
+    }
+    if (done < chunks.length) {
+      const note = document.createElement("div");
+      note.className = "jmg-translation-note";
+      note.textContent = "Alguns textos permaneceram em português porque o limite gratuito ou a disponibilidade da tradução foi atingido.";
+      note.style.cssText = "position:fixed;bottom:12px;left:12px;z-index:99999;max-width:min(92vw,420px);padding:9px 12px;border:1px solid #48616b;border-radius:9px;background:#10212a;color:#d8e8e9;font:12px/1.4 sans-serif;box-shadow:0 4px 18px #0005";
+      document.body.appendChild(note);
+      setTimeout(() => note.remove(), 7000);
+    }
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
+  else start();
+})();
