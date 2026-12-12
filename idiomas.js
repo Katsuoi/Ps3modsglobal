@@ -76,10 +76,17 @@
     if (parent.isContentEditable) return false;
     return true;
   };
+  const seenNodes = new WeakSet();
   const collectNodes = () => {
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     const nodes = [];
-    while (walker.nextNode()) if (eligible(walker.currentNode)) nodes.push(walker.currentNode);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (eligible(node) && !seenNodes.has(node)) {
+        seenNodes.add(node);
+        nodes.push(node);
+      }
+    }
     return nodes;
   };
   const chunksFor = nodes => {
@@ -107,7 +114,7 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ source_lang: "pt", target_lang: target, text })
     });
-    if (!response.ok) throw new Error("translation unavailable");
+    if (!response.ok) throw new Error(response.status === 429 ? "429 daily limit or rate limit" : "translation unavailable");
     const data = await response.json();
     const translated = String(data.translated_text || "");
     const parts = translated.split(/JMGX(\d{4})X/g);
@@ -119,32 +126,44 @@
       if (typeof value === "string" && value.trim()) node.nodeValue = value;
     });
   };
+  let limitNoticeShown = false;
+  const showLimitNotice = () => {
+    if (limitNoticeShown) return;
+    limitNoticeShown = true;
+    const note = document.createElement("div");
+    note.className = "jmg-translation-note";
+    note.textContent = "Alguns textos permaneceram em português porque o limite gratuito ou a disponibilidade da tradução foi atingido.";
+    note.style.cssText = "position:fixed;bottom:12px;left:12px;z-index:99999;max-width:min(92vw,420px);padding:9px 12px;border:1px solid #48616b;border-radius:9px;background:#10212a;color:#d8e8e9;font:12px/1.4 sans-serif;box-shadow:0 4px 18px #0005";
+    document.body.appendChild(note);
+    setTimeout(() => note.remove(), 7000);
+  };
+  const processNewText = async () => {
+    const target = getTarget();
+    const nodes = collectNodes();
+    const chunks = chunksFor(nodes);
+    for (const chunk of chunks) {
+      try {
+        await translateChunk(chunk, target);
+      } catch (error) {
+        // Fail open: keep the original Portuguese content.
+        if (String(error).includes("429")) showLimitNotice();
+        break;
+      }
+    }
+  };
   const start = async () => {
     addSelector();
     const target = getTarget();
     if (!target || target === "pt") return;
     document.documentElement.lang = target;
-    const nodes = collectNodes();
-    const chunks = chunksFor(nodes);
-    let done = 0;
-    for (const chunk of chunks) {
-      try {
-        await translateChunk(chunk, target);
-        done++;
-      } catch (error) {
-        // Fail open: preserve original Portuguese content if translation is unavailable.
-        if (String(error).includes("429")) break;
-      }
-    }
-    if (done < chunks.length) {
-      const note = document.createElement("div");
-      note.className = "jmg-translation-note";
-      note.textContent = "Alguns textos permaneceram em português porque o limite gratuito ou a disponibilidade da tradução foi atingido.";
-      note.style.cssText = "position:fixed;bottom:12px;left:12px;z-index:99999;max-width:min(92vw,420px);padding:9px 12px;border:1px solid #48616b;border-radius:9px;background:#10212a;color:#d8e8e9;font:12px/1.4 sans-serif;box-shadow:0 4px 18px #0005";
-      document.body.appendChild(note);
-      setTimeout(() => note.remove(), 7000);
-    }
+    await processNewText();
+    let debounce;
+    const observer = new MutationObserver(() => {
+      clearTimeout(debounce);
+      debounce = setTimeout(processNewText, 650);
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
   };
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
-  else start();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(start, 1200), { once: true });
+  else setTimeout(start, 1200);
 })();
