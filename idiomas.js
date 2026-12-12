@@ -157,7 +157,9 @@
         await translateChunk(chunk, target);
       } catch (error) {
         // Fail open: keep the original Portuguese content.
-        console.error("[JMG tradução] Falha ao traduzir:", error);\n        if (String(error).includes("429")) showLimitNotice();\n        else showTranslationError(error);
+        console.error("[JMG tradução] Falha ao traduzir:", error);
+        if (String(error).includes("429")) showLimitNotice();
+        else showTranslationError(error);
         break;
       }
     }
