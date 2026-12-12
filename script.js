@@ -86,6 +86,7 @@ document.addEventListener("DOMContentLoaded", async function() {
             if (target) Object.assign(target, overrideData.items[id]);
         });
     }
+    if (window.JMGPlatform) catalogoMods = catalogoMods.filter(window.JMGPlatform.matches);
     var countData = results[2] || {counts: {}};
     var downloadCounts = countData.counts || {};
     function somarContagensDownloads(counts) {
@@ -106,6 +107,13 @@ document.addEventListener("DOMContentLoaded", async function() {
     var listaBase = [];
     function formatarContagemDownloads(valor) {
         return new Intl.NumberFormat("pt-BR").format(Math.max(0, Number(valor) || 0));
+    }
+    function platformBadgeHtml(mod) {
+        if (!window.JMGPlatform) return "";
+        return '<span class="jmg-platform-badges">' + window.JMGPlatform.getModPlatforms(mod).map(function(key) {
+            var label = window.JMGPlatform.labels[key] || key;
+            return '<span class="jmg-platform-badge jmg-platform-' + key + '">' + label + '</span>';
+        }).join("") + '</span>';
     }
     function atualizarContagensDownloads() {
         document.querySelectorAll("[data-download-count]").forEach(function(el) {
@@ -483,6 +491,7 @@ document.addEventListener("DOMContentLoaded", async function() {
         var cat = document.createElement("span");
         cat.className = "categoria"; cat.textContent = labelCategoria(mod) || "Comunidade";
         card.appendChild(cat);
+        if (window.JMGPlatform) card.appendChild(window.JMGPlatform.badgeNode(mod));
         var updatedAt = mod.downloadUpdatedAt ? Date.parse(mod.downloadUpdatedAt) : 0;
         if (updatedAt && Date.now() - updatedAt < 7 * 24 * 60 * 60 * 1000 && Date.now() >= updatedAt) { var updateBadge=document.createElement("span"); updateBadge.className="badge-mod-atualizado"; updateBadge.textContent="ATUALIZADO"; updateBadge.title="Link de download atualizado nos últimos 7 dias"; card.appendChild(updateBadge); }
         var title = document.createElement("h3"); title.textContent = mod.nome || "Mod sem nome"; card.appendChild(title);
@@ -731,7 +740,12 @@ document.addEventListener("DOMContentLoaded", async function() {
             });
         });
         var categorias = {};
+        var categoriasDisponiveis = {};
         catalogoMods.forEach(function(mod) {
+            [mod.categoria].concat(Array.isArray(mod.categorias) ? mod.categorias : []).forEach(function(nome) {
+                var key = chaveCanonicaCategoria(String(nome || "").trim());
+                if (key) categoriasDisponiveis[key] = true;
+            });
             [mod.categoria].concat(Array.isArray(mod.categorias) ? mod.categorias : []).forEach(function(nome) {
                 var label = String(nome || "").trim();
                 var key = chaveCanonicaCategoria(label);
@@ -742,6 +756,16 @@ document.addEventListener("DOMContentLoaded", async function() {
                         categorias[key] = label;
                     }
                 }
+            });
+        });
+        hosts.forEach(function(host) {
+            host.querySelectorAll('a[href*="categoria="]').forEach(function(a) {
+                try {
+                    var category = new URL(a.href, window.location.href).searchParams.get("categoria");
+                    var visible = !!categoriasDisponiveis[chaveCanonicaCategoria(category)];
+                    a.style.display = visible ? "" : "none";
+                    if (visible) a.removeAttribute("aria-hidden"); else a.setAttribute("aria-hidden", "true");
+                } catch (e) {}
             });
         });
         Object.keys(categorias).sort(function(a,b) { return categorias[a].localeCompare(categorias[b], "pt-BR"); }).forEach(function(key) {
@@ -786,8 +810,7 @@ document.addEventListener("DOMContentLoaded", async function() {
             var elCat = document.getElementById("categoria-mod");
             var elAutor = document.getElementById("autor-mod");
             var elVersao = document.getElementById("versao-mod");
-            var elCompat = document.getElementById("compatibilidade-mod");
-            var elData = document.getElementById("data-mod");
+                      var elData = document.getElementById("data-mod");
             var elCatBanner = document.getElementById("categoria");
 
             var packedDetailsMatch = String(mod.descricao || "").match(/\n?\[\[JMG_DETAILS:([\s\S]*?)\]\]\s*$/);
@@ -796,14 +819,14 @@ document.addEventListener("DOMContentLoaded", async function() {
             }
             if (elNome) elNome.textContent = mod.nome;
             if (elTitulo) elTitulo.textContent = mod.nome;
+            if (elTitulo && window.JMGPlatform) elTitulo.insertAdjacentElement("afterend", window.JMGPlatform.badgeNode(mod));
             var detailUpdatedAt=mod.downloadUpdatedAt?Date.parse(mod.downloadUpdatedAt):0;if(detailUpdatedAt&&Date.now()-detailUpdatedAt<7*24*60*60*1000&&Date.now()>=detailUpdatedAt&&elTitulo){var detailBadge=document.createElement("span");detailBadge.className="badge-mod-atualizado";detailBadge.textContent="ATUALIZADO";detailBadge.title="Link de download atualizado nos últimos 7 dias";elTitulo.insertAdjacentElement("afterend",detailBadge);}
             if (elDesc) elDesc.textContent = mod.descricao;
             if (elCat) elCat.textContent = labelCategoria(mod);
             if (elCatBanner) elCatBanner.textContent = labelCategoria(mod);
             if (elAutor) elAutor.textContent = mod.autor || "Desconhecido";
             if (elVersao) elVersao.textContent = mod.versao || "-";
-            if (elCompat) elCompat.textContent = mod.compatibilidade || "Skyrim LE PS3";
-            if (elData) elData.textContent = mod.data || "-";
+                      if (elData) elData.textContent = mod.data || "-";
 
             // SEO dinâmico: cada mod do catálogo recebe metadados próprios.
             (function aplicarSeoDoMod(item) {
@@ -1030,21 +1053,55 @@ document.addEventListener("DOMContentLoaded", async function() {
                     .then(function(r) { return r.json().then(function(d) { if (!r.ok) throw new Error(d.error || "Não foi possível liberar os downloads."); return d; }); })
                     .then(function(data) {
                         downloadBox.innerHTML = "";
-                        (data.downloads || []).forEach(function(item) {
-                            var a = document.createElement("a");
-                            a.className = "download";
-                            a.setAttribute("data-monetag-download", "1");
-                            a.setAttribute("data-mod-id", mod.id);
-                            a.href = item.link;
-                            a.target = "_blank";
-                            a.rel = "noopener noreferrer";
-                            a.textContent = item.nome || "Download";
-                            a.style.display = "inline-block";
-                            a.style.margin = "6px 8px 6px 0";
-                            a.addEventListener("click", function() { registrarCliqueDownload(mod.id); });
-                            downloadBox.appendChild(a);
-                        });
-                        if (!downloadBox.children.length) downloadBox.textContent = "Nenhum download disponível.";
+                        var availablePlatforms = window.JMGPlatform ? window.JMGPlatform.getModPlatforms(mod) : ["ps3"];
+                        var preferredPlatform = window.JMGPlatform ? window.JMGPlatform.get() : "ps3";
+                        var selectedDownloadPlatform = availablePlatforms.indexOf(preferredPlatform) >= 0 ? preferredPlatform : availablePlatforms[0];
+                        if (availablePlatforms.length > 1) {
+                            var platformLabel = document.createElement("label");
+                            platformLabel.textContent = "Escolha a plataforma para baixar";
+                            platformLabel.style.cssText = "display:block;margin:8px 0;color:#b8c8ce;font-size:13px;font-weight:800";
+                            var platformSelect = document.createElement("select");
+                            platformSelect.setAttribute("aria-label", "Plataforma do download");
+                            platformSelect.style.cssText = "display:block;width:100%;max-width:320px;margin:6px 0 12px;padding:10px;border:1px solid #40545d;border-radius:8px;background:#0b141d;color:#edf6f7";
+                            availablePlatforms.forEach(function(key) {
+                                var option = document.createElement("option");
+                                option.value = key;
+                                option.textContent = window.JMGPlatform.labels[key] || key;
+                                platformSelect.appendChild(option);
+                            });
+                            platformSelect.value = selectedDownloadPlatform;
+                            platformSelect.addEventListener("change", function() { selectedDownloadPlatform = this.value; renderPlatformDownloads(); });
+                            downloadBox.append(platformLabel, platformSelect);
+                        }
+                        function renderPlatformDownloads() {
+                            downloadBox.querySelectorAll("a[data-monetag-download], .platform-download-empty").forEach(function(node) { node.remove(); });
+                            var filteredDownloads = (data.downloads || []).filter(function(item) {
+                                var platform = String(item.platform || item.plataforma || "ps3").toLowerCase();
+                                platform = platform.indexOf("xbox") === 0 ? "xbox" : "ps3";
+                                return platform === selectedDownloadPlatform;
+                            });
+                            filteredDownloads.forEach(function(item) {
+                                var a = document.createElement("a");
+                                a.className = "download";
+                                a.setAttribute("data-monetag-download", "1");
+                                a.setAttribute("data-mod-id", mod.id);
+                                a.href = item.link;
+                                a.target = "_blank";
+                                a.rel = "noopener noreferrer";
+                                a.textContent = item.nome || "Download";
+                                a.style.display = "inline-block";
+                                a.style.margin = "6px 8px 6px 0";
+                                a.addEventListener("click", function() { registrarCliqueDownload(mod.id); });
+                                downloadBox.appendChild(a);
+                            });
+                            if (!filteredDownloads.length) {
+                                var empty = document.createElement("p");
+                                empty.className = "platform-download-empty";
+                                empty.textContent = "Nenhum download cadastrado para esta plataforma.";
+                                downloadBox.appendChild(empty);
+                            }
+                        }
+                        renderPlatformDownloads();
                     })
                     .catch(function(err) { showLogin(err.message); });
                 }
@@ -1151,12 +1208,13 @@ document.addEventListener("DOMContentLoaded", async function() {
     var destaques = document.getElementById("destaques");
     if (destaques && typeof mods !== "undefined") {
         destaques.innerHTML = "";
-        mods.slice().sort(function(a, b) { return (Number(downloadCounts[String(b.id)] || 0) - Number(downloadCounts[String(a.id)] || 0)) || (Number(b.id) - Number(a.id)); }).slice(0, 8).forEach(function(mod) {
+        mods.slice().filter(function(item) { return !window.JMGPlatform || window.JMGPlatform.matches(item); }).sort(function(a, b) { return (Number(downloadCounts[String(b.id)] || 0) - Number(downloadCounts[String(a.id)] || 0)) || (Number(b.id) - Number(a.id)); }).slice(0, 8).forEach(function(mod) {
             var img = String(mod.imagem || "").replace("../", "");
             destaques.innerHTML +=
                 '<div class="card-home">' +
                 '<img src="' + img + '" alt="' + mod.nome + '" loading="lazy" decoding="async">' +
                 '<span class="categoria">' + labelCategoria(mod) + '</span>' +
+                platformBadgeHtml(mod) +
                 '<h3>' + mod.nome + '</h3>' +
                 '<p>' + String(mod.descricao || "").substring(0, 70) + '...</p>' +
                 '<span class="download-count" data-download-count data-mod-id="' + mod.id + '">↓ ' + formatarContagemDownloads(downloadCounts[String(mod.id)] || 0) + ' downloads</span>' +
@@ -1187,6 +1245,7 @@ document.addEventListener("DOMContentLoaded", async function() {
             var image = document.createElement("img"); image.src = img; image.alt = mod.nome || "Mod"; image.loading = "lazy"; image.decoding = "async"; wrap.appendChild(image);
             var info = document.createElement("div"); info.className = "ultimo-info";
             var cat = document.createElement("span"); cat.className = "categoria"; cat.textContent = (community ? "Comunidade · " : "Administração · ") + labelCategoria(mod); info.appendChild(cat);
+            if (window.JMGPlatform) info.appendChild(window.JMGPlatform.badgeNode(mod));
             var title = document.createElement("h3"); title.textContent = mod.nome || "Mod"; info.appendChild(title);
             var desc = document.createElement("p"); desc.textContent = String(mod.descricao || "").substring(0,90) + "..."; info.appendChild(desc);
             var link = document.createElement("a"); link.href = href; link.textContent = "Ler mais →"; info.appendChild(link);
