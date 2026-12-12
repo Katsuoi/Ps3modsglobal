@@ -478,17 +478,13 @@ document.addEventListener("DOMContentLoaded", async function() {
 
     function criarCard(mod) {
         var displayMod = mod;
-        var savedLanguage = "";
-        try { savedLanguage = localStorage.getItem("jmg_language_preference") || "auto"; } catch (e) {}
-        var autoEnglish = savedLanguage === "auto" && ((navigator.languages || [navigator.language || ""]).some(function(v) { return String(v).toLowerCase().indexOf("en") === 0; }));
-        var savedEnglish = mod.translations && mod.translations.en;
-        if ((savedLanguage === "en" || autoEnglish) && savedEnglish && savedEnglish.status === "done") {
-            displayMod = Object.assign({}, mod, { nome: savedEnglish.nome || mod.nome, categoria: savedEnglish.categoria || mod.categoria, descricao: savedEnglish.descricao || mod.descricao });
-        }
-        var displayMod = mod;
         var savedEnglish = mod.translations && mod.translations.en;
         if (window.JMGLanguage && window.JMGLanguage.isEnglish() && savedEnglish && savedEnglish.status === "done") {
-            displayMod = Object.assign({}, mod, { nome: savedEnglish.nome || mod.nome, categoria: savedEnglish.categoria || mod.categoria, descricao: savedEnglish.descricao || mod.descricao });
+            displayMod = Object.assign({}, mod, {
+                nome: savedEnglish.nome || mod.nome,
+                categoria: savedEnglish.categoria || mod.categoria,
+                descricao: savedEnglish.descricao || mod.descricao
+            });
         }
         var card = document.createElement("article");
         if (displayMod !== mod) card.setAttribute("data-no-translate", "true");
