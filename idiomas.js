@@ -74,7 +74,7 @@
     if (!parent || !node.nodeValue || !node.nodeValue.trim()) return false;
     // Não enviar números, símbolos, siglas ou fragmentos de 1–2 letras ao modelo:
     // o M2M100 pode responder com translated_text vazio para esses nós isolados.
-    const letters = node.nodeValue.replace(/[^\\p{L}]/gu, "");
+    const letters = node.nodeValue.replace(/[^A-Za-zÀ-ÿ]/g, "");
     if (letters.length < 3) return false;
     if (/Jogos Mods Global/i.test(node.nodeValue)) return false;
     if (parent.closest("script,style,noscript,textarea,input,select,option,pre,code,svg,[translate='no'],[data-no-translate]")) return false;
@@ -130,35 +130,39 @@
   const translateChunk = async (nodes, target) => {
     const marker = i => "JMGX" + String(i).padStart(4, "0") + "X";
     const originals = nodes.map(n => n.nodeValue);
-    const text = originals.map((value, i) => marker(i) + value).join(" ");
-    const translated = await requestTranslation(text, target);
-    const parts = translated.split(/JMGX(\d{4})X/g);
-    const mapped = new Map();
-    for (let i = 1; i < parts.length; i += 2) mapped.set(Number(parts[i]), parts[i + 1] || "");
-    if (mapped.size === nodes.length && nodes.every((_, i) => mapped.has(i))) {
-      nodes.forEach((node, i) => {
-        const value = mapped.get(i);
-        if (typeof value === "string" && value.trim()) node.nodeValue = value.trim();
-      });
+    const payload = originals.map((value, i) => marker(i) + value).join(" ");
+    try {
+      const translated = await requestTranslation(payload, target);
+      const parts = translated.split(/JMGX(\\d{4})X/g);
+      const mapped = new Map();
+      for (let i = 1; i < parts.length; i += 2) mapped.set(Number(parts[i]), parts[i + 1] || "");
+      if (mapped.size === nodes.length && nodes.every((_, i) => mapped.has(i))) {
+        nodes.forEach((node, i) => {
+          const value = mapped.get(i);
+          if (typeof value === "string" && value.trim()) node.nodeValue = value.trim();
+        });
+        return;
+      }
+    } catch (error) {
+      console.warn("[JMG tradução] Lote sem resposta; dividindo em partes menores:", error);
+    }
+
+    // Se o modelo devolver texto vazio ou alterar os marcadores, divide o lote.
+    // Assim um único bloco problemático não cancela a tradução do restante da página.
+    if (nodes.length > 1) {
+      const middle = Math.ceil(nodes.length / 2);
+      await translateChunk(nodes.slice(0, middle), target);
+      await translateChunk(nodes.slice(middle), target);
       return;
     }
-    // Alguns idiomas/modelos alteram os marcadores. Nesse caso, traduz cada trecho
-    // isoladamente, sem marcadores, para não deixar a página inteira sem tradução.
-    let translatedCount = 0;
-    let lastError = null;
-    for (let i = 0; i < nodes.length; i++) {
-      try {
-        const value = await requestTranslation(originals[i], target);
-        if (value) {
-          nodes[i].nodeValue = value;
-          translatedCount++;
-        }
-      } catch (error) {
-        lastError = error;
-        console.warn("[JMG tradução] Trecho ignorado:", error);
-      }
+
+    // Último recurso: traduzir o único trecho sem marcador.
+    try {
+      const value = await requestTranslation(originals[0], target);
+      if (value) nodes[0].nodeValue = value;
+    } catch (error) {
+      console.warn("[JMG tradução] Trecho individual mantido no idioma original:", error);
     }
-    if (!translatedCount && lastError) throw lastError;
   };
   let limitNoticeShown = false;
   let translationErrorShown = false;
