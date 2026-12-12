@@ -76,7 +76,6 @@ document.addEventListener("DOMContentLoaded", async function() {
     var catalogoMods = (typeof mods !== "undefined" ? mods.slice() : []).concat(comunidadeMods.map(function(item) {
         var mod = Object.assign({}, item); mod.__community = true; return mod;
     }));
-    if (window.JMGPlatform) catalogoMods = catalogoMods.filter(window.JMGPlatform.matches);
     // Aplica os dados administrativos em memória, sem uma segunda espera de rede.
     var overrideData = results[1] || {items: {}};
     var categoryPrerequisiteConfig = {};
@@ -87,6 +86,7 @@ document.addEventListener("DOMContentLoaded", async function() {
             if (target) Object.assign(target, overrideData.items[id]);
         });
     }
+    if (window.JMGPlatform) catalogoMods = catalogoMods.filter(window.JMGPlatform.matches);
     var countData = results[2] || {counts: {}};
     var downloadCounts = countData.counts || {};
     function somarContagensDownloads(counts) {
@@ -107,6 +107,13 @@ document.addEventListener("DOMContentLoaded", async function() {
     var listaBase = [];
     function formatarContagemDownloads(valor) {
         return new Intl.NumberFormat("pt-BR").format(Math.max(0, Number(valor) || 0));
+    }
+    function platformBadgeHtml(mod) {
+        if (!window.JMGPlatform) return "";
+        return '<span class="jmg-platform-badges">' + window.JMGPlatform.getModPlatforms(mod).map(function(key) {
+            var label = window.JMGPlatform.labels[key] || key;
+            return '<span class="jmg-platform-badge jmg-platform-' + key + '">' + label + '</span>';
+        }).join("") + '</span>';
     }
     function atualizarContagensDownloads() {
         document.querySelectorAll("[data-download-count]").forEach(function(el) {
@@ -798,6 +805,7 @@ document.addEventListener("DOMContentLoaded", async function() {
             }
             if (elNome) elNome.textContent = mod.nome;
             if (elTitulo) elTitulo.textContent = mod.nome;
+            if (elTitulo && window.JMGPlatform) elTitulo.insertAdjacentElement("afterend", window.JMGPlatform.badgeNode(mod));
             var detailUpdatedAt=mod.downloadUpdatedAt?Date.parse(mod.downloadUpdatedAt):0;if(detailUpdatedAt&&Date.now()-detailUpdatedAt<7*24*60*60*1000&&Date.now()>=detailUpdatedAt&&elTitulo){var detailBadge=document.createElement("span");detailBadge.className="badge-mod-atualizado";detailBadge.textContent="ATUALIZADO";detailBadge.title="Link de download atualizado nos últimos 7 dias";elTitulo.insertAdjacentElement("afterend",detailBadge);}
             if (elDesc) elDesc.textContent = mod.descricao;
             if (elCat) elCat.textContent = labelCategoria(mod);
@@ -1159,6 +1167,7 @@ document.addEventListener("DOMContentLoaded", async function() {
                 '<div class="card-home">' +
                 '<img src="' + img + '" alt="' + mod.nome + '" loading="lazy" decoding="async">' +
                 '<span class="categoria">' + labelCategoria(mod) + '</span>' +
+                platformBadgeHtml(mod) +
                 '<h3>' + mod.nome + '</h3>' +
                 '<p>' + String(mod.descricao || "").substring(0, 70) + '...</p>' +
                 '<span class="download-count" data-download-count data-mod-id="' + mod.id + '">↓ ' + formatarContagemDownloads(downloadCounts[String(mod.id)] || 0) + ' downloads</span>' +
