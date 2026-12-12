@@ -1,7 +1,7 @@
 (function(){
   "use strict";
   var KEY="jmg_platform_preference_v1";
-  var labels={ps3:"PlayStation 3",xbox:"Xbox"};
+  var labels={ps3:"PlayStation 3",xbox:"Xbox 360"};
   function normalize(value){
     var v=String(value||"").toLowerCase();
     if(v==="ps3"||v.indexOf("playstation 3")!==-1||v==="playstation")return "ps3";
