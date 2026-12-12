@@ -20,6 +20,7 @@ if(relatedHost&&relatedAside){
  var wanted=currentCategories.map(normalizeRelatedCategory).filter(Boolean);
  var related=allMods.filter(function(candidate){
   if(!candidate)return false;
+  if(window.JMGPlatform&&!window.JMGPlatform.matches(candidate))return false;
   if(candidate.__community&&String(candidate.id)===String(m.id))return false;
   var candidateCats=[candidate.categoria].concat(Array.isArray(candidate.categorias)?candidate.categorias:[]);
   return candidateCats.some(function(cat){return wanted.indexOf(normalizeRelatedCategory(cat))!==-1;});
