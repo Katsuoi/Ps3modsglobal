@@ -11,6 +11,13 @@
   var BATCH_SIZE = 16;
   var STATIC_TRANSLATIONS = {
     "Idioma": "Language",
+    "Jogos Mods Global": "Jogos Mods Global",
+    "Nenhuma enquete ativa no momento. Volte em breve!": "No active poll right now. Check back soon!",
+    "Nenhuma enquete ativa no momento. Volte em breve.": "No active poll right now. Check back soon.",
+    "Participe e ajude a escolher os próximos conteúdos.": "Vote and help choose upcoming content.",
+    "COMUNIDADE": "COMMUNITY",
+    "Enquete": "Poll",
+    "Enquetes": "Polls",
     "Pesquisar mods...": "Search mods...",
     "Enviar Mod": "Submit a Mod",
     "Enviar um Mod": "Submit a Mod",
