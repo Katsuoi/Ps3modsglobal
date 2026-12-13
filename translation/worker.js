@@ -253,8 +253,16 @@ export default {
     return json({ results }, 200, origin);
   },
   async scheduled(event, env) {
+    const startedAt = new Date().toISOString();
+    await env.DB.prepare("INSERT INTO jmg_translation_meta(key,value) VALUES('last_cron_started',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(startedAt).run();
     console.log("[JMG_TRANSLATION_BACKGROUND_START]", event.cron, new Date(event.scheduledTime).toISOString());
-    const result = await runBackground(env);
-    console.log("[JMG_TRANSLATION_BACKGROUND_DONE]", JSON.stringify(result || {}));
+    try {
+      const result = await runBackground(env);
+      await env.DB.prepare("INSERT INTO jmg_translation_meta(key,value) VALUES('last_cron_result',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(JSON.stringify(result || {})).run();
+      console.log("[JMG_TRANSLATION_BACKGROUND_DONE]", JSON.stringify(result || {}));
+    } catch (error) {
+      await env.DB.prepare("INSERT INTO jmg_translation_meta(key,value) VALUES('last_cron_error',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(String(error?.stack || error).slice(0,1500)).run();
+      throw error;
+    }
   }
 };
