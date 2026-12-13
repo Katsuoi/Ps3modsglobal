@@ -96,11 +96,50 @@ document.addEventListener("DOMContentLoaded", async function() {
     }
     var savedTranslations = results[3] || [];
     if (window.JMGLanguage && window.JMGLanguage.get() === "en") {
+        var CATEGORY_EN = {
+            "Companions":"Companions","Armaduras":"Armor","Armaduras Femininas":"Female Armor",
+            "Armaduras Masculinas":"Male Armor","Magias":"Magic","Arqueiria":"Archery",
+            "Efeitos Visuais":"Visual Effects","Raças e Habilidades":"Races & Skills",
+            "Construções e Casas":"Buildings & Houses","Missões e Aventuras":"Quests & Adventures",
+            "Gráficos":"Graphics","Interface/Menu":"Interface / Menu","Interface / Menu":"Interface / Menu",
+            "Otimização":"Optimization","Otimizado":"Optimized","Criaturas":"Creatures",
+            "Vampiros":"Vampires","Lobisomem":"Werewolves","Sons":"Sounds","Animações":"Animations",
+            "Animacoes":"Animations","Montarias":"Mounts","Utilidades":"Utilities",
+            "Combate e Dificuldade":"Combat & Difficulty","Imersão":"Immersion",
+            "Mods Engraçados":"Funny Mods","Gameplay":"Gameplay","Armas":"Weapons",
+            "Raças":"Races","Administração":"Administration","Female armor":"Female Armor",
+            "Magician":"Magic","Archaeology":"Archery","Armored":"Armor","The visual effects":"Visual Effects"
+        };
+        var LEGACY_MOD_TRANSLATION_FIXES = {
+            3:{descricao:"Meet Misty, a beautiful Nord half-elf and scholar of magic at the College of Winterhold."},
+            4:{descricao:"We present Rebecca, an elegant and deadly follower with a striking appearance. Perfect for anyone who wants style and power by their side during adventures in Skyrim."},
+            6:{descricao:"Meet Lili, a cute and loyal follower, ready to accompany you on any journey through Skyrim."},
+            10:{descricao:"Ariel is a determined young mermaid who left Atlantis in search of adventure and her true love."},
+            14:{descricao:"Vilja is a young, fully voiced bard who can accompany the player in Skyrim. The mod goes far beyond adding an ordinary follower, offering a long questline, dialogue, interactions, optional romance, her own horse, and various behavior systems."},
+            15:{descricao:"Adds Dinok, a Nordic Dragon Priest, as a recruitable follower in Windhelm. He has his own equipment, mask, spells, and shouts, and is essential and marriageable."},
+            18:{descricao:"Dramatically expands Serana's character, adding thousands of fully voiced lines, new quest dialogue, location comments, romance, interactions with other NPCs, and various new follower features."},
+            19:{descricao:"Sofia is a fully voiced follower with her own personality, an advanced dialogue system, and many comments about the player, quests, and surroundings. She also has her own relationship, drinking, singing, horse, and storage systems."},
+            24:{descricao:"Adds a set of female armor inspired by a succubus/Lilith theme, with a sensual look and details such as horns, wings, and high heels."},
+            32:{descricao:"Adds a succubus-themed female armor set with wings and stockings, originally created for CBBEv3M. The set is craftable and includes options to remove the wings and change some appearance elements."},
+            36:{descricao:"Adds a light armor set for female rogues, thieves, outlaws, and adventurers. The set is standalone, compatible with any race, and has a leather-inspired look with balanced stats."},
+            41:{descricao:"Adds a large set of medieval/forest-style light armor with a hunter/archer look. The set is highly modular, with 17 main pieces, 6 leather accessories, a wig for the hood, and six different colors."},
+            43:{descricao:"Adds a female assassin/rogue-style armor set inspired by artwork and games such as Assassin's Creed. It features high-definition textures, different versions for female bodies, and color variations."},
+            50:{nome:"MGO – Magical Gameplay Overhaul",categoria:"Magic"},
+            53:{descricao:"Mysticism reworks Skyrim's magic system, fixing issues with the original magic and filling progression gaps. It also adds spells inspired by other games in The Elder Scrolls series while preserving the game's aesthetics and mechanics."},
+            55:{descricao:"Completely overhauls Skyrim's perk trees, adding hundreds of creative and balanced new abilities. The system provides much deeper and more varied character progression."},
+            57:{descricao:"Adds a special power that can summon four Dark Brotherhood assassins for a limited time. The assassins are trained, have male and female versions, and level up automatically with the player."},
+            58:{descricao:"Adds 43 new Restoration spells for paladin-style characters. The pack combines melee combat, defense, protection, healing, and holy punishment powers."},
+            59:{categoria:"Archery",descricao:"Combines magic and stealth to create an arcane assassin playstyle. The mod lets players channel magical energy through bows and arrows, creating new possibilities for stealth characters."}
+        };
         function applyEnglishFields(target, translated) {
             if (!target || !translated || translated.status === "pending") return;
             ["nome", "categoria", "descricao"].forEach(function(key) {
                 if (typeof translated[key] === "string" && translated[key]) target[key] = translated[key];
             });
+            if (target.categoria && CATEGORY_EN[target.categoria]) target.categoria = CATEGORY_EN[target.categoria];
+            if (Array.isArray(target.categorias)) target.categorias = target.categorias.map(function(category) { return CATEGORY_EN[category] || category; });
+            var curated = !target.__community && LEGACY_MOD_TRANSLATION_FIXES[Number(target.id)];
+            if (curated) Object.keys(curated).forEach(function(key) { target[key] = curated[key]; });
         }
         savedTranslations.forEach(function(item) {
             var target = typeof mods !== "undefined" ? mods.find(function(mod) { return Number(mod.id) === Number(item.id); }) : null;
