@@ -61,7 +61,14 @@
     "Mods": "Mods",
     "Enviar mods": "Submit Mods",
     "Meus envios": "My Submissions",
-    "Categorias": "Categories"
+    "Categorias": "Categories",
+    "Enviar": "Submit",
+    "Aprovar": "Approve",
+    "Rejeitar": "Reject",
+    "Pendente": "Pending",
+    "Aprovado": "Approved",
+    "Mods em destaque": "Featured Mods",
+    "Últimos mods": "Latest Mods"
   };
   var queue = [];
   var queued = new Set();
