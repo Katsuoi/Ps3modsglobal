@@ -14,6 +14,7 @@
   var completed = new Set();
   var nodesByText = new Map();
   var observer = null;
+  var translatedNodes = new WeakSet();
   var pumping = false;
   var cache = Object.create(null);
 
@@ -82,6 +83,7 @@
     if (!target || !translated) return;
     if (target.kind === "text") {
       if (target.node && target.node.isConnected && target.node.nodeValue === target.original) {
+        translatedNodes.add(target.node);
         target.node.nodeValue = withWhitespace(target.original, translated);
       }
     } else if (target.kind === "attr") {
@@ -278,6 +280,7 @@
         records.forEach(function (record) {
           if (record.type === "characterData" && record.target && record.target.nodeType === 3) {
             var changed = record.target;
+            if (translatedNodes.has(changed)) { translatedNodes.delete(changed); return; }
             if (changed.parentElement && !excluded(changed.parentElement)) {
               var value = changed.nodeValue || "";
               if (shouldTranslate(value.trim())) addTarget(value.trim(), { kind: "text", node: changed, original: value });
