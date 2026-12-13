@@ -145,7 +145,7 @@ async function runBackground(env) {
     const statements = [];
     for (const mod of LEGACY_MOD_SEED) {
       const source = {nome:mod.nome,categoria:mod.categoria,descricao:mod.descricao};
-      const sourceJson = JSON.stringify(source), sourceHash = await digest(sourceJson);
+      const sourceJson = JSON.stringify(source), sourceHash = await digest("modsjs-v2-61-preserve-english-names|" + sourceJson);
       statements.push(env.DB.prepare(
         "INSERT INTO jmg_legacy_mod_translations(id,source_hash,source_json,translated_json,status,updated_at) VALUES(?,?,?,NULL,'pending',?) " +
         "ON CONFLICT(id) DO UPDATE SET source_hash=excluded.source_hash,source_json=excluded.source_json," +
