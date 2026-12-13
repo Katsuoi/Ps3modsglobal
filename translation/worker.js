@@ -45,6 +45,9 @@ function splitForModel(value, maximum) {
 }
 async function translateOne(env, text) {
   const source = "pt", target = "en";
+  // Console/platform and proper product names are identifiers, not prose to translate.
+  const protectedTerms = new Set(["PS3", "PlayStation 3", "Xbox 360", "Skyrim Legendary Edition", "SKYRIM LEGENDARY EDITION"]);
+  if (protectedTerms.has(String(text).trim())) return { translated_text: String(text).trim(), cached: true, protected: true };
   const hash = await digest(source + "|" + target + "|" + text);
   const cached = await env.DB.prepare(
     "SELECT translated_text FROM jmg_translation_cache WHERE source_hash=?"
@@ -93,7 +96,12 @@ async function translateOne(env, text) {
     const output = await env.AI.run("@cf/meta/m2m100-1.2b", { text: prepared, source_lang: source, target_lang: target });
     let translated = String(output?.translated_text ?? output?.result?.translated_text ?? output?.answer ?? output?.result?.answer ?? output?.translation ?? "").trim();
     if (!translated) throw new Error("O modelo não retornou texto traduzido.");
-    preserved.forEach(item => { translated = translated.split(item.token).join(item.value); });
+    // Never persist the model's generic placeholder as if it were a translation.
+    if (/^ZXQ[A-Z0-9]{6,}$/i.test(translated)) throw new Error("O modelo retornou um marcador inválido em vez da tradução.");
+    preserved.forEach(item => {
+      if (!translated.includes(item.token)) throw new Error("O modelo removeu um identificador protegido.");
+      translated = translated.split(item.token).join(item.value);
+    });
     const reported = Number(output?.usage?.neurons ?? output?.result?.usage?.neurons);
     const actualUnits = Number.isFinite(reported) && reported >= 0 ? Math.ceil(reported * NEURON_SCALE) : estimate;
     await env.DB.prepare(
