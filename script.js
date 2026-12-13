@@ -1,4 +1,4 @@
-(function(){if(document.querySelector('script[data-ps3-notifications]'))return;var s=document.createElement("script");s.src="/notifications.js?v=20261123-1";s.defer=true;s.setAttribute("data-ps3-notifications","1");document.head.appendChild(s);})();
+(function(){if(document.querySelector('script[data-ps3-notifications]'))return;var s=document.createElement("script");s.src="/notifications.js?v=20261213-layout-1";s.defer=true;s.setAttribute("data-ps3-notifications","1");document.head.appendChild(s);})();
 // Cache público curto para que a troca entre páginas não espere a API a cada visita.
 function ps3modsCachedJson(path, key, fallback) {
     var storageKey = "ps3mods_cache_v2_" + key;
