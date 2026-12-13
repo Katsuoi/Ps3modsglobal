@@ -5,6 +5,8 @@ function init(){
  // Use the same-origin Pages Function proxy. The upstream Worker only trusts
  // the proxy's configured origin; direct browser requests from pages.dev fail.
  var API="/api";
+ var TRANSLATION_API="https://jmg-translation-test.madarauchiha76189.workers.dev/notifications";
+ function isEnglish(){try{if(window.JMGLanguage&&typeof window.JMGLanguage.isEnglish==="function")return window.JMGLanguage.isEnglish();var pref=localStorage.getItem("jmg_language_preference")||"auto";return pref==="en"||(pref==="auto"&&/^en(?:-|$)/i.test(navigator.language||""));}catch(e){return /^en(?:-|$)/i.test(navigator.language||"");}}
  var header=document.querySelector("header.topo .container")||document.querySelector("header .container")||document.querySelector("header");
  if(!header){console.warn("[PS3 notifications] Cabeçalho não encontrado.");return;}
  var style=document.createElement("style");
@@ -23,9 +25,14 @@ function init(){
  var storageKey="ps3mods_notifications_last_seen";
  function bytes(v){var s=v.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";var b=atob(s),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;}
  async function load(){
-  try{var res=await fetch(API+"/notifications",{cache:"no-store"});if(!res.ok)throw Error("HTTP "+res.status);var data=await res.json(),items=Array.isArray(data.items)?data.items:[],seen=Number(localStorage.getItem(storageKey)||0),highest=items.reduce(function(m,x){return Math.max(m,Number(x.id)||0);},0),unread=items.filter(function(x){return Number(x.id)>seen;}).length;
+  try{
+   var responses=await Promise.all([
+    fetch(API+"/notifications",{cache:"no-store"}).then(function(r){if(!r.ok)throw Error("HTTP "+r.status);return r.json();}),
+    fetch(TRANSLATION_API,{cache:"no-store",mode:"cors",credentials:"omit"}).then(function(r){if(!r.ok)throw Error("Translation HTTP "+r.status);return r.json();}).catch(function(){return {items:[]};})
+   ]);
+   var data=responses[0],translationData=responses[1],items=Array.isArray(data.items)?data.items:[],translations=new Map((Array.isArray(translationData.items)?translationData.items:[]).map(function(x){return [Number(x.id),x];})),english=isEnglish(),seen=Number(localStorage.getItem(storageKey)||0),highest=items.reduce(function(m,x){return Math.max(m,Number(x.id)||0);},0),unread=items.filter(function(x){return Number(x.id)>seen;}).length;
    count.textContent=unread>9?"9+":String(unread);count.hidden=!unread;list.innerHTML="";
-   if(!items.length){list.textContent="Nenhuma notificação por enquanto.";}else items.forEach(function(item){var a=document.createElement("a");a.className="ps3-notification-item";a.href=item.url||"/";var t=document.createElement("strong");t.textContent=item.title||"Aviso";var b=document.createElement("span");b.textContent=item.body||"";var d=document.createElement("time");d.textContent=item.createdAt?new Date(item.createdAt).toLocaleString("pt-BR"):"";a.append(t,b,d);list.appendChild(a);});
+   if(!items.length){list.textContent="Nenhuma notificação por enquanto.";}else items.forEach(function(item){var a=document.createElement("a");a.className="ps3-notification-item";a.href=item.url||"/";var translated=translations.get(Number(item.id));var t=document.createElement("strong");t.textContent=english&&translated&&translated.status==="done"&&translated.title?translated.title:(item.title||"Aviso");var b=document.createElement("span");b.textContent=english&&translated&&translated.status==="done"&&translated.body?translated.body:(item.body||"");var d=document.createElement("time");d.textContent=item.createdAt?new Date(item.createdAt).toLocaleString("pt-BR"):"";a.append(t,b,d);list.appendChild(a);});
    panel.dataset.maxId=String(highest);
   }catch(e){list.textContent="Não foi possível carregar. Tente novamente.";console.error("[PS3 notifications]",e);}
  }
