@@ -173,20 +173,6 @@ async function runBackground(env) {
   }
 
   // Processa até três mods antigos por execução; os campos concluídos ficam no cache D1.
-  let legacyDone = 0;
-  if (!community) {
-    for (let n=0; n<3; n++) {
-      const legacy = await env.DB.prepare("SELECT id,source_hash,source_json FROM jmg_legacy_mod_translations WHERE status<>'done' ORDER BY id LIMIT 1").first();
-      if (!legacy) break;
-      const source = JSON.parse(legacy.source_json);
-      const result = await translateFields(env,source);
-      if (result.pending) return {legacyDone,legacyPending:true,code:result.code};
-      await env.DB.prepare("UPDATE jmg_legacy_mod_translations SET translated_json=?,status='done',updated_at=? WHERE id=? AND source_hash=?")
-        .bind(JSON.stringify(result.translated),new Date().toISOString(),legacy.id,legacy.source_hash).run();
-      legacyDone++;
-    }
-  }
-
   // Tradução antecipada dos avisos escritos no painel administrativo.
   let notificationDone = false;
   const notification = await env.DB.prepare(
@@ -205,6 +191,20 @@ async function runBackground(env) {
       "ON CONFLICT(id) DO UPDATE SET source_json=excluded.source_json,translated_json=excluded.translated_json,status='done',updated_at=excluded.updated_at"
     ).bind(notification.id,sourceJson,translatedJson,new Date().toISOString()).run();
     notificationDone = true;
+  }
+
+  let legacyDone = 0;
+  if (!community) {
+    for (let n=0; n<3; n++) {
+      const legacy = await env.DB.prepare("SELECT id,source_hash,source_json FROM jmg_legacy_mod_translations WHERE status<>'done' ORDER BY id LIMIT 1").first();
+      if (!legacy) break;
+      const source = JSON.parse(legacy.source_json);
+      const result = await translateFields(env,source);
+      if (result.pending) return {legacyDone,legacyPending:true,code:result.code};
+      await env.DB.prepare("UPDATE jmg_legacy_mod_translations SET translated_json=?,status='done',updated_at=? WHERE id=? AND source_hash=?")
+        .bind(JSON.stringify(result.translated),new Date().toISOString(),legacy.id,legacy.source_hash).run();
+      legacyDone++;
+    }
   }
 
   const uiVersion = await env.DB.prepare("SELECT value FROM jmg_translation_meta WHERE key='ui_warm_version'").first();
