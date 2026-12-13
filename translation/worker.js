@@ -140,6 +140,7 @@ async function translateFields(env, source) {
 async function runBackground(env) {
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS jmg_legacy_mod_translations(id INTEGER PRIMARY KEY,source_hash TEXT NOT NULL,source_json TEXT NOT NULL,translated_json TEXT,status TEXT NOT NULL DEFAULT 'pending',updated_at TEXT NOT NULL)").run();
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS jmg_translation_meta(key TEXT PRIMARY KEY,value TEXT NOT NULL)").run();
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS jmg_notification_translations(id INTEGER PRIMARY KEY,source_json TEXT NOT NULL,translated_json TEXT,status TEXT NOT NULL DEFAULT 'pending',updated_at TEXT NOT NULL)").run();
   const seedVersion = await env.DB.prepare("SELECT value FROM jmg_translation_meta WHERE key='legacy_seed_version'").first();
   if (!seedVersion || seedVersion.value !== "modsjs-v2-61-preserve-english-names") {
     const statements = [];
@@ -186,6 +187,26 @@ async function runBackground(env) {
     }
   }
 
+  // Tradução antecipada dos avisos escritos no painel administrativo.
+  let notificationDone = false;
+  const notification = await env.DB.prepare(
+    "SELECT n.id,n.title,n.body FROM notifications n LEFT JOIN jmg_notification_translations t ON t.id=n.id " +
+    "WHERE t.id IS NULL OR t.source_json<>json_object('title',n.title,'body',n.body) ORDER BY n.id LIMIT 1"
+  ).first();
+  if (notification) {
+    const titleResult = notification.title ? await translateOne(env,notification.title) : {translated_text:""};
+    if (titleResult.pending) return {legacyDone,notificationPending:true,code:titleResult.code};
+    const bodyResult = notification.body ? await translateOne(env,notification.body) : {translated_text:""};
+    if (bodyResult.pending) return {legacyDone,notificationPending:true,code:bodyResult.code};
+    const sourceJson = JSON.stringify({title:notification.title||"",body:notification.body||""});
+    const translatedJson = JSON.stringify({title:titleResult.translated_text||"",body:bodyResult.translated_text||""});
+    await env.DB.prepare(
+      "INSERT INTO jmg_notification_translations(id,source_json,translated_json,status,updated_at) VALUES(?,?,?,'done',?) " +
+      "ON CONFLICT(id) DO UPDATE SET source_json=excluded.source_json,translated_json=excluded.translated_json,status='done',updated_at=excluded.updated_at"
+    ).bind(notification.id,sourceJson,translatedJson,new Date().toISOString()).run();
+    notificationDone = true;
+  }
+
   const uiVersion = await env.DB.prepare("SELECT value FROM jmg_translation_meta WHERE key='ui_warm_version'").first();
   if (uiVersion?.value !== UI_WARM_VERSION) {
     await env.DB.prepare("INSERT INTO jmg_translation_meta(key,value) VALUES('ui_warm_cursor','0') ON CONFLICT(key) DO UPDATE SET value='0'").run();
@@ -203,7 +224,7 @@ async function runBackground(env) {
   }
   await env.DB.prepare("INSERT INTO jmg_translation_meta(key,value) VALUES('ui_warm_cursor',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(String(cursor)).run();
   const remaining = await env.DB.prepare("SELECT COUNT(*) AS total FROM jmg_legacy_mod_translations WHERE status<>'done'").first();
-  return {communityDone:!!community,legacyDone,uiWarmed:warmed,legacyRemaining:Number(remaining?.total||0)};
+  return {communityDone:!!community,legacyDone,notificationDone,uiWarmed:warmed,legacyRemaining:Number(remaining?.total||0)};
 }
 
 export default {
@@ -214,6 +235,11 @@ export default {
       return json({ ok: true, service: "jmg-translation-test", provider: "Cloudflare Workers AI", model: "@cf/meta/m2m100-1.2b", languages: ["pt","en"], persistent_cache: "D1", daily_neuron_hard_stop: MAX_DAILY_NEURONS }, 200, origin);
     }
     if (!allowed(origin)) return json({ error: "Origin not allowed" }, 403, origin);
+    if (request.method === "GET" && url.pathname === "/notifications") {
+      if (!env.DB) return json({ items: [] }, 200, origin);
+      const rows = await env.DB.prepare("SELECT id,translated_json FROM jmg_notification_translations WHERE status='done' ORDER BY id DESC LIMIT 100").all();
+      return json({ items: (rows.results || []).map(row => ({ id: Number(row.id), status: "done", ...JSON.parse(row.translated_json || "{}") })) }, 200, origin);
+    }
     if (request.method === "GET" && url.pathname === "/catalog") {
       if (!env.DB) return json({ error: "Translation storage is not configured." }, 503, origin);
       const rows = await env.DB.prepare("SELECT id,translated_json FROM jmg_legacy_mod_translations WHERE status='done' ORDER BY id").all();
