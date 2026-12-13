@@ -174,7 +174,7 @@ async function runBackground(env) {
   // Processa até três mods antigos por execução; os campos concluídos ficam no cache D1.
   let legacyDone = 0;
   if (!community) {
-    for (let n=0; n<5; n++) {
+    for (let n=0; n<3; n++) {
       const legacy = await env.DB.prepare("SELECT id,source_hash,source_json FROM jmg_legacy_mod_translations WHERE status<>'done' ORDER BY id LIMIT 1").first();
       if (!legacy) break;
       const source = JSON.parse(legacy.source_json);
@@ -194,7 +194,7 @@ async function runBackground(env) {
   // Pré-aquece as frases fixas do site, sem depender da visita de um usuário.
   const meta = await env.DB.prepare("SELECT value FROM jmg_translation_meta WHERE key='ui_warm_cursor'").first();
   let cursor = Number(meta?.value || 0), warmed = 0;
-  for (let i=0; i<20 && warmed<20; i++) {
+  for (let i=0; i<5 && warmed<5; i++) {
     const phrase = UI_WARM_PHRASES[cursor % UI_WARM_PHRASES.length];
     const result = await translateOne(env,phrase);
     if (result.pending) return {legacyDone,uiWarmed:warmed,code:result.code};
