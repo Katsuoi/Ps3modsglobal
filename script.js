@@ -1056,7 +1056,7 @@ document.addEventListener("DOMContentLoaded", async function() {
                 var wanted = categories.map(norm).filter(Boolean);
                 var related = catalogoMods.filter(function(candidate) {
                     if (!candidate || candidate === currentMod) return false;
-                    var candidateCategories = [candidate.categoria].concat(Array.isArray(candidate.categorias) ? candidate.categorias : []);
+                    var candidateCategories = [Object.prototype.hasOwnProperty.call(candidate, "__categoriaOriginal") ? candidate.__categoriaOriginal : candidate.categoria].concat(Array.isArray(candidate.__categoriasOriginais) ? candidate.__categoriasOriginais : (Array.isArray(candidate.categorias) ? candidate.categorias : []));
                     return candidateCategories.some(function(value) { return wanted.indexOf(norm(value)) !== -1; });
                 });
                 // Prioriza a categoria principal; mantém os demais em ordem estável.
