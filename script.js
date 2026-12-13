@@ -57,6 +57,42 @@ function jmgLimparDescricao(value) {
         .trim();
 }
 window.jmgLimparDescricao = jmgLimparDescricao;
+// Nome de exibição canônico da categoria (não altera valor salvo/filtro).
+var JMG_CATEGORIAS_CANONICAS = {
+    "construcoes e casas": "Construções e Casas",
+    "missoes e aventuras": "Missões e Aventuras",
+    "imersao": "Imersão",
+    "animacoes": "Animações",
+    "mods grafico": "Gráficos",
+    "mods graficos": "Gráficos",
+    "graficos": "Gráficos",
+    "otimizacao": "Otimização",
+    "racas e habilidades": "Raças e Habilidades",
+    "mods engracados": "Mods Engraçados"
+};
+window.jmgNomeCategoria = function(valor) {
+    var nome = String(valor == null ? "" : valor).trim();
+    var chave = nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ");
+    return JMG_CATEGORIAS_CANONICAS[chave] || nome;
+};
+// Compartilhar com fallback de copiar link (retorna Promise<boolean>).
+window.jmgCompartilhar = function(titulo, url) {
+    var link = url || window.location.href;
+    if (navigator.share) {
+        return navigator.share({title: titulo || document.title, url: link}).then(function() { return true; }).catch(function() { return false; });
+    }
+    function copiado() { return true; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(link).then(copiado).catch(function() { return false; });
+    }
+    var campo = document.createElement("textarea");
+    campo.value = link; campo.style.position = "fixed"; campo.style.opacity = "0";
+    document.body.appendChild(campo); campo.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) {}
+    campo.remove();
+    return Promise.resolve(ok);
+};
 window.jmgPlaceholderImagem = function(img) {
     if (img.dataset.jmgPlaceholder === "1") { img.style.display = "none"; return; }
     img.dataset.jmgPlaceholder = "1";
@@ -304,8 +340,8 @@ document.addEventListener("DOMContentLoaded", async function() {
         localStorage.setItem("ps3mods_favoritos", JSON.stringify(lista));
     }
     window.toggleFavorito = function(id) {
-        var favs = getFavoritos();
-        id = parseInt(id, 10);
+        var favs = getFavoritos().map(String);
+        id = String(id);
         var index = favs.indexOf(id);
         if (index === -1) favs.push(id);
         else favs.splice(index, 1);
@@ -313,9 +349,9 @@ document.addEventListener("DOMContentLoaded", async function() {
         atualizarBotoesFavorito();
     };
     function atualizarBotoesFavorito() {
-        var favs = getFavoritos();
+        var favs = getFavoritos().map(String);
         document.querySelectorAll("[data-fav]").forEach(function(btn) {
-            var id = parseInt(btn.getAttribute("data-fav"), 10);
+            var id = String(btn.getAttribute("data-fav"));
             if (favs.indexOf(id) !== -1) {
                 btn.textContent = "★ Favorito";
                 btn.classList.add("favoritado");
@@ -337,7 +373,7 @@ document.addEventListener("DOMContentLoaded", async function() {
              (catsNorm.indexOf("armaduras femininas") !== -1 && catsNorm.indexOf("armaduras masculinas") !== -1))) {
             return "Armaduras (F/M)";
         }
-        return principal || (Array.isArray(mod && mod.categorias) ? mod.categorias[0] || "" : "");
+        return window.jmgNomeCategoria(principal || (Array.isArray(mod && mod.categorias) ? mod.categorias[0] || "" : ""));
     }
 
     function normalizarCategoria(valor) {
@@ -609,10 +645,6 @@ document.addEventListener("DOMContentLoaded", async function() {
         img.loading = "lazy"; img.decoding = "async";
         img.onerror = function() { window.jmgPlaceholderImagem(this); };
         card.appendChild(img);
-        var origem = document.createElement("span");
-        origem.className = mod.__community ? "origem-comunidade" : "origem-administracao";
-        origem.textContent = mod.__community ? "Comunidade" : "Administração";
-        card.appendChild(origem);
         var cat = document.createElement("span");
         cat.className = "categoria"; cat.textContent = labelCategoria(mod) || "Comunidade";
         card.appendChild(cat);
@@ -735,6 +767,16 @@ document.addEventListener("DOMContentLoaded", async function() {
         }).filter(function(row){return row.hits>0&&row.coverage>=.30;}).sort(function(a,b){return b.score-a.score||b.coverage-a.coverage||b.hits-a.hits;}).map(function(row){return row.mod;});
     }
 
+    function dataDoMod(mod) {
+        var bruto = mod && (mod.createdAt || mod.created_at || mod.data);
+        if (!bruto) return 0;
+        var texto = String(bruto).trim();
+        var br = texto.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+        if (br) return new Date(Number(br[3]), Number(br[2]) - 1, Number(br[1])).getTime();
+        var t = Date.parse(texto);
+        return isNaN(t) ? 0 : t;
+    }
+
     function montarBuscaAvancada() {
         if (!containerLista) return;
         if (document.getElementById("busca-avancada")) return;
@@ -756,7 +798,7 @@ document.addEventListener("DOMContentLoaded", async function() {
             '<details class="filtros-avancados"><summary>Filtros avançados <span>Categoria, gênero e mais</span></summary>' +
             '<div class="filtros-grid">' +
             '<label>Categoria<select id="ba-cat"><option value="">Todas as categorias</option></select></label>' +
-            '<label>Ordenar por<select id="ba-ordem"><option value="recentes">Mais recentes</option><option value="antigos">Mais antigos</option><option value="az">Nome: A–Z</option><option value="za">Nome: Z–A</option></select></label>' +
+            '<label>Ordenar por<select id="ba-ordem"><option value="recentes">Mais recentes</option><option value="antigos">Mais antigos</option><option value="az">Nome: A–Z</option><option value="za">Nome: Z–A</option><option value="downloads">Mais baixados</option><option value="data">Data (mais novos)</option></select></label>' +
             '<label>Gênero<select id="ba-genero"><option value="">Qualquer</option><option value="Feminino">Feminino</option><option value="Masculino">Masculino</option><option value="Ambos">Ambos (F/M)</option></select></label>' +
             '<label>Casamento<select id="ba-casamento"><option value="">Qualquer</option><option value="sim">Sim</option><option value="nao">Não</option></select></label>' +
             '</div><div class="filtros-acoes"><button type="button" id="ba-limpar" class="btn-limpar">Limpar filtros</button></div></details>' +
@@ -783,12 +825,17 @@ document.addEventListener("DOMContentLoaded", async function() {
             if (normalizarBusca(c) === "armaduras") return;
             var opt = document.createElement("option");
             opt.value = c;
-            opt.textContent = (typeof CATEGORY_EN !== "undefined" && CATEGORY_EN[c]) ? CATEGORY_EN[c] : c;
+            opt.textContent = (typeof CATEGORY_EN !== "undefined" && CATEGORY_EN[c]) ? CATEGORY_EN[c] : window.jmgNomeCategoria(c);
             sel.appendChild(opt);
         });
 
         var params = new URLSearchParams(window.location.search);
         var catUrl = params.get("categoria");
+        ["ordem", "genero", "casamento"].forEach(function(chave) {
+            var valor = params.get(chave);
+            var campo = document.getElementById("ba-" + chave);
+            if (valor && campo && Array.from(campo.options).some(function(o) { return o.value === valor; })) campo.value = valor;
+        });
         if (catUrl) {
             for (var i = 0; i < sel.options.length; i++) {
                 if (categoriasEquivalentes(sel.options[i].value, catUrl)) {
@@ -834,9 +881,34 @@ document.addEventListener("DOMContentLoaded", async function() {
             if (ordem === "antigos") result.sort(function(a, b) { return (a.id || 0) - (b.id || 0); });
             if (ordem === "az") result.sort(function(a, b) { return String(a.nome || "").localeCompare(String(b.nome || "")); });
             if (ordem === "za") result.sort(function(a, b) { return String(b.nome || "").localeCompare(String(a.nome || "")); });
+            if (ordem === "downloads") result.sort(function(a, b) { return (Number(downloadCounts[String(b.id)] || 0) - Number(downloadCounts[String(a.id)] || 0)) || (Number(b.id) - Number(a.id)); });
+            if (ordem === "data") result.sort(function(a, b) { return (dataDoMod(b) - dataDoMod(a)) || (Number(b.id) - Number(a.id)); });
 
             document.getElementById("ba-info").textContent = result.length + " mod(s) encontrado(s)";
             renderMods(result, containerLista);
+            sincronizarUrlCatalogo();
+        }
+
+        function sincronizarUrlCatalogo(extra) {
+            try {
+                var url = new URL(window.location.href);
+                var valores = {
+                    busca: document.getElementById("ba-texto").value.trim(),
+                    categoria: document.getElementById("ba-cat").value,
+                    ordem: document.getElementById("ba-ordem").value === "recentes" ? "" : document.getElementById("ba-ordem").value,
+                    genero: document.getElementById("ba-genero").value,
+                    casamento: document.getElementById("ba-casamento").value
+                };
+                Object.keys(valores).forEach(function(chave) {
+                    if (valores[chave]) url.searchParams.set(chave, valores[chave]);
+                    else url.searchParams.delete(chave);
+                });
+                if (extra) Object.keys(extra).forEach(function(chave) {
+                    if (extra[chave]) url.searchParams.set(chave, extra[chave]);
+                    else url.searchParams.delete(chave);
+                });
+                window.history.replaceState(null, "", url);
+            } catch (e) {}
         }
 
         document.getElementById("ba-intencao-filtrar").onclick=function(){
@@ -845,6 +917,7 @@ document.addEventListener("DOMContentLoaded", async function() {
             var result=buscarPorDescricaoIntencao(query);
             document.getElementById("ba-info").textContent=result.length+" mod(s) relacionado(s) à descrição. Os resultados mais próximos aparecem primeiro.";
             renderMods(result,containerLista);
+            sincronizarUrlCatalogo({descricao: query});
         };
         document.getElementById("ba-intencao").addEventListener("keydown",function(e){if(e.key==="Enter")document.getElementById("ba-intencao-filtrar").click();});
         document.getElementById("ba-filtrar").onclick = aplicarFiltroAvancado;
@@ -855,7 +928,9 @@ document.addEventListener("DOMContentLoaded", async function() {
             document.getElementById("ba-casamento").value = "";
             document.getElementById("ba-ordem").value = "recentes";
             document.getElementById("ba-info").textContent = "";
-            renderMods(listaBase, containerLista);
+            document.getElementById("ba-intencao").value = "";
+            renderMods(catalogoMods.slice().sort(function(a, b) { return (b.id || 0) - (a.id || 0); }), containerLista);
+            sincronizarUrlCatalogo({descricao: ""});
         };
         document.getElementById("ba-texto").addEventListener("keydown", function(e) {
             if (e.key === "Enter") aplicarFiltroAvancado();
@@ -872,8 +947,12 @@ document.addEventListener("DOMContentLoaded", async function() {
 
         // Recupera a pesquisa enviada pela página inicial ou por um link compartilhado.
         var buscaUrl = params.get("busca") || "";
-        if (buscaUrl) {
-            document.getElementById("ba-texto").value = buscaUrl;
+        if (buscaUrl) document.getElementById("ba-texto").value = buscaUrl;
+        var descricaoUrl = params.get("descricao") || "";
+        if (descricaoUrl) {
+            document.getElementById("ba-intencao").value = descricaoUrl;
+            document.getElementById("ba-intencao-filtrar").click();
+        } else if (buscaUrl || catUrl || params.get("ordem") || params.get("genero") || params.get("casamento")) {
             aplicarFiltroAvancado();
         }
     }
@@ -929,7 +1008,7 @@ document.addEventListener("DOMContentLoaded", async function() {
             var label = categorias[key];
             hosts.forEach(function(host) {
                 var a = document.createElement("a");
-                a.textContent = label;
+                a.textContent = window.jmgNomeCategoria(label);
                 a.href = (host.classList.contains("categorias-grid") ? "index.html?categoria=" : "mods/index.html?categoria=") + encodeURIComponent(label);
                 host.appendChild(a);
             });
@@ -978,6 +1057,25 @@ document.addEventListener("DOMContentLoaded", async function() {
             if (elTitulo && window.JMGPlatform) elTitulo.insertAdjacentElement("afterend", window.JMGPlatform.badgeNode(mod));
             var detailUpdatedAt=mod.downloadUpdatedAt?Date.parse(mod.downloadUpdatedAt):0;if(detailUpdatedAt&&Date.now()-detailUpdatedAt<7*24*60*60*1000&&Date.now()>=detailUpdatedAt&&elTitulo){var detailBadge=document.createElement("span");detailBadge.className="badge-mod-atualizado";detailBadge.textContent="ATUALIZADO";detailBadge.title="Link de download atualizado nos últimos 7 dias";elTitulo.insertAdjacentElement("afterend",detailBadge);}
             if (elDesc) elDesc.textContent = mod.descricao;
+            if (elTitulo && !document.getElementById("mod-acoes")) {
+                var acoes = document.createElement("div");
+                acoes.id = "mod-acoes"; acoes.className = "mod-acoes";
+                var favBtn = document.createElement("button");
+                favBtn.type = "button"; favBtn.className = "btn-fav";
+                favBtn.setAttribute("data-fav", mod.id); favBtn.textContent = "☆ Favoritar";
+                favBtn.addEventListener("click", function() { window.toggleFavorito(mod.id); });
+                var shareBtn = document.createElement("button");
+                shareBtn.type = "button"; shareBtn.textContent = "↗ Compartilhar";
+                shareBtn.addEventListener("click", function() {
+                    window.jmgCompartilhar(mod.nome + " | Jogos Mods Global").then(function(ok) {
+                        shareBtn.textContent = ok && !navigator.share ? "✓ Link copiado" : "↗ Compartilhar";
+                        setTimeout(function() { shareBtn.textContent = "↗ Compartilhar"; }, 2500);
+                    });
+                });
+                acoes.appendChild(favBtn); acoes.appendChild(shareBtn);
+                elTitulo.insertAdjacentElement("afterend", acoes);
+                atualizarBotoesFavorito();
+            }
             if (elCat) elCat.textContent = labelCategoria(mod);
             if (elCatBanner) elCatBanner.textContent = labelCategoria(mod);
             if (elAutor) elAutor.textContent = mod.autor || "Desconhecido";
@@ -1118,7 +1216,10 @@ document.addEventListener("DOMContentLoaded", async function() {
                 if (!host || !aside) return;
                 var crumbCategory = document.getElementById("mod-breadcrumb-category");
                 var crumbName = document.getElementById("mod-breadcrumb-name");
-                if (crumbCategory) crumbCategory.textContent = labelCategoria(currentMod) || "Mods";
+                if (crumbCategory) {
+                    crumbCategory.textContent = labelCategoria(currentMod) || "Mods";
+                    if (crumbCategory.tagName === "A") crumbCategory.href = "index.html?categoria=" + encodeURIComponent(categories[0] || currentMod.categoria || "");
+                }
                 if (crumbName) crumbName.textContent = currentMod.nome || "Mod";
                 function norm(value) {
                     var key = String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
@@ -1410,7 +1511,7 @@ document.addEventListener("DOMContentLoaded", async function() {
             var wrap = document.createElement("div"); wrap.className = "ultimo-card";
             var image = document.createElement("img"); image.onerror = function() { window.jmgPlaceholderImagem(this); }; image.src = img; image.alt = mod.nome || "Mod"; image.loading = "lazy"; image.decoding = "async"; wrap.appendChild(image);
             var info = document.createElement("div"); info.className = "ultimo-info";
-            var cat = document.createElement("span"); cat.className = "categoria"; cat.textContent = (community ? "Comunidade · " : "Administração · ") + labelCategoria(mod); info.appendChild(cat);
+            var cat = document.createElement("span"); cat.className = "categoria"; cat.textContent = labelCategoria(mod); info.appendChild(cat);
             if (window.JMGPlatform) info.appendChild(window.JMGPlatform.badgeNode(mod));
             var title = document.createElement("h3"); title.textContent = mod.nome || "Mod"; info.appendChild(title);
             var desc = document.createElement("p"); desc.textContent = jmgLimparDescricao(mod.descricao).substring(0,90) + "..."; info.appendChild(desc);

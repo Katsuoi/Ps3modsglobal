@@ -377,3 +377,20 @@ button,a,select,input{touch-action:manipulation}
 @keyframes jmgSkeleton{from{background-position:120% 0}to{background-position:-80% 0}}
 @media(prefers-reduced-motion:reduce){.jmg-skeleton-card{animation:none}}
 .community-gallery img{cursor:zoom-in}
+
+/* ===== Leva 2: nav atual, cards, tutoriais, contato, ações do mod ===== */
+.topo nav a.nav-atual{color:#f0d8a7!important;background:rgba(225,197,140,.14)!important;border-color:rgba(225,197,140,.45)!important}
+.card-home p,.card-mod p{color:#a8b2c0!important;font-size:13px!important;line-height:1.6}
+.card-home .download-count,.card-mod .download-count{color:#9aa7b8!important;font-size:13px}
+.card-home img,.card-mod img{transition:transform .25s ease}
+@media(hover:hover) and (pointer:fine){.card-home:hover img,.card-mod:hover img{transform:scale(1.04)}}
+@media(prefers-reduced-motion:reduce){.card-home img,.card-mod img{transition:none!important}.card-home:hover img,.card-mod:hover img{transform:none!important}}
+.tutorial-thumb{position:relative;display:block;margin:-25px -25px 18px;border-radius:8px 8px 0 0;overflow:hidden}
+.tutorial-thumb img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.tutorial-thumb span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:44px;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.8);background:rgba(0,0,0,.18)}
+.contato-btn{display:inline-block;padding:12px 22px;border:1px solid rgba(225,197,140,.5);border-radius:9px;color:#f0d8a7!important;font-weight:800;text-decoration:none;background:rgba(225,197,140,.08)}
+.contato-btn:hover,.contato-btn:focus-visible{background:rgba(225,197,140,.18)}
+.mod-acoes{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.mod-acoes button{padding:11px 18px;border:1px solid rgba(225,197,140,.45);border-radius:9px;background:rgba(225,197,140,.08);color:#f0d8a7;font-weight:800;cursor:pointer;font-size:14px}
+.mod-acoes button:hover,.mod-acoes button:focus-visible{background:rgba(225,197,140,.18)}
+.mod-detail-breadcrumb a{color:#e1c58c}

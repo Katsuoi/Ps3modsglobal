@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Favoritos - Jogos Mods Global</title>
-<link rel="stylesheet" href="style.css?v=20261213-cover-1">
+<link rel="stylesheet" href="style.css?v=20261213-leva2">
 
-<link rel="stylesheet" href="design-system.css?v=20261213-hero-1">
+<link rel="stylesheet" href="design-system.css?v=20261213-leva2">
 </head>
 <body>
 <script src="platforms.js"></script>
@@ -17,13 +17,15 @@
 <h1>Jogos Mods Global</h1>
 <span>Skyrim Legendary Edition</span>
 </a>
-<nav>
+<nav aria-label="Navegação principal">
 <a href="index.html">Início</a>
 <a href="mods/index.html">Mods</a>
+<a href="enviar-mod.html">Enviar Mod</a>
+<a href="membro.html">Perfil</a>
 <a href="mods/categorias.html">Categorias</a>
-<a href="favoritos.html">Favoritos</a>
 <a href="tutoriais.html">Tutoriais</a>
 <a href="contato.html">Contato</a>
+<a href="favoritos.html" class="nav-atual" aria-current="page">Favoritos</a>
 </nav>
 <div class="search">
 <input type="text" placeholder="Pesquisar">
@@ -72,9 +74,9 @@
 </footer>
 
 <script src="mods.js"></script>
-<script src="script.js"></script>
+<script src="script.js?v=20261213-leva2"></script>
 <script>
-document.addEventListener("DOMContentLoaded", function() {
+document.addEventListener("DOMContentLoaded", async function() {
   var container = document.getElementById("lista-favoritos");
   var vazio = document.getElementById("sem-favoritos");
   if (!container || typeof mods === "undefined") return;
@@ -84,8 +86,12 @@ document.addEventListener("DOMContentLoaded", function() {
     favs = JSON.parse(localStorage.getItem("ps3mods_favoritos") || "[]");
   } catch(e) {}
 
-  var lista = mods.filter(function(m) {
-    return favs.indexOf(m.id) !== -1 && (!window.JMGPlatform || window.JMGPlatform.matches(m));
+  favs = favs.map(String);
+  var comunidade = [];
+  try { comunidade = await (window.PS3MODS_COMMUNITY_PROMISE || Promise.resolve([])); } catch(e) {}
+  var todos = mods.concat((comunidade || []).map(function(m) { var c = Object.assign({}, m); c.__community = true; return c; }));
+  var lista = todos.filter(function(m) {
+    return favs.indexOf(String(m.id)) !== -1 && (!window.JMGPlatform || window.JMGPlatform.matches(m));
   });
 
   if (lista.length === 0) {
@@ -98,12 +104,12 @@ document.addEventListener("DOMContentLoaded", function() {
     card.className = "card-mod";
     var img = document.createElement("img");
     img.onerror = function() { if (window.jmgPlaceholderImagem) window.jmgPlaceholderImagem(this); };
-    img.src = String(mod.imagem || "").replace("../","");
+    img.src = mod.__community ? String(mod.imagem || "") : String(mod.imagem || "").replace("../","");
     img.alt = mod.nome || "Mod";
     card.appendChild(img);
     var cat = document.createElement("span");
     cat.className = "categoria";
-    cat.textContent = mod.categoria || "";
+    cat.textContent = window.jmgNomeCategoria ? window.jmgNomeCategoria(mod.categoria || "") : (mod.categoria || "");
     card.appendChild(cat);
     if (window.JMGPlatform) card.appendChild(window.JMGPlatform.badgeNode(mod));
     var titulo = document.createElement("h3");
@@ -114,7 +120,7 @@ document.addEventListener("DOMContentLoaded", function() {
     card.appendChild(desc);
     var link = document.createElement("a");
     link.className = "download";
-    link.href = "mods/mod.html?id=" + encodeURIComponent(mod.id);
+    link.href = (mod.__community ? "mod-comunidade.html?id=" : "mods/mod.html?id=") + encodeURIComponent(mod.id);
     link.textContent = "Ver Mod";
     card.appendChild(link);
     var fav = document.createElement("button");
