@@ -214,12 +214,12 @@ async function runBackground(env) {
   }
   // Pré-aquece as frases fixas do site, sem depender da visita de um usuário.
   const meta = await env.DB.prepare("SELECT value FROM jmg_translation_meta WHERE key='ui_warm_cursor'").first();
-  let cursor = Number(meta?.value || 0), warmed = 0;
-  for (let i=0; i<5 && warmed<5; i++) {
-    const phrase = UI_WARM_PHRASES[cursor % UI_WARM_PHRASES.length];
+  let cursor = Math.max(0,Number(meta?.value || 0)), warmed = 0;
+  for (let i=0; i<5 && cursor<UI_WARM_PHRASES.length; i++) {
+    const phrase = UI_WARM_PHRASES[cursor];
     const result = await translateOne(env,phrase);
     if (result.pending) return {legacyDone,uiWarmed:warmed,code:result.code};
-    cursor = (cursor + 1) % UI_WARM_PHRASES.length;
+    cursor = cursor + 1;
     warmed++;
   }
   await env.DB.prepare("INSERT INTO jmg_translation_meta(key,value) VALUES('ui_warm_cursor',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(String(cursor)).run();
