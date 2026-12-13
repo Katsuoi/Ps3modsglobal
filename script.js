@@ -44,6 +44,12 @@ window.PS3MODS_COMMUNITY_PROMISE = fetch((window.PS3MODS_API_URL || "") + "/api/
     .then(function(data) { return Array.isArray(data.items) ? data.items : []; })
     .catch(function(error) { console.warn("Falha ao atualizar mods da comunidade:", error); return []; });
 
+// Traduções do catálogo legado já preparadas em segundo plano pelo Worker (sem IA na visita).
+var PS3MODS_TRANSLATION_CATALOG_PROMISE = fetch("https://jmg-translation-test.madarauchiha76189.workers.dev/catalog", {cache:"no-store"})
+    .then(function(response) { if (!response.ok) throw new Error("HTTP " + response.status); return response.json(); })
+    .then(function(data) { return Array.isArray(data.items) ? data.items : []; })
+    .catch(function(error) { console.warn("Traduções pré-geradas ainda não disponíveis:", error); return []; });
+
 document.addEventListener("DOMContentLoaded", async function() {
     // Dispara as três consultas em paralelo. Se houver cache, nenhuma delas bloqueia a tela.
     var overridePromise = (typeof mods !== "undefined")
@@ -70,12 +76,17 @@ document.addEventListener("DOMContentLoaded", async function() {
     var results = await Promise.all([
         aguardarComLimite(window.PS3MODS_COMMUNITY_PROMISE, [], 3500, "mods da comunidade"),
         aguardarComLimite(overridePromise, {items: {}}, 3500, "edições administrativas"),
-        aguardarComLimite(countsPromise, {counts: {}}, 3500, "contagem de downloads")
+        aguardarComLimite(countsPromise, {counts: {}}, 3500, "contagem de downloads"),
+        aguardarComLimite(PS3MODS_TRANSLATION_CATALOG_PROMISE, [], 2500, "traduções pré-geradas")
     ]);
     var comunidadeMods = results[0];
     var catalogoMods = (typeof mods !== "undefined" ? mods.slice() : []).concat(comunidadeMods.map(function(item) {
         var mod = Object.assign({}, item); mod.__community = true; return mod;
     }));
+    var savedCatalogTranslations = new Map((results[3] || []).map(function(item) { return [String(item.id), item.translations]; }));
+    catalogoMods.forEach(function(item) {
+        if (!item.__community && savedCatalogTranslations.has(String(item.id))) item.translations = savedCatalogTranslations.get(String(item.id));
+    });
     // Aplica os dados administrativos em memória, sem uma segunda espera de rede.
     var overrideData = results[1] || {items: {}};
     var categoryPrerequisiteConfig = {};
