@@ -153,7 +153,7 @@ async function runBackground(env) {
         "status=CASE WHEN jmg_legacy_mod_translations.source_hash<>excluded.source_hash THEN 'pending' ELSE jmg_legacy_mod_translations.status END,updated_at=excluded.updated_at"
       ).bind(mod.id,sourceHash,sourceJson,new Date().toISOString()));
     }
-    statements.push(env.DB.prepare("INSERT INTO jmg_translation_meta(key,value) VALUES('legacy_seed_version','modsjs-v1-61') ON CONFLICT(key) DO UPDATE SET value=excluded.value"));
+    statements.push(env.DB.prepare("INSERT INTO jmg_translation_meta(key,value) VALUES('legacy_seed_version','modsjs-v2-61-preserve-english-names') ON CONFLICT(key) DO UPDATE SET value=excluded.value"));
     await env.DB.batch(statements);
   }
 
