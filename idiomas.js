@@ -12,6 +12,14 @@
   var STATIC_TRANSLATIONS = {
     "Idioma": "Language",
     "Jogos Mods Global": "Jogos Mods Global",
+    "PS3": "PS3",
+    "ps3": "PS3",
+    "PlayStation 3": "PlayStation 3",
+    "playstation 3": "PlayStation 3",
+    "Xbox 360": "Xbox 360",
+    "xbox 360": "Xbox 360",
+    "Skyrim Legendary Edition": "Skyrim Legendary Edition",
+    "SKYRIM LEGENDARY EDITION": "SKYRIM LEGENDARY EDITION",
     "Nenhuma enquete ativa no momento. Volte em breve!": "No active poll right now. Check back soon!",
     "Nenhuma enquete ativa no momento. Volte em breve.": "No active poll right now. Check back soon.",
     "Participe e ajude a escolher os próximos conteúdos.": "Vote and help choose upcoming content.",
@@ -149,6 +157,10 @@
   try {
     var stored = JSON.parse(localStorage.getItem(CACHE_KEY) || "{}");
     if (stored && typeof stored === "object") cache = stored;
+    // Remove corrupted AI placeholder translations already cached on visitors' devices.
+    Object.keys(cache).forEach(function (key) {
+      if (/^ZXQ[A-Z0-9]{6,}$/i.test(String(cache[key] || ""))) delete cache[key];
+    });
   } catch (_) {}
 
   function saveCache() {
@@ -183,6 +195,11 @@
     var key = String(text || "").trim();
     if (!shouldTranslate(key)) return;
     if (isEnglish() && cache[key]) {
+      if (/^ZXQ[A-Z0-9]{6,}$/i.test(String(cache[key]).trim())) {
+        cache[key] = Object.prototype.hasOwnProperty.call(STATIC_TRANSLATIONS, key)
+          ? STATIC_TRANSLATIONS[key] : key;
+        saveCache();
+      }
       applyTarget(target, key, cache[key]);
       return;
     }
@@ -395,7 +412,13 @@
   function applyDictionaryEntries(entries) {
     (entries || []).forEach(function (entry) {
       if (entry && typeof entry.source_text === "string" && typeof entry.translated_text === "string" && entry.source_text) {
-        cache[entry.source_text] = entry.translated_text;
+        var source = entry.source_text.trim();
+        var translated = entry.translated_text.trim();
+        if (/^ZXQ[A-Z0-9]{6,}$/i.test(translated)) {
+          translated = Object.prototype.hasOwnProperty.call(STATIC_TRANSLATIONS, source)
+            ? STATIC_TRANSLATIONS[source] : source;
+        }
+        cache[entry.source_text] = translated;
       }
     });
     nodesByText.forEach(function (targets, original) {
