@@ -81,6 +81,19 @@ document.addEventListener("DOMContentLoaded", async function() {
         aguardarComLimite(savedTranslationPromise, [], 3500, "traduções salvas dos mods")
     ]);
     var comunidadeMods = results[0];
+    var catalogoMods = (typeof mods !== "undefined" ? mods.slice() : []).concat(comunidadeMods.map(function(item) {
+        var mod = Object.assign({}, item); mod.__community = true; return mod;
+    }));
+    // Aplica os dados administrativos em memória, sem uma segunda espera de rede.
+    var overrideData = results[1] || {items: {}};
+    var categoryPrerequisiteConfig = {};
+    try { var savedCategoryConfig = (overrideData.items || {})["2147483647"] || {}; var parsedCategoryConfig = JSON.parse(savedCategoryConfig.descricao || "{}"); categoryPrerequisiteConfig = parsedCategoryConfig && parsedCategoryConfig.categories && typeof parsedCategoryConfig.categories === "object" ? parsedCategoryConfig.categories : {}; } catch (e) { categoryPrerequisiteConfig = {}; }
+    if (typeof mods !== "undefined") {
+        Object.keys(overrideData.items || {}).forEach(function(id) {
+            var target = mods.find(function(item) { return Number(item.id) === Number(id); });
+            if (target) Object.assign(target, overrideData.items[id]);
+        });
+    }
     var savedTranslations = results[3] || [];
     if (window.JMGLanguage && window.JMGLanguage.get() === "en") {
         function applyEnglishFields(target, translated) {
@@ -96,20 +109,13 @@ document.addEventListener("DOMContentLoaded", async function() {
         comunidadeMods.forEach(function(mod) {
             applyEnglishFields(mod, mod.translations && mod.translations.en);
         });
-    }
-    var catalogoMods = (typeof mods !== "undefined" ? mods.slice() : []).concat(comunidadeMods.map(function(item) {
-        var mod = Object.assign({}, item); mod.__community = true; return mod;
-    }));
-    // Aplica os dados administrativos em memória, sem uma segunda espera de rede.
-    var overrideData = results[1] || {items: {}};
-    var categoryPrerequisiteConfig = {};
-    try { var savedCategoryConfig = (overrideData.items || {})["2147483647"] || {}; var parsedCategoryConfig = JSON.parse(savedCategoryConfig.descricao || "{}"); categoryPrerequisiteConfig = parsedCategoryConfig && parsedCategoryConfig.categories && typeof parsedCategoryConfig.categories === "object" ? parsedCategoryConfig.categories : {}; } catch (e) { categoryPrerequisiteConfig = {}; }
-    if (typeof mods !== "undefined") {
-        Object.keys(overrideData.items || {}).forEach(function(id) {
-            var target = mods.find(function(item) { return Number(item.id) === Number(id); });
-            if (target) Object.assign(target, overrideData.items[id]);
+        catalogoMods.forEach(function(mod) {
+            if (mod.__community) return;
+            var saved = savedTranslations.find(function(item) { return Number(item.id) === Number(mod.id); });
+            applyEnglishFields(mod, saved && saved.translations && saved.translations.en);
         });
     }
+
     if (window.JMGPlatform) catalogoMods = catalogoMods.filter(window.JMGPlatform.matches);
     var countData = results[2] || {counts: {}};
     var downloadCounts = countData.counts || {};
