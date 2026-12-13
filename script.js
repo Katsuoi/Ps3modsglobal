@@ -133,6 +133,10 @@ document.addEventListener("DOMContentLoaded", async function() {
         };
         function applyEnglishFields(target, translated) {
             if (!target || !translated || translated.status === "pending") return;
+            // Guarda a categoria cadastrada em português antes de trocar os textos exibidos.
+            // Isso mantém links, filtros e contagens independentes do idioma escolhido.
+            if (!Object.prototype.hasOwnProperty.call(target, "__categoriaOriginal")) target.__categoriaOriginal = target.categoria || "";
+            if (!Array.isArray(target.__categoriasOriginais)) target.__categoriasOriginais = Array.isArray(target.categorias) ? target.categorias.slice() : [];
             ["nome", "categoria", "descricao"].forEach(function(key) {
                 if (typeof translated[key] === "string" && translated[key]) target[key] = translated[key];
             });
@@ -397,7 +401,10 @@ document.addEventListener("DOMContentLoaded", async function() {
     function matchCategoria(mod, categoria) {
         var busca = normalizarBusca(categoria);
         if (!busca) return false;
-        var categoriasMod = [mod.categoria].concat(Array.isArray(mod.categorias) ? mod.categorias : []);
+        // Os filtros sempre usam os nomes originais; a tradução é apenas visual.
+        var categoriaBase = Object.prototype.hasOwnProperty.call(mod, "__categoriaOriginal") ? mod.__categoriaOriginal : mod.categoria;
+        var categoriasBase = Array.isArray(mod.__categoriasOriginais) ? mod.__categoriasOriginais : (Array.isArray(mod.categorias) ? mod.categorias : []);
+        var categoriasMod = [categoriaBase].concat(categoriasBase);
         var encontrou = categoriasMod.some(function(valor) {
             var nome = normalizarBusca(valor);
             if (!nome) return false;
@@ -413,7 +420,7 @@ document.addEventListener("DOMContentLoaded", async function() {
 
         // Mods marcados para ambos os gêneros só entram nas subcategorias de
         // armadura quando sua categoria principal também é de armaduras.
-        var categoriaPrincipal = normalizarBusca(mod.categoria);
+        var categoriaPrincipal = normalizarBusca(Object.prototype.hasOwnProperty.call(mod, "__categoriaOriginal") ? mod.__categoriaOriginal : mod.categoria);
         return mod.genero === "Ambos" &&
             (busca === "armadura feminina" || busca === "armaduras femininas" ||
              busca === "armadura masculina" || busca === "armaduras masculinas") &&
@@ -425,11 +432,11 @@ document.addEventListener("DOMContentLoaded", async function() {
         if (!catalogoMods.length) return contagem;
         catalogoMods.forEach(function(mod) {
             var set = {};
-            if (mod.categoria) set[mod.categoria] = true;
-            if (mod.categorias && mod.categorias.length) {
-                mod.categorias.forEach(function(c) { set[c] = true; });
-            }
-            var categoriaPrincipal = normalizarBusca(mod.categoria);
+            var categoriaBase = Object.prototype.hasOwnProperty.call(mod, "__categoriaOriginal") ? mod.__categoriaOriginal : mod.categoria;
+            var categoriasBase = Array.isArray(mod.__categoriasOriginais) ? mod.__categoriasOriginais : (Array.isArray(mod.categorias) ? mod.categorias : []);
+            if (categoriaBase) set[categoriaBase] = true;
+            categoriasBase.forEach(function(c) { if (c) set[c] = true; });
+            var categoriaPrincipal = normalizarBusca(categoriaBase);
             if (mod.genero === "Ambos" &&
                 (categoriaPrincipal === "armadura" || categoriaPrincipal === "armaduras")) {
                 set["Armaduras Femininas"] = true;
@@ -699,7 +706,9 @@ document.addEventListener("DOMContentLoaded", async function() {
         var cats = {};
         if (catalogoMods.length) {
             catalogoMods.forEach(function(m) {
-                [m.categoria].concat(Array.isArray(m.categorias) ? m.categorias : []).forEach(function(nome) {
+                var categoriaBase = Object.prototype.hasOwnProperty.call(m, "__categoriaOriginal") ? m.__categoriaOriginal : m.categoria;
+                var categoriasBase = Array.isArray(m.__categoriasOriginais) ? m.__categoriasOriginais : (Array.isArray(m.categorias) ? m.categorias : []);
+                [categoriaBase].concat(categoriasBase).forEach(function(nome) {
                     var label = String(nome || "").trim(), key = chaveCanonicaCategoria(label);
                     if (!label || !key) return;
                     var atual = cats[key];
@@ -712,7 +721,7 @@ document.addEventListener("DOMContentLoaded", async function() {
             if (normalizarBusca(c) === "armaduras") return;
             var opt = document.createElement("option");
             opt.value = c;
-            opt.textContent = c;
+            opt.textContent = (typeof CATEGORY_EN !== "undefined" && CATEGORY_EN[c]) ? CATEGORY_EN[c] : c;
             sel.appendChild(opt);
         });
 
