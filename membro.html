@@ -15,5 +15,5 @@ function logout(){token='';localStorage.removeItem('ps3member');$('profile').sty
 $('login').onclick=function(){enter('login')};$('register').onclick=function(){enter('register')};$('refresh').onclick=load;$('logout').onclick=logout;if(token){fetch(API+'/api/auth/me',{headers:{'Authorization':'Bearer '+token}}).then(r=>r.json().then(d=>({ok:r.ok,d:d}))).then(x=>x.ok?show(x.d.member):logout()).catch(logout)}
 })();
 </script><script src="site-gate.js" defer></script>
-<script src="idiomas.js?v=20261213-static-ui-translation" defer></script>
+<script src="idiomas.js?v=20261213-background-only" defer></script>
 </body></html>
