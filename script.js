@@ -479,7 +479,13 @@ document.addEventListener("DOMContentLoaded", async function() {
     function criarCard(mod) {
         var displayMod = mod;
         var savedEnglish = mod.translations && mod.translations.en;
-        if (window.JMGLanguage && window.JMGLanguage.isEnglish() && savedEnglish && savedEnglish.status === "done") {
+        var languageIsEnglish = window.JMGLanguage ? window.JMGLanguage.isEnglish() : (function () {
+            try {
+                var saved = localStorage.getItem("jmg_language_preference") || "auto";
+                return saved === "en" || (saved === "auto" && /^en(?:-|$)/i.test(navigator.language || ""));
+            } catch (_) { return /^en(?:-|$)/i.test(navigator.language || ""); }
+        })();
+        if (languageIsEnglish && savedEnglish && savedEnglish.status === "done") {
             displayMod = Object.assign({}, mod, {
                 nome: savedEnglish.nome || mod.nome,
                 categoria: savedEnglish.categoria || mod.categoria,
@@ -490,7 +496,7 @@ document.addEventListener("DOMContentLoaded", async function() {
         card.className = "card-mod" + (mod.__community ? " card-comunidade" : "");
         var img = document.createElement("img");
         img.src = mod.imagem || ""; img.alt = displayMod.nome || "Mod";
-        if (savedEnglish && savedEnglish.status === "done" && savedEnglish.nome) img.setAttribute("data-no-translate", "true");
+        if (displayMod !== mod && savedEnglish && savedEnglish.nome) img.setAttribute("data-no-translate", "true");
         img.loading = "lazy"; img.decoding = "async";
         img.onerror = function() { this.style.display = "none"; };
         card.appendChild(img);
@@ -500,16 +506,16 @@ document.addEventListener("DOMContentLoaded", async function() {
         card.appendChild(origem);
         var cat = document.createElement("span");
         cat.className = "categoria"; cat.textContent = labelCategoria(displayMod) || "Community";
-        if (savedEnglish && savedEnglish.status === "done" && savedEnglish.categoria) cat.setAttribute("data-no-translate", "true");
+        if (displayMod !== mod && savedEnglish && savedEnglish.categoria) cat.setAttribute("data-no-translate", "true");
         card.appendChild(cat);
         if (window.JMGPlatform) card.appendChild(window.JMGPlatform.badgeNode(mod));
         var updatedAt = mod.downloadUpdatedAt ? Date.parse(mod.downloadUpdatedAt) : 0;
         if (updatedAt && Date.now() - updatedAt < 7 * 24 * 60 * 60 * 1000 && Date.now() >= updatedAt) { var updateBadge=document.createElement("span"); updateBadge.className="badge-mod-atualizado"; updateBadge.textContent="ATUALIZADO"; updateBadge.title="Link de download atualizado nos últimos 7 dias"; card.appendChild(updateBadge); }
         var title = document.createElement("h3"); title.textContent = displayMod.nome || "Unnamed mod";
-        if (savedEnglish && savedEnglish.status === "done" && savedEnglish.nome) title.setAttribute("data-no-translate", "true");
+        if (displayMod !== mod && savedEnglish && savedEnglish.nome) title.setAttribute("data-no-translate", "true");
         card.appendChild(title);
         var desc = document.createElement("p"); desc.textContent = displayMod.descricao || "";
-        if (savedEnglish && savedEnglish.status === "done" && savedEnglish.descricao) desc.setAttribute("data-no-translate", "true");
+        if (displayMod !== mod && savedEnglish && savedEnglish.descricao) desc.setAttribute("data-no-translate", "true");
         card.appendChild(desc);
         // Exibe a contagem para mods do catálogo e da comunidade usando o mesmo endpoint.
         var count = document.createElement("span");
