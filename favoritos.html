@@ -96,14 +96,33 @@ document.addEventListener("DOMContentLoaded", function() {
   lista.forEach(function(mod) {
     var card = document.createElement("div");
     card.className = "card-mod";
-    card.innerHTML =
-      '<img src="' + mod.imagem.replace("../","") + '" alt="' + mod.nome + '">' +
-      '<span class="categoria">' + mod.categoria + '</span>' +
-      (window.JMGPlatform ? '<span class="jmg-platform-badges">' + window.JMGPlatform.getModPlatforms(mod).map(function(key){return '<span class="jmg-platform-badge jmg-platform-' + key + '">' + window.JMGPlatform.labels[key] + '</span>';}).join('') + '</span>' : '') +
-      '<h3>' + mod.nome + '</h3>' +
-      '<p>' + mod.descricao + '</p>' +
-      '<a class="download" href="mods/mod.html?id=' + mod.id + '">Ver Mod</a>' +
-      '<button class="btn-fav favoritado" data-fav="' + mod.id + '" onclick="toggleFavorito(' + mod.id + '); setTimeout(function(){ location.reload(); }, 100);">★ Favorito</button>';
+    var img = document.createElement("img");
+    img.onerror = function() { if (window.jmgPlaceholderImagem) window.jmgPlaceholderImagem(this); };
+    img.src = String(mod.imagem || "").replace("../","");
+    img.alt = mod.nome || "Mod";
+    card.appendChild(img);
+    var cat = document.createElement("span");
+    cat.className = "categoria";
+    cat.textContent = mod.categoria || "";
+    card.appendChild(cat);
+    if (window.JMGPlatform) card.appendChild(window.JMGPlatform.badgeNode(mod));
+    var titulo = document.createElement("h3");
+    titulo.textContent = mod.nome || "Mod sem nome";
+    card.appendChild(titulo);
+    var desc = document.createElement("p");
+    desc.textContent = window.jmgLimparDescricao ? window.jmgLimparDescricao(mod.descricao) : (mod.descricao || "");
+    card.appendChild(desc);
+    var link = document.createElement("a");
+    link.className = "download";
+    link.href = "mods/mod.html?id=" + encodeURIComponent(mod.id);
+    link.textContent = "Ver Mod";
+    card.appendChild(link);
+    var fav = document.createElement("button");
+    fav.className = "btn-fav favoritado";
+    fav.setAttribute("data-fav", mod.id);
+    fav.textContent = "★ Favorito";
+    fav.addEventListener("click", function() { toggleFavorito(mod.id); setTimeout(function(){ location.reload(); }, 100); });
+    card.appendChild(fav);
     container.appendChild(card);
   });
 });

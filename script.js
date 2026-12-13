@@ -44,6 +44,47 @@ window.PS3MODS_COMMUNITY_PROMISE = fetch((window.PS3MODS_API_URL || "") + "/api/
     .then(function(data) { return Array.isArray(data.items) ? data.items : []; })
     .catch(function(error) { console.warn("Falha ao atualizar mods da comunidade:", error); return []; });
 
+// Utilidades compartilhadas: escape p/ innerHTML, limpeza de marcação interna
+// das descrições e lightbox simples da galeria.
+function jmgEscapeHtml(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function(c) {
+        return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+}
+function jmgLimparDescricao(value) {
+    return String(value == null ? "" : value)
+        .replace(/\s*\[\[JMG_[\s\S]*$/, "")
+        .trim();
+}
+window.jmgLimparDescricao = jmgLimparDescricao;
+window.jmgPlaceholderImagem = function(img) {
+    if (img.dataset.jmgPlaceholder === "1") { img.style.display = "none"; return; }
+    img.dataset.jmgPlaceholder = "1";
+    img.src = "/imagens/banner.jpg";
+};
+window.jmgAbrirLightbox = function(src, alt) {
+    var old = document.getElementById("jmg-lightbox");
+    if (old) old.remove();
+    var box = document.createElement("div");
+    box.id = "jmg-lightbox";
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-label", alt || "Imagem ampliada");
+    box.style.cssText = "position:fixed;inset:0;z-index:2147483001;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(4,7,12,.92);cursor:zoom-out";
+    var img = document.createElement("img");
+    img.src = src; img.alt = alt || "";
+    img.style.cssText = "max-width:96vw;max-height:92vh;object-fit:contain;border-radius:10px;box-shadow:0 24px 70px rgba(0,0,0,.7)";
+    var fechar = document.createElement("button");
+    fechar.type = "button"; fechar.textContent = "✕ Fechar";
+    fechar.style.cssText = "position:absolute;top:16px;right:16px;padding:10px 16px;border:1px solid rgba(255,255,255,.35);border-radius:8px;background:rgba(10,16,24,.85);color:#fff;font-weight:800;cursor:pointer";
+    function fecharBox() { box.remove(); document.removeEventListener("keydown", onKey); }
+    function onKey(e) { if (e.key === "Escape") fecharBox(); }
+    box.addEventListener("click", fecharBox);
+    document.addEventListener("keydown", onKey);
+    box.appendChild(img); box.appendChild(fechar);
+    document.body.appendChild(box);
+    fechar.focus();
+};
+
 document.addEventListener("DOMContentLoaded", async function() {
     // Dispara as três consultas em paralelo. Se houver cache, nenhuma delas bloqueia a tela.
     var overridePromise = (typeof mods !== "undefined")
@@ -290,8 +331,10 @@ document.addEventListener("DOMContentLoaded", async function() {
         // Só exibe o selo F/M quando a categoria principal for realmente armadura.
         // Ter várias categorias não transforma o mod em armadura.
         var principalNormalizada = normalizarBusca(principal);
+        var catsNorm = (Array.isArray(mod && mod.categorias) ? mod.categorias : []).map(normalizarBusca);
         if (mod && mod.genero === "Ambos" &&
-            (principalNormalizada === "armadura" || principalNormalizada === "armaduras")) {
+            (principalNormalizada === "armadura" || principalNormalizada === "armaduras" ||
+             (catsNorm.indexOf("armaduras femininas") !== -1 && catsNorm.indexOf("armaduras masculinas") !== -1))) {
             return "Armaduras (F/M)";
         }
         return principal || (Array.isArray(mod && mod.categorias) ? mod.categorias[0] || "" : "");
@@ -470,10 +513,10 @@ document.addEventListener("DOMContentLoaded", async function() {
                 a.setAttribute("data-cat-nome", base);
                 if (a.closest(".categorias-grid")) {
                     var zeroClass = qtd === 0 ? " zero" : "";
-                    a.innerHTML = '<span class="cat-nome">' + base + '</span><span class="cat-badge' + zeroClass + '">' + qtd + ' mod' + (qtd === 1 ? '' : 's') + '</span>';
+                    a.innerHTML = '<span class="cat-nome">' + jmgEscapeHtml(base) + '</span><span class="cat-badge' + zeroClass + '">' + qtd + ' mod' + (qtd === 1 ? '' : 's') + '</span>';
                 } else {
                     var zeroClass2 = qtd === 0 ? " zero" : "";
-                    a.innerHTML = '<span class="cat-nome-side">' + base + '</span><span class="side-count' + zeroClass2 + '">' + qtd + '</span>';
+                    a.innerHTML = '<span class="cat-nome-side">' + jmgEscapeHtml(base) + '</span><span class="side-count' + zeroClass2 + '">' + qtd + '</span>';
                 }
             } catch (e) {}
         });
@@ -564,7 +607,7 @@ document.addEventListener("DOMContentLoaded", async function() {
         var img = document.createElement("img");
         img.src = mod.imagem || ""; img.alt = mod.nome || "Mod";
         img.loading = "lazy"; img.decoding = "async";
-        img.onerror = function() { this.style.display = "none"; };
+        img.onerror = function() { window.jmgPlaceholderImagem(this); };
         card.appendChild(img);
         var origem = document.createElement("span");
         origem.className = mod.__community ? "origem-comunidade" : "origem-administracao";
@@ -577,7 +620,7 @@ document.addEventListener("DOMContentLoaded", async function() {
         var updatedAt = mod.downloadUpdatedAt ? Date.parse(mod.downloadUpdatedAt) : 0;
         if (updatedAt && Date.now() - updatedAt < 7 * 24 * 60 * 60 * 1000 && Date.now() >= updatedAt) { var updateBadge=document.createElement("span"); updateBadge.className="badge-mod-atualizado"; updateBadge.textContent="ATUALIZADO"; updateBadge.title="Link de download atualizado nos últimos 7 dias"; card.appendChild(updateBadge); }
         var title = document.createElement("h3"); title.textContent = mod.nome || "Mod sem nome"; card.appendChild(title);
-        var desc = document.createElement("p"); desc.textContent = mod.descricao || ""; card.appendChild(desc);
+        var desc = document.createElement("p"); desc.textContent = jmgLimparDescricao(mod.descricao); card.appendChild(desc);
         // Exibe a contagem para mods do catálogo e da comunidade usando o mesmo endpoint.
         var count = document.createElement("span");
         count.className = "download-count"; count.setAttribute("data-download-count", "");
@@ -604,7 +647,23 @@ document.addEventListener("DOMContentLoaded", async function() {
         if (wrap) wrap.remove();
         if (carregamentoObserver) carregamentoObserver.disconnect();
         if (listaAtual.length === 0) {
-            containerLista.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#8b95a5;padding:40px;">Nenhum mod encontrado.</p>';
+            containerLista.innerHTML = "";
+            var vazio = document.createElement("div");
+            vazio.style.cssText = "grid-column:1/-1;text-align:center;color:#8b95a5;padding:40px;";
+            var vazioTexto = document.createElement("p");
+            vazioTexto.textContent = "Nenhum mod encontrado para essa busca/filtro.";
+            var vazioBotao = document.createElement("button");
+            vazioBotao.type = "button";
+            vazioBotao.className = "download";
+            vazioBotao.textContent = "Limpar busca e filtros";
+            vazioBotao.addEventListener("click", function() {
+                var limpar = document.getElementById("ba-limpar");
+                if (limpar) { limpar.click(); return; }
+                document.querySelectorAll(".search input, #pesquisa, #ba-texto").forEach(function(i) { i.value = ""; });
+                renderMods(listaBase.length ? listaBase : catalogoMods, containerLista);
+            });
+            vazio.appendChild(vazioTexto); vazio.appendChild(vazioBotao);
+            containerLista.appendChild(vazio);
             return;
         }
         var inicio = (paginaAtual - 1) * POR_PAGINA;
@@ -801,6 +860,15 @@ document.addEventListener("DOMContentLoaded", async function() {
         document.getElementById("ba-texto").addEventListener("keydown", function(e) {
             if (e.key === "Enter") aplicarFiltroAvancado();
         });
+        // Filtros aplicam na hora, sem precisar clicar em Pesquisar.
+        ["ba-cat", "ba-ordem", "ba-genero", "ba-casamento"].forEach(function(id) {
+            document.getElementById(id).addEventListener("change", aplicarFiltroAvancado);
+        });
+        var baTextoTimer = null;
+        document.getElementById("ba-texto").addEventListener("input", function() {
+            clearTimeout(baTextoTimer);
+            baTextoTimer = setTimeout(aplicarFiltroAvancado, 300);
+        });
 
         // Recupera a pesquisa enviada pela página inicial ou por um link compartilhado.
         var buscaUrl = params.get("busca") || "";
@@ -936,7 +1004,7 @@ document.addEventListener("DOMContentLoaded", async function() {
                 setMeta('meta[property="og:description"]', "content", description);
                 setMeta('meta[property="og:type"]', "content", "article");
                 setMeta('meta[property="og:url"]', "content", pageUrl);
-                var imagePath = String(item.imagem || "../imagens/Preview.jpg").replace(/^\.\.\//, "");
+                var imagePath = String(item.imagem || "../imagens/banner.jpg").replace(/^\.\.\//, "");
                 setMeta('meta[property="og:image"]', "content", new URL(imagePath, "https://jogosmodsglobal.pages.dev/").href);
                 var canonical = document.head.querySelector('link[rel="canonical"]');
                 if (!canonical) { canonical = document.createElement("link"); canonical.rel = "canonical"; document.head.appendChild(canonical); }
@@ -991,7 +1059,9 @@ document.addEventListener("DOMContentLoaded", async function() {
                     var label = item[1];
                     if (mod[chave] && String(mod[chave]).trim() !== "" && mod[chave] !== "N/A") {
                         var tr = document.createElement("tr");
-                        tr.innerHTML = "<td>" + label + "</td><td>" + mod[chave] + "</td>";
+                        var tdLabel = document.createElement("td"); tdLabel.textContent = label;
+                        var tdValor = document.createElement("td"); tdValor.textContent = mod[chave];
+                        tr.appendChild(tdLabel); tr.appendChild(tdValor);
                         tabela.appendChild(tr);
                     }
                 });
@@ -1023,10 +1093,14 @@ document.addEventListener("DOMContentLoaded", async function() {
 
             var capa = document.getElementById("capa");
             if (capa) {
+                capa.onerror = function() { window.jmgPlaceholderImagem(this); };
                 capa.src = mod.imagem;
                 capa.alt = mod.nome;
                 capa.loading = "lazy";
                 capa.decoding = "async";
+                capa.style.cursor = "zoom-in";
+                capa.title = "Clique para ampliar";
+                capa.onclick = function() { window.jmgAbrirLightbox(mod.imagem, mod.nome); };
             }
 
             var countLabel = document.getElementById("mod-download-count");
@@ -1075,7 +1149,7 @@ document.addEventListener("DOMContentLoaded", async function() {
                     var card = document.createElement("article"); card.className = "related-mod-card";
                     var image = document.createElement("img");
                     var rawImage = String(item.imagem || "").trim();
-                    var fallbackImage = "/imagens/Preview.jpg";
+                    var fallbackImage = "/imagens/banner.jpg";
                     try {
                         image.src = rawImage ? new URL(rawImage, window.location.origin + "/").href : fallbackImage;
                     } catch (e) { image.src = fallbackImage; }
@@ -1245,8 +1319,10 @@ document.addEventListener("DOMContentLoaded", async function() {
                     img.alt = mod.nome;
                     img.loading = "lazy";
                     img.decoding = "async";
-                    img.style.cursor = "pointer";
-                    img.onclick = function() { window.open(src, "_blank"); };
+                    img.style.cursor = "zoom-in";
+                    img.title = "Clique para ampliar";
+                    img.onerror = function() { window.jmgPlaceholderImagem(this); };
+                    img.onclick = function() { window.jmgAbrirLightbox(src, mod.nome); };
                     galeria.appendChild(img);
                 });
             }
@@ -1302,14 +1378,14 @@ document.addEventListener("DOMContentLoaded", async function() {
             var img = String(mod.imagem || "").replace("../", "");
             destaques.innerHTML +=
                 '<div class="card-home">' +
-                '<img src="' + img + '" alt="' + mod.nome + '" loading="lazy" decoding="async">' +
-                '<span class="categoria">' + labelCategoria(mod) + '</span>' +
+                '<img src="' + jmgEscapeHtml(img) + '" alt="' + jmgEscapeHtml(mod.nome) + '" loading="lazy" decoding="async" onerror="window.jmgPlaceholderImagem(this)">' +
+                '<span class="categoria">' + jmgEscapeHtml(labelCategoria(mod)) + '</span>' +
                 platformBadgeHtml(mod) +
-                '<h3>' + mod.nome + '</h3>' +
-                '<p>' + String(mod.descricao || "").substring(0, 70) + '...</p>' +
-                '<span class="download-count" data-download-count data-mod-id="' + mod.id + '">↓ ' + formatarContagemDownloads(downloadCounts[String(mod.id)] || 0) + ' downloads</span>' +
-                '<a class="download" href="mods/mod.html?id=' + mod.id + '">VER MOD</a>' +
-                '<button class="btn-fav" data-fav="' + mod.id + '" onclick="toggleFavorito(' + mod.id + ')">☆ Favoritar</button>' +
+                '<h3>' + jmgEscapeHtml(mod.nome) + '</h3>' +
+                '<p>' + jmgEscapeHtml(jmgLimparDescricao(mod.descricao).substring(0, 70)) + '...</p>' +
+                '<span class="download-count" data-download-count data-mod-id="' + jmgEscapeHtml(mod.id) + '">↓ ' + formatarContagemDownloads(downloadCounts[String(mod.id)] || 0) + ' downloads</span>' +
+                '<a class="download" href="mods/mod.html?id=' + encodeURIComponent(mod.id) + '">VER MOD</a>' +
+                '<button class="btn-fav" data-fav="' + jmgEscapeHtml(mod.id) + '" onclick="toggleFavorito(' + Number(mod.id) + ')">☆ Favoritar</button>' +
                 '</div>';
         });
         atualizarBotoesFavorito();
@@ -1332,12 +1408,12 @@ document.addEventListener("DOMContentLoaded", async function() {
             var img = String(mod.imagem || "").replace("../", "");
             var href = community ? "mod-comunidade.html?id=" + encodeURIComponent(mod.id) : "mods/mod.html?id=" + encodeURIComponent(mod.id);
             var wrap = document.createElement("div"); wrap.className = "ultimo-card";
-            var image = document.createElement("img"); image.src = img; image.alt = mod.nome || "Mod"; image.loading = "lazy"; image.decoding = "async"; wrap.appendChild(image);
+            var image = document.createElement("img"); image.onerror = function() { window.jmgPlaceholderImagem(this); }; image.src = img; image.alt = mod.nome || "Mod"; image.loading = "lazy"; image.decoding = "async"; wrap.appendChild(image);
             var info = document.createElement("div"); info.className = "ultimo-info";
             var cat = document.createElement("span"); cat.className = "categoria"; cat.textContent = (community ? "Comunidade · " : "Administração · ") + labelCategoria(mod); info.appendChild(cat);
             if (window.JMGPlatform) info.appendChild(window.JMGPlatform.badgeNode(mod));
             var title = document.createElement("h3"); title.textContent = mod.nome || "Mod"; info.appendChild(title);
-            var desc = document.createElement("p"); desc.textContent = String(mod.descricao || "").substring(0,90) + "..."; info.appendChild(desc);
+            var desc = document.createElement("p"); desc.textContent = jmgLimparDescricao(mod.descricao).substring(0,90) + "..."; info.appendChild(desc);
             var link = document.createElement("a"); link.href = href; link.textContent = "Ler mais →"; info.appendChild(link);
             wrap.appendChild(info); ultimos.appendChild(wrap);
         });

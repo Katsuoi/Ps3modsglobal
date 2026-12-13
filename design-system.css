@@ -293,7 +293,7 @@ footer{background:#08090e!important;border-top-color:#393344!important}
   background:linear-gradient(90deg,rgba(7,10,15,.36) 0%,rgba(7,10,15,.16) 45%,rgba(7,10,15,.42) 100%),linear-gradient(0deg,rgba(7,10,15,.30) 0%,transparent 42%,rgba(7,10,15,.16) 100%)!important;
 }
 .hero-content{position:relative!important;z-index:2!important}
-@media(max-width:760px){.hero-bg-image{object-position:58% center!important}.hero:after{background:linear-gradient(90deg,rgba(7,10,15,.34),rgba(7,10,15,.20)),linear-gradient(0deg,rgba(7,10,15,.34),rgba(7,10,15,.08))!important}}
+@media(max-width:760px){.hero-bg-image{object-position:58% center!important}.hero:after{background:linear-gradient(90deg,rgba(7,10,15,.82),rgba(7,10,15,.55)),linear-gradient(0deg,rgba(7,10,15,.6),rgba(7,10,15,.25))!important}}
 
 
 /* Catálogo: busca enxuta e filtros recolhíveis, com controles fluidos no celular */
@@ -365,3 +365,15 @@ button,a,select,input{touch-action:manipulation}
   html{scroll-behavior:auto!important}
   .card-home,.card-mod,.ultimo-card,.categorias-grid a{transition:none!important}
 }
+
+/* Download em destaque na página do mod (acima da dobra) */
+#download-box,.download-gate{margin:18px 0!important}
+#download-box .download,.download-gate .download{display:inline-block!important;padding:16px 30px!important;margin:6px 10px 6px 0!important;font-size:15px!important;font-weight:900!important;border-radius:10px!important;min-height:52px}
+#download-box:empty{display:none}
+/* Skeleton do catálogo enquanto os mods carregam */
+.jmg-skeleton{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:20px}
+.jmg-skeleton-card{height:320px;border-radius:14px;border:1px solid rgba(151,169,204,.13);background:linear-gradient(100deg,#141b27 40%,#1e2939 50%,#141b27 60%);background-size:200% 100%;animation:jmgSkeleton 1.2s ease-in-out infinite}
+.jmg-skeleton-texto{grid-column:1/-1;text-align:center;color:#8b95a5;padding:8px}
+@keyframes jmgSkeleton{from{background-position:120% 0}to{background-position:-80% 0}}
+@media(prefers-reduced-motion:reduce){.jmg-skeleton-card{animation:none}}
+.community-gallery img{cursor:zoom-in}

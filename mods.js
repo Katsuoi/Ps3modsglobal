@@ -1150,7 +1150,7 @@ const mods = [
 
     nome: "Rogue armor",
 
-    categoria: "Armaduras",
+    categoria: "Multi categoria",
 
     categorias: ["Armaduras Femininas", "Armaduras Masculinas"],
 
@@ -1331,7 +1331,7 @@ const mods = [
 
     nome: "Ashara's Princes of the Woods",
 
-    categoria: "Armaduras",
+    categoria: "Multi categoria",
 
     categorias: ["Armaduras Femininas", "Armaduras Masculinas"],
 
@@ -1622,7 +1622,7 @@ const mods = [
 
     nome: "Shadow Ranger Gear",
 
-    categoria: "Armaduras",
+    categoria: "Multi categoria",
 
     categorias: ["Armaduras Femininas", "Armaduras Masculinas"],
 
@@ -1904,8 +1904,8 @@ const mods = [
 
     galeria: [
         "../imagens/paladin-spell-pack/foto1.jpg",
-        "../imagens/paladin-spell-pack/foto2.jpg",
-        "../imagens/paladin-spell-pack/foto3.jpg"
+        "../imagens/Paladin-Spell-Pack/foto2.jpg",
+        "../imagens/Paladin-Spell-Pack/foto3.jpg"
     ]
 },
 
