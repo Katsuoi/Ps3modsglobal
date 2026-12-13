@@ -118,7 +118,58 @@ async function translateOne(env, text) {
     return { pending: true, code: "AI_REQUEST_FAILED", error: "Não foi possível gerar a tradução agora." };
   }
 }
+async function translateCatalogRow(env, row) {
+  const source = JSON.parse(row.source_json || "{}");
+  const translated = {};
+  const fields = row.kind === "ui" ? ["text"] : ["nome", "categoria", "descricao"];
+  for (const field of fields) {
+    const value = String(source[field] || "");
+    if (!value) { translated[field] = value; continue; }
+    const result = await translateOne(env, value);
+    if (!result || result.pending || !result.translated_text) {
+      await env.DB.prepare("UPDATE jmg_translation_catalog SET status='pending',updated_at=? WHERE id=?").bind(new Date().toISOString(), row.id).run();
+      return false;
+    }
+    translated[field] = result.translated_text;
+  }
+  await env.DB.prepare("UPDATE jmg_translation_catalog SET status='done',translated_json=?,updated_at=? WHERE id=? AND source_hash=?")
+    .bind(JSON.stringify(translated), new Date().toISOString(), row.id, row.source_hash).run();
+  return true;
+}
+async function backfillCommunityMod(env, row) {
+  const mod = JSON.parse(row.payload || "{}");
+  const source = { nome: mod.nome || "", categoria: mod.categoria || "", descricao: mod.descricao || "" };
+  const sourceHash = JSON.stringify(source);
+  if (mod.translations?.en?.status === "done" && mod.translations.en.sourceHash === sourceHash) return true;
+  const translated = {};
+  for (const field of ["nome", "categoria", "descricao"]) {
+    if (!source[field]) { translated[field] = source[field]; continue; }
+    const result = await translateOne(env, source[field]);
+    if (!result || result.pending || !result.translated_text) return false;
+    translated[field] = result.translated_text;
+  }
+  const latest = await env.DB.prepare("SELECT payload FROM mods WHERE id=?").bind(row.id).first();
+  if (!latest) return true;
+  const current = JSON.parse(latest.payload || "{}");
+  const check = { nome: current.nome || "", categoria: current.categoria || "", descricao: current.descricao || "" };
+  if (JSON.stringify(check) !== sourceHash) return false;
+  current.translations = current.translations || {};
+  current.translations.en = { status: "done", sourceHash, translatedAt: new Date().toISOString(), ...translated };
+  await env.DB.prepare("UPDATE mods SET payload=? WHERE id=?").bind(JSON.stringify(current), row.id).run();
+  return true;
+}
+async function runBackfill(env) {
+  if (!env.DB || !env.AI) return;
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS jmg_translation_catalog (id TEXT PRIMARY KEY,kind TEXT NOT NULL,source_json TEXT NOT NULL,source_hash TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'pending',translated_json TEXT,updated_at TEXT NOT NULL)").run();
+  const ui = await env.DB.prepare("SELECT id,kind,source_json,source_hash FROM jmg_translation_catalog WHERE kind='ui' AND status<>'done' ORDER BY id LIMIT 2").all();
+  for (const row of ui.results || []) if (!(await translateCatalogRow(env, row))) return;
+  const legacy = await env.DB.prepare("SELECT id,kind,source_json,source_hash FROM jmg_translation_catalog WHERE kind='mod' AND status<>'done' ORDER BY CAST(substr(id,5) AS INTEGER) LIMIT 1").first();
+  if (legacy && !(await translateCatalogRow(env, legacy))) return;
+  const community = await env.DB.prepare("SELECT id,payload FROM mods WHERE COALESCE(json_extract(payload,'$.translations.en.status'),'')<>'done' ORDER BY id LIMIT 1").first();
+  if (community) await backfillCommunityMod(env, community);
+}
 export default {
+  async scheduled(controller, env, ctx) { ctx.waitUntil(runBackfill(env)); },
   async fetch(request, env) {
     const url = new URL(request.url), origin = request.headers.get("Origin") || "";
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(origin) });
@@ -126,6 +177,11 @@ export default {
       return json({ ok: true, service: "jmg-translation-test", provider: "Cloudflare Workers AI", model: "@cf/meta/m2m100-1.2b", languages: ["pt","en"], persistent_cache: "D1", daily_neuron_hard_stop: MAX_DAILY_NEURONS }, 200, origin);
     }
     if (!allowed(origin)) return json({ error: "Origin not allowed" }, 403, origin);
+    if (request.method === "GET" && url.pathname === "/catalog") {
+      if (!env.DB) return json({ error: "Translation storage is not configured." }, 503, origin);
+      const rows = await env.DB.prepare("SELECT id,translated_json FROM jmg_translation_catalog WHERE kind='mod' AND status='done' ORDER BY id").all();
+      return json({ items: (rows.results || []).map(row => ({ id: Number(String(row.id).slice(4)), translations: { en: { status: "done", ...JSON.parse(row.translated_json || "{}") } } })) }, 200, origin);
+    }
     if (request.method === "GET" && url.pathname === "/dictionary") {
       if (!env.DB) return json({ error: "Translation storage is not configured." }, 503, origin);
       const rows = await env.DB.prepare("SELECT source_text,translated_text FROM jmg_translation_cache WHERE source_lang='pt' AND target_lang='en' ORDER BY updated_at DESC LIMIT 1500").all();
