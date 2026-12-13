@@ -110,7 +110,10 @@ document.addEventListener("DOMContentLoaded", async function() {
             applyEnglishFields(mod, mod.translations && mod.translations.en);
         });
         catalogoMods.forEach(function(mod) {
-            if (mod.__community) return;
+            if (mod.__community) {
+                applyEnglishFields(mod, mod.translations && mod.translations.en);
+                return;
+            }
             var saved = savedTranslations.find(function(item) { return Number(item.id) === Number(mod.id); });
             applyEnglishFields(mod, saved && saved.translations && saved.translations.en);
         });
