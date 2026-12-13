@@ -123,11 +123,9 @@
     }
     if (!nodesByText.has(key)) nodesByText.set(key, []);
     nodesByText.get(key).push(target);
-    if (!cache[key] && !queued.has(key) && !completed.has(key) && Date.now() >= retryBlockedUntil) {
-      queued.add(key);
-      queue.push(key);
-      schedulePump();
-    }
+    // Visitantes apenas leem o dicionário persistente. A geração acontece no Worker agendado,
+    // nunca durante a abertura ou navegação de uma página.
+    if (!cache[key]) return;
   }
   function applyTarget(target, original, translated) {
     if (!target || !translated) return;
