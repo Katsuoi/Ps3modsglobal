@@ -490,7 +490,7 @@ document.addEventListener("DOMContentLoaded", async function() {
         card.className = "card-mod" + (mod.__community ? " card-comunidade" : "");
         var img = document.createElement("img");
         img.src = mod.imagem || ""; img.alt = displayMod.nome || "Mod";
-        if (displayMod !== mod) img.setAttribute("data-no-translate", "true");
+        if (savedEnglish && savedEnglish.status === "done" && savedEnglish.nome) img.setAttribute("data-no-translate", "true");
         img.loading = "lazy"; img.decoding = "async";
         img.onerror = function() { this.style.display = "none"; };
         card.appendChild(img);
@@ -500,16 +500,16 @@ document.addEventListener("DOMContentLoaded", async function() {
         card.appendChild(origem);
         var cat = document.createElement("span");
         cat.className = "categoria"; cat.textContent = labelCategoria(displayMod) || "Community";
-        if (displayMod !== mod) cat.setAttribute("data-no-translate", "true");
+        if (savedEnglish && savedEnglish.status === "done" && savedEnglish.categoria) cat.setAttribute("data-no-translate", "true");
         card.appendChild(cat);
         if (window.JMGPlatform) card.appendChild(window.JMGPlatform.badgeNode(mod));
         var updatedAt = mod.downloadUpdatedAt ? Date.parse(mod.downloadUpdatedAt) : 0;
         if (updatedAt && Date.now() - updatedAt < 7 * 24 * 60 * 60 * 1000 && Date.now() >= updatedAt) { var updateBadge=document.createElement("span"); updateBadge.className="badge-mod-atualizado"; updateBadge.textContent="ATUALIZADO"; updateBadge.title="Link de download atualizado nos últimos 7 dias"; card.appendChild(updateBadge); }
         var title = document.createElement("h3"); title.textContent = displayMod.nome || "Unnamed mod";
-        if (displayMod !== mod) title.setAttribute("data-no-translate", "true");
+        if (savedEnglish && savedEnglish.status === "done" && savedEnglish.nome) title.setAttribute("data-no-translate", "true");
         card.appendChild(title);
         var desc = document.createElement("p"); desc.textContent = displayMod.descricao || "";
-        if (displayMod !== mod) desc.setAttribute("data-no-translate", "true");
+        if (savedEnglish && savedEnglish.status === "done" && savedEnglish.descricao) desc.setAttribute("data-no-translate", "true");
         card.appendChild(desc);
         // Exibe a contagem para mods do catálogo e da comunidade usando o mesmo endpoint.
         var count = document.createElement("span");
