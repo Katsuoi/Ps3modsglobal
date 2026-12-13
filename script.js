@@ -405,6 +405,9 @@ document.addEventListener("DOMContentLoaded", async function() {
         var categoriaBase = Object.prototype.hasOwnProperty.call(mod, "__categoriaOriginal") ? mod.__categoriaOriginal : mod.categoria;
         var categoriasBase = Array.isArray(mod.__categoriasOriginais) ? mod.__categoriasOriginais : (Array.isArray(mod.categorias) ? mod.categorias : []);
         var categoriasMod = [categoriaBase].concat(categoriasBase);
+        // Também aceita nomes exibidos em inglês, inclusive em links antigos.
+        var categoriasExibidas = [mod.categoria].concat(Array.isArray(mod.categorias) ? mod.categorias : []);
+        if (categoriasExibidas.some(function(valor) { return normalizarBusca(valor) === busca; })) return true;
         var encontrou = categoriasMod.some(function(valor) {
             var nome = normalizarBusca(valor);
             if (!nome) return false;
@@ -823,11 +826,15 @@ document.addEventListener("DOMContentLoaded", async function() {
         var categorias = {};
         var categoriasDisponiveis = {};
         catalogoMods.forEach(function(mod) {
-            [mod.categoria].concat(Array.isArray(mod.categorias) ? mod.categorias : []).forEach(function(nome) {
+            var categoriaBase = Object.prototype.hasOwnProperty.call(mod, "__categoriaOriginal") ? mod.__categoriaOriginal : mod.categoria;
+            var categoriasBase = Array.isArray(mod.__categoriasOriginais) ? mod.__categoriasOriginais : (Array.isArray(mod.categorias) ? mod.categorias : []);
+            [categoriaBase].concat(categoriasBase).forEach(function(nome) {
                 var key = chaveCanonicaCategoria(String(nome || "").trim());
                 if (key) categoriasDisponiveis[key] = true;
             });
-            [mod.categoria].concat(Array.isArray(mod.categorias) ? mod.categorias : []).forEach(function(nome) {
+            var categoriaBase = Object.prototype.hasOwnProperty.call(mod, "__categoriaOriginal") ? mod.__categoriaOriginal : mod.categoria;
+            var categoriasBase = Array.isArray(mod.__categoriasOriginais) ? mod.__categoriasOriginais : (Array.isArray(mod.categorias) ? mod.categorias : []);
+            [categoriaBase].concat(categoriasBase).forEach(function(nome) {
                 var label = String(nome || "").trim();
                 var key = chaveCanonicaCategoria(label);
                 if (label && key) {
