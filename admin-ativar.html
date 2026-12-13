@@ -27,5 +27,5 @@ $("activate").onclick=async function(){var p=$("password").value;if(p.length<12)
 $("verify").onclick=async function(){var code=$("code").value.trim();if(!/^\d{6}$/.test(code)){$("status").textContent="Digite o código de 6 dígitos.";return}$("verify").disabled=true;$("status").textContent="Verificando…";try{var result=await post("/api/admin/accounts/2fa/verify-setup",{secret:secret,code:code},setupToken);$("codes").textContent=(result.recoveryCodes||[]).join("\n");$("mfa-step").classList.add("hidden");$("done-step").classList.remove("hidden");$("status").textContent="A ativação foi concluída com sucesso."}catch(e){$("status").textContent=e.message;$("verify").disabled=false}};
 })();
 </script>
-<script src="idiomas.js?v=20261212-persistent-pt-en" defer></script>
+<script src="idiomas.js?v=20261213-static-ui-translation" defer></script>
 </body></html>
