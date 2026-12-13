@@ -195,7 +195,7 @@ async function runBackground(env) {
 
   let legacyDone = 0;
   if (!community) {
-    for (let n=0; n<3; n++) {
+    for (let n=0; n<5; n++) {
       const legacy = await env.DB.prepare("SELECT id,source_hash,source_json FROM jmg_legacy_mod_translations WHERE status<>'done' ORDER BY id LIMIT 1").first();
       if (!legacy) break;
       const source = JSON.parse(legacy.source_json);
