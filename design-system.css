@@ -290,7 +290,7 @@ footer{background:#08090e!important;border-top-color:#393344!important}
   inset:0!important;
   z-index:1!important;
   pointer-events:none!important;
-  background:linear-gradient(90deg,rgba(7,10,15,.36) 0%,rgba(7,10,15,.16) 45%,rgba(7,10,15,.42) 100%),linear-gradient(0deg,rgba(7,10,15,.30) 0%,transparent 42%,rgba(7,10,15,.16) 100%)!important;
+  background:linear-gradient(90deg,rgba(7,10,15,.92) 0%,rgba(7,10,15,.78) 42%,rgba(7,10,15,.35) 75%,rgba(7,10,15,.55) 100%),linear-gradient(0deg,rgba(7,10,15,.55) 0%,transparent 45%)!important;
 }
 .hero-content{position:relative!important;z-index:2!important}
 @media(max-width:760px){.hero-bg-image{object-position:58% center!important}.hero:after{background:linear-gradient(90deg,rgba(7,10,15,.82),rgba(7,10,15,.55)),linear-gradient(0deg,rgba(7,10,15,.6),rgba(7,10,15,.25))!important}}
