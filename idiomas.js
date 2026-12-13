@@ -9,6 +9,50 @@
   var dictionaryReady = false;
   var LANGUAGES = [["auto", "Automático"], ["pt", "Português"], ["en", "English"]];
   var BATCH_SIZE = 16;
+  var STATIC_TRANSLATIONS = {
+    "Idioma": "Language",
+    "Pesquisar mods": "Search for Mods",
+    "Pesquisar": "Search",
+    "Nome, descrição ou autor...": "Name, description, or author...",
+    "🔎 Busca por descrição": "🔎 Search by description",
+    "Busca por descrição": "Search by description",
+    "Pesquise o que você quer que o mod faça · PT / EN / ES": "Search for what you want the mod to do · PT / EN / ES",
+    "O que você quer que o mod faça?": "What do you want the mod to do?",
+    "Ex.: quero voar, novos seguidores, improve graphics...": "E.g.: I want to fly, new followers, improved graphics...",
+    "Buscar por função": "Search by feature",
+    "Busca discreta e separada. Entende intenções comuns em português, inglês e espanhol, usando a descrição dos mods.": "Separate, discreet search. Understands common intentions in Portuguese, English, and Spanish using mod descriptions.",
+    "Filtros avançados": "Advanced filters",
+    "Categoria, gênero e mais": "Category, gender, and more",
+    "Categoria": "Category",
+    "Todas as categorias": "All categories",
+    "Ordenar por": "Sort by",
+    "Mais recentes": "Newest",
+    "Mais antigos": "Oldest",
+    "Nome: A–Z": "Name: A–Z",
+    "Nome: Z–A": "Name: Z–A",
+    "Gênero": "Gender",
+    "Qualquer": "Any",
+    "Feminino": "Female",
+    "Masculino": "Male",
+    "Ambos (F/M)": "Both (F/M)",
+    "Casamento": "Marriage",
+    "Sim": "Yes",
+    "Não": "No",
+    "Limpar filtros": "Clear filters",
+    "Ver Mod": "View Mod",
+    "Favoritar": "Add to Favorites",
+    "Favorito": "Favorited",
+    "Comunidade": "Community",
+    "Administração": "Administration",
+    "Downloads": "Downloads",
+    "Ainda não há outros mods cadastrados nesta categoria.": "There are no other mods in this category yet.",
+    "Mod não encontrado.": "Mod not found.",
+    "Início": "Home",
+    "Mods": "Mods",
+    "Enviar mods": "Submit Mods",
+    "Meus envios": "My Submissions",
+    "Categorias": "Categories"
+  };
   var queue = [];
   var queued = new Set();
   var completed = new Set();
@@ -104,11 +148,19 @@
       if (document.title === target.original) document.title = translated;
     }
   }
+  function applyKnownText(node, original) {
+    if (!isEnglish() || !node || !STATIC_TRANSLATIONS[String(original || "").trim()]) return false;
+    var translated = STATIC_TRANSLATIONS[String(original || "").trim()];
+    translatedNodes.add(node);
+    node.nodeValue = withWhitespace(original, translated);
+    return true;
+  }
   function scanText(root) {
     if (!root || !document.createTreeWalker) return;
     if (root.nodeType === 3) {
       if (root.parentElement && !excluded(root.parentElement)) {
         var singleText = root.nodeValue || "";
+        if (applyKnownText(root, singleText)) return;
         if (shouldTranslate(singleText.trim())) {
           addTarget(singleText.trim(), { kind: "text", node: root, original: singleText });
         }
@@ -122,6 +174,7 @@
     while ((node = walker.nextNode())) {
       if (!node.parentElement || excluded(node.parentElement)) continue;
       var raw = node.nodeValue || "", trimmed = raw.trim();
+      if (applyKnownText(node, raw)) continue;
       if (shouldTranslate(trimmed)) addTarget(trimmed, { kind: "text", node: node, original: raw });
     }
   }
@@ -133,7 +186,12 @@
       if (excluded(element)) return;
       attrs.forEach(function (name) {
         var value = element.getAttribute && element.getAttribute(name);
-        if (value && shouldTranslate(value)) {
+        if (value && isEnglish() && STATIC_TRANSLATIONS[value]) {
+          var translatedNames = translatedAttributes.get(element) || new Set();
+          translatedNames.add(name);
+          translatedAttributes.set(element, translatedNames);
+          element.setAttribute(name, STATIC_TRANSLATIONS[value]);
+        } else if (value && shouldTranslate(value)) {
           addTarget(value, { kind: "attr", element: element, name: name, original: value });
         }
       });
