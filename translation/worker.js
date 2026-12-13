@@ -1,4 +1,4 @@
-const ALLOWED_ORIGIN = /^https:\/\/[a-z0-9-]+\.jogosmodsglobal\.pages\.dev$/i;
+const ALLOWED_ORIGIN = /^https:\/\/(?:[a-z0-9-]+\.)?jogosmodsglobal\.pages\.dev$/i;
 const MAX_DAILY_NEURONS = 8000;
 const NEURON_SCALE = 1000;
 const MAX_TEXT_CHARS = 6000;
