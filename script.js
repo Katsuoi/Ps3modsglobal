@@ -834,8 +834,16 @@ document.addEventListener("DOMContentLoaded", async function() {
     var params2 = new URLSearchParams(window.location.search);
     var id = parseInt(params2.get("id"), 10);
     if (id && document.getElementById("titulo-mod") && typeof mods !== "undefined") {
-        var mod = mods.find(function(m) { return m.id === id; });
+        var mod = (typeof catalogoMods !== "undefined" ? catalogoMods.find(function(m) { return Number(m.id) === id; }) : null) || mods.find(function(m) { return Number(m.id) === id; });
         if (mod) {
+            var savedDetailEnglish = mod.translations && mod.translations.en;
+            if (window.JMGLanguage && window.JMGLanguage.isEnglish() && savedDetailEnglish && savedDetailEnglish.status === "done") {
+                mod = Object.assign({}, mod, {
+                    nome: savedDetailEnglish.nome || mod.nome,
+                    categoria: savedDetailEnglish.categoria || mod.categoria,
+                    descricao: savedDetailEnglish.descricao || mod.descricao
+                });
+            }
             var elNome = document.getElementById("nome");
             var elTitulo = document.getElementById("titulo-mod");
             var elDesc = document.getElementById("descricao");
