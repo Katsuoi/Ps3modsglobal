@@ -23,7 +23,10 @@
     return /^en(?:-|$)/i.test(String(first)) ? "en" : "pt";
   }
   function preference() {
-    try { return localStorage.getItem(PREFERENCE_KEY) || "auto"; } catch (_) { return "auto"; }
+    try {
+      var saved = localStorage.getItem(PREFERENCE_KEY) || "auto";
+      return saved === "auto" || saved === "pt" || saved === "en" ? saved : "auto";
+    } catch (_) { return "auto"; }
   }
   function selectedLanguage() {
     var pref = preference();
