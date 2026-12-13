@@ -55,6 +55,13 @@ document.addEventListener("DOMContentLoaded", async function() {
     var countsPromise = fetch((window.PS3MODS_API_URL || "") + "/api/download-counts", {cache: "no-store"})
         .then(function(response) { if (!response.ok) throw new Error("HTTP " + response.status); return response.json(); })
         .catch(function(error) { console.warn("Não foi possível atualizar as contagens de downloads:", error); return {counts: {}}; });
+    // Traduções dos 61 mods antigos ficam em tabela separada; carrega-as para que cartões, filtros e páginas individuais usem os mesmos textos já salvos.
+    var savedTranslationPromise = window.JMGLanguage && window.JMGLanguage.get() === "en"
+        ? fetch("https://jmg-translation.madarauchiha76189.workers.dev/catalog", {cache: "no-store"})
+            .then(function(response) { if (!response.ok) throw new Error("HTTP " + response.status); return response.json(); })
+            .then(function(data) { return Array.isArray(data.items) ? data.items : []; })
+            .catch(function(error) { console.warn("Traduções salvas do catálogo indisponíveis:", error); return []; })
+        : Promise.resolve([]);
     // A tela inicial nunca deve depender da resposta da API para renderizar o catálogo local.
     function aguardarComLimite(promise, fallback, ms, label) {
         return Promise.race([
@@ -70,9 +77,26 @@ document.addEventListener("DOMContentLoaded", async function() {
     var results = await Promise.all([
         aguardarComLimite(window.PS3MODS_COMMUNITY_PROMISE, [], 3500, "mods da comunidade"),
         aguardarComLimite(overridePromise, {items: {}}, 3500, "edições administrativas"),
-        aguardarComLimite(countsPromise, {counts: {}}, 3500, "contagem de downloads")
+        aguardarComLimite(countsPromise, {counts: {}}, 3500, "contagem de downloads"),
+        aguardarComLimite(savedTranslationPromise, [], 3500, "traduções salvas dos mods")
     ]);
     var comunidadeMods = results[0];
+    var savedTranslations = results[3] || [];
+    if (window.JMGLanguage && window.JMGLanguage.get() === "en") {
+        function applyEnglishFields(target, translated) {
+            if (!target || !translated || translated.status === "pending") return;
+            ["nome", "categoria", "descricao"].forEach(function(key) {
+                if (typeof translated[key] === "string" && translated[key]) target[key] = translated[key];
+            });
+        }
+        savedTranslations.forEach(function(item) {
+            var target = typeof mods !== "undefined" ? mods.find(function(mod) { return Number(mod.id) === Number(item.id); }) : null;
+            applyEnglishFields(target, item.translations && item.translations.en);
+        });
+        comunidadeMods.forEach(function(mod) {
+            applyEnglishFields(mod, mod.translations && mod.translations.en);
+        });
+    }
     var catalogoMods = (typeof mods !== "undefined" ? mods.slice() : []).concat(comunidadeMods.map(function(item) {
         var mod = Object.assign({}, item); mod.__community = true; return mod;
     }));
