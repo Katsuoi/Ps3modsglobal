@@ -213,7 +213,7 @@ export default {
     }
     if (request.method === "GET" && url.pathname === "/dictionary") {
       if (!env.DB) return json({ error: "Translation storage is not configured." }, 503, origin);
-      const rows = await env.DB.prepare("SELECT source_text,translated_text FROM jmg_translation_cache WHERE source_lang='pt' AND target_lang='en' ORDER BY updated_at DESC LIMIT 1500").all();
+      const rows = await env.DB.prepare("SELECT source_text,translated_text FROM jmg_translation_cache WHERE source_lang='pt' AND target_lang='en' ORDER BY updated_at DESC LIMIT 5000").all();
       return json({ entries: rows.results || [] }, 200, origin);
     }
     if (request.method !== "POST" || !["/translate","/translate-batch"].includes(url.pathname)) return json({ error: "Not found" }, 404, origin);
