@@ -249,7 +249,9 @@ export default {
     }
     return json({ results }, 200, origin);
   },
-  async scheduled(event, env, ctx) {
-    ctx.waitUntil(runBackground(env).catch(error => console.error("[JMG_TRANSLATION_BACKGROUND]", String(error?.stack || error))));
+  async scheduled(event, env) {
+    console.log("[JMG_TRANSLATION_BACKGROUND_START]", event.cron, new Date(event.scheduledTime).toISOString());
+    const result = await runBackground(env);
+    console.log("[JMG_TRANSLATION_BACKGROUND_DONE]", JSON.stringify(result || {}));
   }
 };
