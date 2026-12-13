@@ -15,6 +15,9 @@
   var nodesByText = new Map();
   var observer = null;
   var translatedNodes = new WeakSet();
+  var translatedAttributes = new WeakMap();
+  var retryTimer = null;
+  var retryBlockedUntil = 0;
   var pumping = false;
   var cache = Object.create(null);
 
@@ -76,7 +79,7 @@
     }
     if (!nodesByText.has(key)) nodesByText.set(key, []);
     nodesByText.get(key).push(target);
-    if (!cache[key] && !queued.has(key) && !completed.has(key)) {
+    if (!cache[key] && !queued.has(key) && !completed.has(key) && Date.now() >= retryBlockedUntil) {
       queued.add(key);
       queue.push(key);
       schedulePump();
@@ -92,6 +95,9 @@
     } else if (target.kind === "attr") {
       if (target.element && target.element.isConnected &&
           target.element.getAttribute(target.name) === target.original) {
+        var names = translatedAttributes.get(target.element) || new Set();
+        names.add(target.name);
+        translatedAttributes.set(target.element, names);
         target.element.setAttribute(target.name, translated);
       }
     } else if (target.kind === "title") {
@@ -147,9 +153,28 @@
     if (root.nodeType === 1) scanAttributes(root);
   }
   function schedulePump() {
-    if (!dictionaryReady || pumping) return;
+    if (!dictionaryReady || pumping || Date.now() < retryBlockedUntil) return;
     pumping = true;
     setTimeout(pump, 60);
+  }
+  function scheduleRetry(delay) {
+    retryBlockedUntil = Math.max(retryBlockedUntil, Date.now() + delay);
+    if (retryTimer) clearTimeout(retryTimer);
+    retryTimer = setTimeout(function () {
+      retryTimer = null;
+      retryBlockedUntil = 0;
+      nodesByText.forEach(function (_, original) {
+        if (!cache[original] && !queued.has(original) && !completed.has(original)) {
+          queued.add(original);
+          queue.push(original);
+        }
+      });
+      schedulePump();
+    }, Math.max(1000, delay));
+  }
+  function millisecondsUntilUtcReset() {
+    var now = new Date();
+    return Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1, 0, 0, 5) - now.getTime();
   }
   async function pump() {
     try {
@@ -166,37 +191,40 @@
           });
           if (!response.ok) throw new Error("Translation HTTP " + response.status);
           var data = await response.json();
-          (data.results || []).forEach(function (result) {
-            var original = batch[Number(result.id)];
-            if (!original) return;
+          var results = new Map((data.results || []).map(function (result) { return [Number(result.id), result]; }));
+          var retryDelay = 0;
+          batch.forEach(function (original, index) {
             queued.delete(original);
-            if (result.translated_text) {
+            var result = results.get(index);
+            if (result && result.translated_text) {
               cache[original] = String(result.translated_text);
               (nodesByText.get(original) || []).forEach(function (target) {
                 if (isEnglish()) applyTarget(target, original, cache[original]);
               });
               nodesByText.delete(original);
               completed.add(original);
-            } else if (result.pending) {
-              completed.add(original);
+            } else {
+              var code = result && result.code;
+              retryDelay = (code === "DAILY_BUDGET" || code === "CLOUDFLARE_DAILY_LIMIT")
+                ? millisecondsUntilUtcReset() : 15000;
             }
           });
-          batch.forEach(function (text) {
-            queued.delete(text);
-            if (!cache[text]) completed.add(text);
-          });
           saveCache();
+          if (retryDelay) {
+            // Não marca falhas/limites como concluídos: o texto pode ser traduzido depois.
+            scheduleRetry(retryDelay);
+            break;
+          }
         } catch (_) {
-          batch.forEach(function (text) {
-            queued.delete(text);
-            completed.add(text);
-          });
-          // Falha de tradução nunca bloqueia a navegação; o português permanece visível.
+          batch.forEach(function (text) { queued.delete(text); });
+          scheduleRetry(15000);
+          // Mantém os textos pendentes para tentar novamente sem bloquear a navegação.
+          break;
         }
       }
     } finally {
       pumping = false;
-      if (queue.length) schedulePump();
+      if (queue.length && Date.now() >= retryBlockedUntil) schedulePump();
     }
   }
   function addSelector() {
@@ -289,13 +317,18 @@
               if (shouldTranslate(value.trim())) addTarget(value.trim(), { kind: "text", node: changed, original: value });
             }
           }
+          if (record.type === "attributes" && record.target && record.target.nodeType === 1) {
+            var names = translatedAttributes.get(record.target);
+            if (names && names.has(record.attributeName)) names.delete(record.attributeName);
+            else scanAttributes(record.target);
+          }
           record.addedNodes && record.addedNodes.forEach(function (node) {
             if (node.nodeType === 3) scanText(node);
             else if (node.nodeType === 1) scan(node);
           });
         });
       });
-      observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+      observer.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["placeholder", "title", "aria-label", "alt", "value"] });
     }
     loadDictionary().finally(function () {
       dictionaryReady = true;
