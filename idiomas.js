@@ -11,6 +11,16 @@
   var BATCH_SIZE = 16;
   var STATIC_TRANSLATIONS = {
     "Idioma": "Language",
+    "Pesquisar mods...": "Search mods...",
+    "Enviar Mod": "Submit a Mod",
+    "Enviar um Mod": "Submit a Mod",
+    "Descrição": "Description",
+    "Autor": "Author",
+    "Versão": "Version",
+    "Localização": "Location",
+    "Todos os Mods": "All Mods",
+    "Encontre todos os mods disponíveis.": "Find all available mods.",
+    "Pesquisar mods": "Search for Mods",
     "Pesquisar mods": "Search for Mods",
     "Pesquisar": "Search",
     "Nome, descrição ou autor...": "Name, description, or author...",
