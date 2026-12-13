@@ -28,7 +28,7 @@ function splitForModel(value, maximum) {
   let rest = text;
   while (rest.length > maximum) {
     let cut = maximum;
-    const separators = ["\\n\\n", "\\n", ". ", "! ", "? ", "; ", ", ", " "];
+  const separators = ["\n\n", "\n", ". ", "! ", "? ", "; ", ", ", " "];
     let best = -1;
     for (const separator of separators) {
       const candidate = rest.lastIndexOf(separator, maximum);
@@ -62,7 +62,7 @@ async function translateOne(env, text) {
       translatedParts.push(result.translated_text);
       usedNeurons += Number(result.neurons || 0);
     }
-    const combined = translatedParts.join("");
+    const combined = translatedParts.join(" ");
     const savedAt = new Date().toISOString();
     await env.DB.prepare(
       "INSERT INTO jmg_translation_cache(source_hash,source_lang,target_lang,source_text,translated_text,created_at,updated_at) " +
