@@ -22,6 +22,27 @@ function estimateUnits(text) {
   // Reserva conservadoramente 0,1 Neuron por caractere e reconcilia com o uso real.
   return Math.max(1, Math.ceil(String(text).length * 100));
 }
+function splitForModel(value, maximum) {
+  const text = String(value || "");
+  const pieces = [];
+  let rest = text;
+  while (rest.length > maximum) {
+    let cut = maximum;
+    const separators = ["\\n\\n", "\\n", ". ", "! ", "? ", "; ", ", ", " "];
+    let best = -1;
+    for (const separator of separators) {
+      const candidate = rest.lastIndexOf(separator, maximum);
+      if (candidate > maximum * 0.45 && candidate > best) {
+        best = candidate + separator.length;
+      }
+    }
+    if (best > 0) cut = best;
+    pieces.push(rest.slice(0, cut));
+    rest = rest.slice(cut);
+  }
+  if (rest) pieces.push(rest);
+  return pieces;
+}
 async function translateOne(env, text) {
   const source = "pt", target = "en";
   const hash = await digest(source + "|" + target + "|" + text);
@@ -30,6 +51,24 @@ async function translateOne(env, text) {
   ).bind(hash).first();
   if (cached && typeof cached.translated_text === "string" && cached.translated_text) {
     return { translated_text: cached.translated_text, cached: true };
+  }
+  if (text.length > 450) {
+    const parts = splitForModel(text, 450);
+    const translatedParts = [];
+    let usedNeurons = 0;
+    for (const part of parts) {
+      const result = await translateOne(env, part);
+      if (!result || result.pending || !result.translated_text) return result || { pending: true, code: "PART_FAILED" };
+      translatedParts.push(result.translated_text);
+      usedNeurons += Number(result.neurons || 0);
+    }
+    const combined = translatedParts.join("");
+    const savedAt = new Date().toISOString();
+    await env.DB.prepare(
+      "INSERT INTO jmg_translation_cache(source_hash,source_lang,target_lang,source_text,translated_text,created_at,updated_at) " +
+      "VALUES(?,?,?,?,?,?,?) ON CONFLICT(source_hash) DO UPDATE SET translated_text=excluded.translated_text,updated_at=excluded.updated_at"
+    ).bind(hash, source, target, text, combined, savedAt, savedAt).run();
+    return { translated_text: combined, cached: false, chunked: true, neurons: usedNeurons };
   }
   const day = todayUtc(), estimate = estimateUnits(text), now = new Date().toISOString();
   const reservation = await env.DB.prepare(
