@@ -23,7 +23,25 @@ function init(){
  var storageKey="ps3mods_notifications_last_seen";
  function bytes(v){var s=v.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";var b=atob(s),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;}
  async function load(){
-  try{var res=await fetch(API+"/notifications",{cache:"no-store"});if(!res.ok)throw Error("HTTP "+res.status);var data=await res.json(),items=Array.isArray(data.items)?data.items:[],seen=Number(localStorage.getItem(storageKey)||0),highest=items.reduce(function(m,x){return Math.max(m,Number(x.id)||0);},0),unread=items.filter(function(x){return Number(x.id)>seen;}).length;
+  try{
+   var res=await fetch(API+"/notifications",{cache:"no-store"});
+   if(!res.ok)throw Error("HTTP "+res.status);
+   var data=await res.json(),items=Array.isArray(data.items)?data.items:[];
+   // Keep the original admin notice intact and overlay its saved translation per visitor.
+   if(window.JMGLanguage&&window.JMGLanguage.get()==="en"){
+    try{
+     var translatedResponse=await fetch("https://jmg-translation.madarauchiha76189.workers.dev/notifications",{cache:"no-store"});
+     if(translatedResponse.ok){
+      var translatedData=await translatedResponse.json(),translatedItems=Array.isArray(translatedData.items)?translatedData.items:[];
+      var byId=new Map(translatedItems.map(function(x){return [String(x.id),x];}));
+      items=items.map(function(item){
+       var translated=byId.get(String(item.id));
+       return translated&&translated.status==="done"?Object.assign({},item,{title:translated.title||item.title,body:translated.body||item.body}):item;
+      });
+     }
+    }catch(translationError){console.warn("[PS3 notifications] Saved translations not available yet:",translationError);}
+   }
+   var seen=Number(localStorage.getItem(storageKey)||0),highest=items.reduce(function(m,x){return Math.max(m,Number(x.id)||0);},0),unread=items.filter(function(x){return Number(x.id)>seen;}).length;
    count.textContent=unread>9?"9+":String(unread);count.hidden=!unread;list.innerHTML="";
    if(!items.length){list.textContent="Nenhuma notificação por enquanto.";}else items.forEach(function(item){var a=document.createElement("a");a.className="ps3-notification-item";a.href=item.url||"/";var t=document.createElement("strong");t.textContent=item.title||"Aviso";var b=document.createElement("span");b.textContent=item.body||"";var d=document.createElement("time");d.textContent=item.createdAt?new Date(item.createdAt).toLocaleString("pt-BR"):"";a.append(t,b,d);list.appendChild(a);});
    panel.dataset.maxId=String(highest);
