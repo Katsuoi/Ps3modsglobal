@@ -1036,7 +1036,7 @@ document.addEventListener("DOMContentLoaded", async function() {
             var prerequisiteList = [];
             function addPrerequisiteLines(raw) { String(raw || "").split(/\r?\n/).forEach(function(line) { var parts = line.split("|").map(function(x) { return x.trim(); }); if (parts.length >= 2 && parts[0] && /^https?:\/\//i.test(parts[1])) { var item = {name: parts[0], link: parts[1], note: parts.slice(2).join(" | ")}; var key = item.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase() + "|" + item.link; if (!prerequisiteList.some(function(x) { return x.key === key; })) { item.key = key; prerequisiteList.push(item); } } }); }
             addPrerequisiteLines(mod.requiredModsText || "");
-            var modCategories = [mod.categoria].concat(Array.isArray(mod.categorias) ? mod.categorias : []).filter(Boolean);
+            var modCategories = [Object.prototype.hasOwnProperty.call(mod, "__categoriaOriginal") ? mod.__categoriaOriginal : mod.categoria].concat(Array.isArray(mod.__categoriasOriginais) ? mod.__categoriasOriginais : (Array.isArray(mod.categorias) ? mod.categorias : [])).filter(Boolean);
             // Barra lateral: lista compacta e atualizada mesmo quando a API da comunidade demora.
             function renderRelatedMods(currentMod, categories) {
                 var host = document.getElementById("related-mods-list");
@@ -1047,9 +1047,11 @@ document.addEventListener("DOMContentLoaded", async function() {
                 if (crumbCategory) crumbCategory.textContent = labelCategoria(currentMod) || "Mods";
                 if (crumbName) crumbName.textContent = currentMod.nome || "Mod";
                 function norm(value) {
-                    return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+                    var key = String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
                         .trim().toLowerCase().replace(/\s+/g, " ")
                         .replace(/\b([a-z]{4,})s\b/g, "$1");
+                    var aliases = {"utilities":"utilidades","utility":"utilidades","magic":"magias","armor":"armaduras","female armor":"armaduras femininas","male armor":"armaduras masculinas","weapons":"armas","weapon":"armas","graphics":"graficos","interface / menu":"interface/menu","optimization":"otimizacao","creatures":"criaturas","vampires":"vampiros","werewolves":"lobisomem","sounds":"sons","animations":"animacoes","archery":"arqueiria","mounts":"montarias","races & skills":"racas e habilidades","combat & difficulty":"combate e dificuldade","visual effects":"efeitos visuais","immersion":"imersao","funny mods":"mods engracados","buildings & houses":"construcoes e casas","quests & adventures":"missoes e aventuras","companions":"companions","administration":"administracao"};
+                    return aliases[key] || key;
                 }
                 var wanted = categories.map(norm).filter(Boolean);
                 var related = catalogoMods.filter(function(candidate) {
