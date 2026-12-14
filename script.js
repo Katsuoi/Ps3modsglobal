@@ -1048,11 +1048,18 @@ document.addEventListener("DOMContentLoaded", async function() {
                       var elData = document.getElementById("data-mod");
             var elCatBanner = document.getElementById("categoria");
 
-            // Accept both legacy marker formats and never expose internal metadata to visitors.
-            var packedDetailsMatch = String(mod.descricao || "").match(/\n?\[\[?JMG_DETAILS:([\s\S]*?)\]\]?\s*$/);
-            if (packedDetailsMatch) {
+            // Decode HTML/Markdown-escaped legacy markers before extracting the packed detail JSON.
+            var rawModDescription = String(mod.descricao || "");
+            var markerProbe = rawModDescription
+                .replace(/&#91;|&lbrack;/gi, "[")
+                .replace(/&#93;|&rbrack;/gi, "]")
+                .replace(/\\_/g, "_");
+            var markerStart = markerProbe.search(/\[\s*JMG_DETAILS\s*:/i);
+            if (markerStart >= 0) {
+                var markerTail = markerProbe.slice(markerStart).replace(/^\[\s*JMG_DETAILS\s*:/i, "");
+                markerTail = markerTail.replace(/\]\s*\]\s*$/, "]");
                 try {
-                    var packedDetails = JSON.parse(packedDetailsMatch[1]);
+                    var packedDetails = JSON.parse(markerTail);
                     if (!Array.isArray(packedDetails)) {
                         if (packedDetails && typeof packedDetails === "object") {
                             packedDetails = [{
@@ -1060,11 +1067,20 @@ document.addEventListener("DOMContentLoaded", async function() {
                                 descricao: packedDetails.descricao || packedDetails.describe || packedDetails.description || ""
                             }];
                         } else packedDetails = [];
+                    } else {
+                        packedDetails = packedDetails.map(function(detail) {
+                            if (!detail || typeof detail !== "object") return detail;
+                            return {
+                                titulo: detail.titulo || detail.title || detail.name || "Detalhes",
+                                descricao: detail.descricao || detail.describe || detail.description || ""
+                            };
+                        });
                     }
                     mod.detalhesCategoria = packedDetails;
-                    mod.descricao = String(mod.descricao).slice(0, packedDetailsMatch.index).trim();
+                    mod.descricao = markerProbe.slice(0, markerStart).trim();
                 } catch (e) {
-                    mod.descricao = String(mod.descricao).slice(0, packedDetailsMatch.index).trim();
+                    // Keep technical storage markers out of the public description even if malformed.
+                    mod.descricao = markerProbe.slice(0, markerStart).trim();
                 }
             }
             if (elNome) elNome.textContent = mod.nome;
