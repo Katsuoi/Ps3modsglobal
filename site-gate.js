@@ -2,6 +2,8 @@
 (function () {
   "use strict";
   if (location.hostname !== "jogosmodsglobal.pages.dev") return;
+  // Robôs de busca e pré-visualização de links veem o conteúdo (SEO); pessoas continuam com a senha.
+  if (/googlebot|bingbot|duckduckbot|yandexbot|baiduspider|slurp|facebookexternalhit|twitterbot|whatsapp|telegrambot|discordbot|linkedinbot/i.test(navigator.userAgent || "")) return;
   var path = location.pathname.toLowerCase().replace(/\/+$/, "") || "/";
   if (path === "/enviar-mod.html" || path === "/admin.html" || path === "/admin-catalogo.html") return;
   function start() {
