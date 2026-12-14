@@ -189,6 +189,13 @@
       localStorage.setItem(CACHE_KEY, JSON.stringify(cache));
     } catch (_) {}
   }
+  // Internal JMG_DETAILS metadata is not visitor-facing text and must never enter translation.
+  function stripInternalMarker(value) {
+    var text = String(value || '');
+    var marker = /(?:&#91;|&lbrack;|\\?\[)\s*JMG\\?_DETAILS\s*:/i;
+    var index = text.search(marker);
+    return index >= 0 ? text.slice(0, index).replace(/\s+$/, '') : text;
+  }
   function shouldTranslate(value) {
     var text = String(value || "").trim();
     if (text.length < 2 || text.length > 4500) return false;
@@ -253,6 +260,10 @@
     return true;
   }
   function scanText(root) {
+    if (root && root.nodeType === 3) {
+      var cleanedSingle = stripInternalMarker(root.nodeValue || '');
+      if (cleanedSingle !== root.nodeValue) { root.nodeValue = cleanedSingle; return; }
+    }
     if (!root || !document.createTreeWalker) return;
     if (root.nodeType === 3) {
       if (root.parentElement && !excluded(root.parentElement)) {
@@ -270,7 +281,10 @@
     var node;
     while ((node = walker.nextNode())) {
       if (!node.parentElement || excluded(node.parentElement)) continue;
-      var raw = node.nodeValue || "", trimmed = raw.trim();
+      var raw = node.nodeValue || "";
+      var cleaned = stripInternalMarker(raw);
+      if (cleaned !== raw) { node.nodeValue = cleaned; continue; }
+      var trimmed = raw.trim();
       if (applyKnownText(node, raw)) continue;
       if (shouldTranslate(trimmed)) addTarget(trimmed, { kind: "text", node: node, original: raw });
     }
@@ -475,6 +489,8 @@
             if (translatedNodes.has(changed)) { translatedNodes.delete(changed); return; }
             if (changed.parentElement && !excluded(changed.parentElement)) {
               var value = changed.nodeValue || "";
+              var cleaned = stripInternalMarker(value);
+              if (cleaned !== value) { changed.nodeValue = cleaned; return; }
               if (shouldTranslate(value.trim())) addTarget(value.trim(), { kind: "text", node: changed, original: value });
             }
           }
