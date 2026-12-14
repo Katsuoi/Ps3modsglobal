@@ -394,3 +394,31 @@ button,a,select,input{touch-action:manipulation}
 .mod-acoes button{padding:11px 18px;border:1px solid rgba(225,197,140,.45);border-radius:9px;background:rgba(225,197,140,.08);color:#f0d8a7;font-weight:800;cursor:pointer;font-size:14px}
 .mod-acoes button:hover,.mod-acoes button:focus-visible{background:rgba(225,197,140,.18)}
 .mod-detail-breadcrumb a{color:#e1c58c}
+
+/* ===== Leva 14/12: mobile + bugs + visual ===== */
+html,body{overflow-x:hidden}
+.card-home,.card-mod{display:flex;flex-direction:column;height:100%}
+.card-home img,.card-mod img{width:100%;object-position:center 22%}
+.card-home p,.card-mod p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:#bcc9d1!important;font-size:12px!important}
+.card-home .download-count,.card-mod .download-count{margin-top:auto;padding:0 12px}
+.categoria,.plataforma-badge,.badge{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.card-home .download,.card-mod .download,.card-home button,.card-mod button{min-height:40px}
+.lista-ultimos{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.ultimo-card{width:auto!important}
+.hero:after{background:linear-gradient(90deg,rgba(7,10,15,.88),rgba(7,10,15,.55)),linear-gradient(0deg,rgba(7,10,15,.65),rgba(7,10,15,.3))!important}
+.banner-pequeno{padding:36px 0!important}
+small,.ajuda,.help{color:#aebfca!important;font-size:12px!important}
+@media(max-width:760px){
+ .topo nav a{font-size:13px!important;padding:10px 12px!important;min-height:40px;display:inline-flex;align-items:center}
+ .topo .search input{height:42px;font-size:14px!important}
+ .hero{min-height:330px}
+ .cards-home,.lista-mods{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ .card-home img,.card-mod img{height:118px}
+ .card-home h3,.card-mod h3{font-size:13px!important}
+ .card-home p,.card-mod p{font-size:11px!important;-webkit-line-clamp:2}
+ .lista-ultimos{grid-template-columns:1fr}
+ .stats-bar{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .galeria{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ input,select,textarea{font-size:16px!important}
+}
+@media(max-width:380px){.cards-home,.lista-mods{grid-template-columns:1fr 1fr!important}.card-home img,.card-mod img{height:104px}}
