@@ -229,9 +229,14 @@
     }
     if (!nodesByText.has(key)) nodesByText.set(key, []);
     nodesByText.get(key).push(target);
-    // Visitantes apenas leem o dicionário persistente. A geração acontece no Worker agendado,
-    // nunca durante a abertura ou navegação de uma página.
-    if (!cache[key]) return;
+    // Texto livre cadastrado pelo administrador na seção de detalhes pode não existir no dicionário.
+    var detailNode = target && target.kind === "text" && target.node && target.node.parentElement;
+    var isModDetail = !!(detailNode && detailNode.closest && detailNode.closest("#mod-detalhes-adicionais"));
+    if (!cache[key] && isModDetail && !queued.has(key) && !completed.has(key)) {
+      queued.add(key);
+      queue.push(key);
+      schedulePump();
+    }
   }
   function applyTarget(target, original, translated) {
     if (!target || !translated) return;
