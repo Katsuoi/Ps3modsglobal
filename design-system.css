@@ -443,3 +443,10 @@ body{background:radial-gradient(1200px 600px at 80% -10%,rgba(169,145,210,.14),t
  .jmg-language-wrap select{flex:1;max-width:65%!important}
  .hero-content h2{text-shadow:0 4px 24px rgba(0,0,0,.8)}
 }
+@media(max-width:760px){
+ .topo{position:relative!important}
+ .topo .container{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"brand brand" "search search" "nav nav" "lang platform"!important;column-gap:8px}
+ .jmg-language-wrap,.jmg-platform-switch{width:auto!important;margin:2px 0!important;padding:6px 8px!important;justify-content:space-between!important}
+ .jmg-language-wrap select,.jmg-platform-switch select{flex:1;min-width:0!important;max-width:none!important;width:100%}
+ .jmg-platform-switch span{font-size:10px}
+}
