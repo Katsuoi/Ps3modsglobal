@@ -37,7 +37,21 @@
     try{localStorage.setItem(KEY,next);}catch(e){}
     window.location.reload();
   }
+  function bindSearch(){
+    document.querySelectorAll(".search input").forEach(function(inp){
+      if(inp.dataset.jmgBound)return;inp.dataset.jmgBound="1";
+      inp.addEventListener("keydown",function(e){
+        if(e.key!=="Enter")return;
+        var form=inp.closest("form");
+        if(form&&form.getAttribute("action"))return;
+        e.preventDefault();
+        var q=inp.value.trim();
+        location.href="/mods/"+(q?"?busca="+encodeURIComponent(q):"");
+      });
+    });
+  }
   function mount(){
+    bindSearch();
     var host=document.querySelector(".topo .container")||document.querySelector("header .container")||document.querySelector("header");
     if(host&&!host.querySelector(".jmg-platform-switch")){
       var wrap=document.createElement("label");
