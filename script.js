@@ -1048,9 +1048,24 @@ document.addEventListener("DOMContentLoaded", async function() {
                       var elData = document.getElementById("data-mod");
             var elCatBanner = document.getElementById("categoria");
 
-            var packedDetailsMatch = String(mod.descricao || "").match(/\n?\[\[JMG_DETAILS:([\s\S]*?)\]\]\s*$/);
+            // Accept both legacy marker formats and never expose internal metadata to visitors.
+            var packedDetailsMatch = String(mod.descricao || "").match(/\n?\[\[?JMG_DETAILS:([\s\S]*?)\]\]?\s*$/);
             if (packedDetailsMatch) {
-                try { mod.detalhesCategoria = JSON.parse(packedDetailsMatch[1]); mod.descricao = String(mod.descricao).slice(0, packedDetailsMatch.index).trim(); } catch (e) {}
+                try {
+                    var packedDetails = JSON.parse(packedDetailsMatch[1]);
+                    if (!Array.isArray(packedDetails)) {
+                        if (packedDetails && typeof packedDetails === "object") {
+                            packedDetails = [{
+                                titulo: packedDetails.titulo || packedDetails.title || packedDetails.name || "Detalhes",
+                                descricao: packedDetails.descricao || packedDetails.describe || packedDetails.description || ""
+                            }];
+                        } else packedDetails = [];
+                    }
+                    mod.detalhesCategoria = packedDetails;
+                    mod.descricao = String(mod.descricao).slice(0, packedDetailsMatch.index).trim();
+                } catch (e) {
+                    mod.descricao = String(mod.descricao).slice(0, packedDetailsMatch.index).trim();
+                }
             }
             if (elNome) elNome.textContent = mod.nome;
             if (elTitulo) elTitulo.textContent = mod.nome;
