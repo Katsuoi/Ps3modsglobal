@@ -30,7 +30,7 @@
 <h1 style="font-size:24px;margin:14px 0 6px">Quase lá!</h1>
 <p style="margin:0">Seu link está sendo preparado.</p>
 <div class="download-gate-progress"><span id="gate-progress"></span></div>
-<p id="gate-status" role="status" style="margin:0 0 14px">Aguarde <strong id="gate-seconds">5</strong> segundos…</p>
+<p id="gate-status" role="status" style="margin:0 0 14px">Aguarde <strong id="gate-seconds">7</strong> segundos…</p>
 <a id="download-continue" href="#" aria-disabled="true" rel="nofollow" style="display:block;text-align:center;margin:0">Aguarde…</a>
 <div style="display:grid;grid-template-columns:1fr;gap:10px;margin-top:16px">
 
@@ -63,7 +63,7 @@
     button.removeAttribute("aria-disabled");
     return;
   }
-  var total=5,left=total,counted=false;
+  var total=7,left=total,counted=false;
   button.addEventListener("click",async function(event){
     event.preventDefault();
     if(counted||left>0)return;
