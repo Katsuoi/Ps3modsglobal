@@ -1205,7 +1205,7 @@ document.addEventListener("DOMContentLoaded", async function() {
                     detailSection.id = "mod-detalhes-adicionais";
                     detailSection.style.cssText = "margin:18px 0;padding:14px;border:1px solid #34465a;border-radius:10px;background:#101925";
                     var heading = document.createElement("h2");
-                    heading.textContent = "Detalhes";
+                    heading.textContent = window.JMGLanguage && window.JMGLanguage.isEnglish() ? "Details" : "Detalhes";
                     heading.style.cssText = "margin:0 0 12px;color:#8bd8ff;font-size:18px";
                     detailSection.appendChild(heading);
                     if (tabela && tabela.parentNode) tabela.parentNode.insertBefore(detailSection, tabela.nextSibling);
@@ -1218,6 +1218,9 @@ document.addEventListener("DOMContentLoaded", async function() {
                     if (item.descricao) { var paragraph = document.createElement("p"); paragraph.textContent = item.descricao; paragraph.style.cssText = "white-space:pre-wrap;margin:0;line-height:1.6"; block.appendChild(paragraph); }
                     detailSection.appendChild(block);
                 });
+                if (window.JMGLanguage && typeof window.JMGLanguage.refresh === "function") {
+                    window.JMGLanguage.refresh();
+                }
             }
 
             var capa = document.getElementById("capa");
