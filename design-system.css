@@ -461,3 +461,16 @@ body{background:radial-gradient(1200px 600px at 80% -10%,rgba(169,145,210,.14),t
 .topo .logo h1{color:#fff!important}
 .topo nav a{font-size:12.5px!important}
 @media(max-width:760px){.hero-content{text-align:center!important;margin-inline:auto!important}.hero-content p{margin-inline:auto}.hero-bg-image{opacity:.3!important}}
+
+/* Hero destacado */
+.hero-bg-image{opacity:.75!important;filter:saturate(1.15) contrast(1.08) brightness(1.12)}
+.hero:after{background:linear-gradient(90deg,rgba(10,11,18,.82),rgba(10,11,18,.45) 55%,rgba(10,11,18,.15)),linear-gradient(0deg,rgba(10,11,18,.85),transparent 50%)!important}
+.hero-content h2{background:linear-gradient(180deg,#fff,#f1dcae);-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none}
+@media(max-width:760px){
+ .hero{min-height:0;padding:44px 0 38px}
+ .hero-bg-image{opacity:.65!important;object-position:65% center!important}
+ .hero:after{background:linear-gradient(0deg,rgba(10,11,18,.92),rgba(10,11,18,.45) 60%,rgba(10,11,18,.25))!important}
+ .hero-content h2{font-size:40px!important}
+ .jmg-platform-switch span{display:none}
+ .jmg-platform-switch select{max-width:none}
+}
