@@ -450,3 +450,14 @@ body{background:radial-gradient(1200px 600px at 80% -10%,rgba(169,145,210,.14),t
  .jmg-language-wrap select,.jmg-platform-switch select{flex:1;min-width:0!important;max-width:none!important;width:100%}
  .jmg-platform-switch span{font-size:10px}
 }
+
+/* ===== Leva 14/12-3: hero profissional ===== */
+.hero{position:relative;overflow:hidden;background:linear-gradient(120deg,#141824 0%,#1b1c2e 45%,#0e1018 100%)!important}
+.hero-bg-image{opacity:.38!important;filter:saturate(.85) contrast(1.05);object-position:center 30%!important;transform:scale(1.02)}
+.hero:after{background:linear-gradient(90deg,rgba(10,11,18,.94) 0%,rgba(10,11,18,.78) 45%,rgba(10,11,18,.35) 100%),linear-gradient(0deg,rgba(10,11,18,.9),transparent 55%)!important}
+.hero-content{position:relative;z-index:2;max-width:640px;text-align:left!important}
+.hero-content h2{font-size:clamp(38px,5vw,64px)!important;line-height:1.05!important;letter-spacing:-1px}
+.hero-content p{font-size:16px!important;line-height:1.65!important;color:#d5dde6!important;max-width:520px}
+.topo .logo h1{color:#fff!important}
+.topo nav a{font-size:12.5px!important}
+@media(max-width:760px){.hero-content{text-align:center!important;margin-inline:auto!important}.hero-content p{margin-inline:auto}.hero-bg-image{opacity:.3!important}}
