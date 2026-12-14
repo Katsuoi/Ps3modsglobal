@@ -10,6 +10,23 @@
   var LANGUAGES = [["auto", "Automático"], ["pt", "Português"], ["en", "English"]];
   var BATCH_SIZE = 16;
   var STATIC_TRANSLATIONS = {
+    "Também aparecem em": "Also appears in",
+    "Também aparece em": "Also appears in",
+    "Como instalar": "How to install",
+    "Como colocar": "How to install",
+    "Detalhes": "Details",
+    "Galeria": "Gallery",
+    "gallery": "Gallery",
+    "Categoria": "Category",
+    "Autor": "Author",
+    "Versão": "Version",
+    "Data": "Date",
+    "Ver todos os mods desta categoria": "View all mods in this category",
+    "Voltar para os Mods": "Back to Mods",
+    "Clique para ampliar": "Click to enlarge",
+    "Desconhecido": "Unknown",
+    "Carregando descrição...": "Loading description...",
+    "Carregando downloads…": "Loading downloads…",
     "Idioma": "Language",
     "Jogos Mods Global": "Jogos Mods Global",
     "PS3": "PS3",
