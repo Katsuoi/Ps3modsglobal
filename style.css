@@ -1073,3 +1073,14 @@ footer{
 .jmg-skeleton{border-radius:12px;min-height:220px;background:linear-gradient(100deg,#141b28 40%,#1e2939 50%,#141b28 60%);background-size:200% 100%;animation:jmgSk 1.2s infinite}@keyframes jmgSk{to{background-position:-200% 0}}
 
 .selo-novo{display:inline-block;margin:7px 0 0 6px;padding:2px 8px;border-radius:999px;background:#d9a441;color:#1a1206;font-size:9px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;vertical-align:middle}
+
+.chips-categorias{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 14px;scrollbar-width:none}
+.chips-categorias::-webkit-scrollbar{display:none}
+.chips-categorias a{flex:0 0 auto;padding:8px 14px;border:1px solid var(--jmg-border,#344055);border-radius:999px;color:#e8edf5;font-size:12px;font-weight:700;background:rgba(21,26,36,.85)}
+.chips-categorias a:hover{border-color:#d9a441;color:#f0d5ad}
+#btn-topo{position:fixed;right:16px;bottom:18px;z-index:1200;width:46px;height:46px;border-radius:50%;border:1px solid #d9a441;background:#151a24;color:#f0d5ad;font-size:20px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .25s;box-shadow:0 8px 22px rgba(0,0,0,.45)}
+#btn-topo.visivel{opacity:1;pointer-events:auto}
+@media(max-width:640px){
+  body.busca-fixa .search{position:fixed;top:0;left:0;right:0;z-index:1100;padding:8px 4%;background:rgba(11,16,24,.96);border-bottom:1px solid #2a3344;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+  body.busca-fixa .search input{height:38px}
+}

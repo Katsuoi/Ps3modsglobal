@@ -1713,3 +1713,19 @@ document.addEventListener("DOMContentLoaded", async function() {
  if(saved) requestAnimationFrame(function(){window.scrollTo(0,parseInt(saved,10)||0);});
  var t; addEventListener('scroll',function(){clearTimeout(t);t=setTimeout(function(){try{sessionStorage.setItem(key,String(window.scrollY));}catch(e){}},150);},{passive:true});
 }catch(e){}})();
+
+// Busca fixa no mobile + botão voltar ao topo
+(function(){
+    var btn=document.createElement("button");btn.id="btn-topo";btn.type="button";btn.textContent="↑";btn.setAttribute("aria-label","Voltar ao topo");
+    btn.onclick=function(){window.scrollTo({top:0,behavior:"smooth"})};
+    document.body.appendChild(btn);
+    var ticking=false;
+    function onScroll(){
+        var y=window.scrollY||0;
+        btn.classList.toggle("visivel",y>600);
+        document.body.classList.toggle("busca-fixa",y>420);
+        ticking=false;
+    }
+    window.addEventListener("scroll",function(){if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
+    onScroll();
+})();
