@@ -149,7 +149,15 @@ export async function onRequestPost(context) {
   if (!urls.length)
     return Response.json({ error: "Envie {urls:[...]}" }, { status: 400 });
 
-  const results = await Promise.all(urls.map((u) => checkOne(String(u))));
+  // MediaFire bloqueia parte dos IPs da Cloudflare (403): repetir os
+  // inconclusivos algumas vezes costuma cair num IP liberado.
+  let results = await Promise.all(urls.map((u) => checkOne(String(u))));
+  for (let round = 0; round < 3; round++) {
+    const retry = results.map((r, i) => (r.estado === "inc" ? i : -1)).filter((i) => i >= 0);
+    if (!retry.length) break;
+    const again = await Promise.all(retry.map((i) => checkOne(String(urls[i]))));
+    again.forEach((r, j) => { if (r.estado !== "inc") results[retry[j]] = r; });
+  }
   return Response.json({ results }, {
     headers: { "Cache-Control": "no-store" },
   });
