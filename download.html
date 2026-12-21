@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Preparando seu download | Jogos Mods Global</title>
 <link rel="stylesheet" href="style.css?v=20261221-desc">
-<script>(function(s){s.dataset.zone='12318802',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+<script>window.__jmgAd={loaded:0,failed:0};(function(s){s.dataset.zone='12318802';s.onload=function(){window.__jmgAd.loaded++};s.onerror=function(){window.__jmgAd.failed++};s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
 <style>
 .download-gate-page{min-height:100vh;display:grid;place-items:start center;padding:180px 16px 20px;background:radial-gradient(900px 500px at 80% 0%,rgba(169,145,210,.18),transparent 60%),radial-gradient(800px 400px at 0% 20%,rgba(225,197,140,.12),transparent 55%),linear-gradient(180deg,#0d0e14,#090a0f);color:#edf3fb;font-family:Arial,sans-serif}
 .download-gate-card{width:min(100%,560px);padding:30px;border:1px solid #393344;border-radius:20px;background:linear-gradient(150deg,#1b1c27,#12131a);text-align:center;box-shadow:0 18px 60px #0008}
@@ -22,7 +22,7 @@
 #download-sponsored:hover{background:#1c2b3e}
 .download-gate-small{font-size:12px;color:#8291a7!important;margin-top:20px}
 </style>
-<script>(function(s){s.dataset.zone='12491425',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script></head>
+<script>(function(s){s.dataset.zone='12491425';s.onload=function(){window.__jmgAd.loaded++};s.onerror=function(){window.__jmgAd.failed++};s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script></head>
 <body>
 <main class="download-gate-page"><div style="width:min(100%,520px)">
 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><strong style="color:#fff">⬇ <span id="dl-name">Download</span></strong><span style="font-size:11px;color:#9aa7b4;letter-spacing:1px">JOGOS MODS GLOBAL</span></div>
@@ -116,22 +116,20 @@
 </script>
 <script>
 (function(){
-  // Aviso gentil anti-bloqueador: elemento isca com classes típicas de anúncio.
-  // Se o bloqueador esconder/remover a isca, mostramos o aviso — sem travar o download.
+  // Aviso gentil anti-bloqueador. Dois sinais:
+  // 1) elemento isca com classes típicas de anúncio escondido/removido;
+  // 2) scripts do Monetag bloqueados na rede (Brave Shields faz isso sem
+  //    esconder a isca): erro de carregamento ou timeout sem nenhum carregar.
+  // Sem travar nem atrasar o download.
   try{ if(sessionStorage.getItem("jmg-adblock-dismiss")==="1") return; }catch(e){}
   var bait=document.createElement("div");
   bait.className="adsbox ad-banner adsbygoogle pub_300x250 text-ad banner_ad";
   bait.style.cssText="position:absolute;left:-9999px;top:-9999px;width:300px;height:250px;pointer-events:none";
   bait.setAttribute("aria-hidden","true");
   document.body.appendChild(bait);
-  setTimeout(function(){
-    var blocked=false;
-    try{
-      var cs=window.getComputedStyle(bait);
-      blocked=!document.body.contains(bait)||bait.offsetParent===null&&cs.position!=="fixed"||bait.offsetHeight===0||cs.display==="none"||cs.visibility==="hidden";
-    }catch(e){ blocked=true; }
-    if(bait.parentNode) bait.parentNode.removeChild(bait);
-    if(!blocked) return;
+  var shown=false;
+  function show(){
+    if(shown) return; shown=true;
     var notice=document.getElementById("adblock-notice");
     if(notice) notice.hidden=false;
     var dismiss=document.getElementById("adblock-dismiss");
@@ -139,7 +137,30 @@
       if(notice) notice.hidden=true;
       try{ sessionStorage.setItem("jmg-adblock-dismiss","1"); }catch(e){}
     });
+    // Se um anúncio carregar atrasado (rede lenta), recolhe o aviso.
+    var watch=setInterval(function(){
+      if(window.__jmgAd&&window.__jmgAd.loaded>0){
+        if(notice) notice.hidden=true;
+        clearInterval(watch);
+      }
+    },1000);
+    setTimeout(function(){clearInterval(watch);},15000);
+  }
+  setTimeout(function(){
+    var baitBlocked=false;
+    try{
+      var cs=window.getComputedStyle(bait);
+      baitBlocked=!document.body.contains(bait)||bait.offsetHeight===0||cs.display==="none"||cs.visibility==="hidden";
+    }catch(e){ baitBlocked=true; }
+    if(bait.parentNode) bait.parentNode.removeChild(bait);
+    if(baitBlocked) show();
   },2500);
+  // Rede: se em 4,5s nenhum script do Monetag carregou (erro ou timeout),
+  // é bloqueio de rede (ex.: Brave) ou rede muito lenta — aviso gentil.
+  setTimeout(function(){
+    var ad=window.__jmgAd||{loaded:0,failed:0};
+    if(ad.loaded===0) show();
+  },4500);
 })();
 </script>
 <script src="site-gate.js?v=20261221-leva9" defer></script>
