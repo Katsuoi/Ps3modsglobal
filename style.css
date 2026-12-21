@@ -1072,7 +1072,7 @@ footer{
 
 .jmg-skeleton{border-radius:12px;min-height:220px;background:linear-gradient(100deg,#141b28 40%,#1e2939 50%,#141b28 60%);background-size:200% 100%;animation:jmgSk 1.2s infinite}@keyframes jmgSk{to{background-position:-200% 0}}
 
-.selo-novo{display:inline-block;margin:7px 0 0 6px;padding:2px 8px;border-radius:999px;background:#d9a441;color:#1a1206;font-size:9px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;vertical-align:middle}
+.selo-novo{display:inline-block;align-self:flex-start;width:fit-content;max-width:fit-content;margin:7px 0 0 10px;padding:2px 8px;border-radius:999px;background:#d9a441;color:#1a1206;font-size:9px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;vertical-align:middle}
 
 .chips-categorias{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 14px;scrollbar-width:none}
 .chips-categorias::-webkit-scrollbar{display:none}
