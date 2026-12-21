@@ -374,6 +374,16 @@
     "Inicio": "Home",
     "Raças": "Races",
     "Ganho de FPS": "FPS gain",
+    "Perfil": "Profile",
+    "⌂ Início": "⌂ Home",
+    "Cabelos": "Hair", "Maga": "Mage", "Guerreira": "Warrior", "Arqueira": "Archer", "Nórdica": "Nord",
+    "Leve": "Light", "Pesada": "Heavy", "Roupa": "Clothing", "Armadura leve": "Light armor", "Armadura pesada": "Heavy armor",
+    "Alteração": "Alteration", "Conjuração": "Conjuration", "Destruição": "Destruction", "Restauração": "Restoration", "Ilusão": "Illusion",
+    "Como usar": "How to use", "Efeito": "Effect", "Requisitos": "Requirements", "Fabricação": "Crafting", "Como obter": "How to obtain",
+    "Onde comprar": "Where to buy", "Onde encontrar": "Where to find", "Localização": "Location", "Localizacao": "Location",
+    "Gênero": "Gender", "Genero": "Gender", "Forjável": "Forgeable", "Forjavel": "Forgeable", "Duração": "Duration", "Duracao": "Duration",
+    "Também aparece em": "Also appears in", "Detalhes": "Details", "Tipo": "Type", "Classe": "Class", "Casamento": "Marriage",
+    "Sim": "Yes", "Não": "No", "Feminino": "Female", "Masculino": "Male", "Ambos": "Both",
     "Não foi possível liberar os downloads": "We couldn't unlock the downloads"
   };
   // Textos dinâmicos com números/nomes no meio (contadores, saudações, avisos).
@@ -390,6 +400,8 @@
     [/^Novo mod publicado: (.+)$/, "New mod published: $1"],
     [/^Mod atualizado: (.+)$/, "Updated mod: $1"],
     [/^Não foi possível registrar este aparelho \(HTTP (.+)\)\.$/, "We couldn't register this device (HTTP $1)."],
+    [/\(\s*convertido por:?\s*([^)]*)\)/i, "(converted by: $1)"],
+    [/convertido por:?\s+(.+)$/i, "converted by $1"],
     [/^Não foi possível atualizar a contagem \((.+)\)\. Abrindo o arquivo…$/, "We couldn't update the count ($1). Opening the file…"]
   ];
   function translateKnown(text) {
@@ -475,6 +487,8 @@
   function addTarget(text, target) {
     var key = String(text || "").trim();
     if (!shouldTranslate(key)) return;
+    var knownStatic = translateKnown(key);
+    if (isEnglish() && knownStatic) { applyTarget(target, key, knownStatic); return; }
     if (isEnglish() && cache[key]) {
       if (/^ZXQ[A-Z0-9]{6,}$/i.test(String(cache[key]).trim())) {
         cache[key] = Object.prototype.hasOwnProperty.call(STATIC_TRANSLATIONS, key)
@@ -488,7 +502,7 @@
     nodesByText.get(key).push(target);
     // Texto livre cadastrado pelo administrador na seção de detalhes pode não existir no dicionário.
     var detailNode = target && target.kind === "text" && target.node && target.node.parentElement;
-    var isModDetail = !!(detailNode && detailNode.closest && detailNode.closest("#mod-detalhes-adicionais"));
+    var isModDetail = !!(detailNode && detailNode.closest && detailNode.closest("#mod-detalhes-adicionais,.mod-detalhes-adicionais,.tabela-mod,.mod-detail-breadcrumb,.community-desc"));
     if (!cache[key] && isModDetail && !queued.has(key) && !completed.has(key)) {
       queued.add(key);
       queue.push(key);
@@ -713,7 +727,7 @@
           translated = Object.prototype.hasOwnProperty.call(STATIC_TRANSLATIONS, source)
             ? STATIC_TRANSLATIONS[source] : source;
         }
-        cache[entry.source_text] = translated;
+        if (!Object.prototype.hasOwnProperty.call(STATIC_TRANSLATIONS, source)) cache[entry.source_text] = translated;
       }
     });
     nodesByText.forEach(function (targets, original) {
