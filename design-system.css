@@ -531,3 +531,6 @@ body{background:radial-gradient(1200px 600px at 80% -10%,rgba(169,145,210,.14),t
 #community-detail .community-gallery.jmg-galeria{display:block!important}
 #community-detail .jmg-gal-main{width:100%;height:min(62vh,520px)!important;object-fit:cover!important;object-position:top center!important}
 #community-detail .jmg-gal-thumbs img{width:74px;height:54px!important}
+@media(max-width:760px){
+ #community-detail .jmg-gal-main{height:auto!important;aspect-ratio:16/10;max-height:320px}
+}
