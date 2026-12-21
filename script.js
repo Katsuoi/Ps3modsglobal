@@ -1729,3 +1729,64 @@ document.addEventListener("DOMContentLoaded", async function() {
     window.addEventListener("scroll",function(){if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
     onScroll();
 })();
+
+// Interface profunda: galeria com setas/miniaturas, download fixo mobile, cor de destaque
+(function(){
+ try{
+  var cores={dourado:"#c9a96b",roxo:"#9b6bff",azul:"#4da3ff"};
+  var salva=localStorage.getItem("jmg-accent")||"dourado";
+  function aplicar(nome){ if(!cores[nome]) nome="dourado"; document.documentElement.style.setProperty("--jmg-accent",cores[nome]); document.documentElement.dataset.accent=nome; try{localStorage.setItem("jmg-accent",nome)}catch(e){} }
+  aplicar(salva);
+  function picker(){
+    if(document.getElementById("jmg-accent-picker")) return;
+    var host=document.querySelector("footer .footer")||document.querySelector("footer"); if(!host) return;
+    var wrap=document.createElement("div"); wrap.id="jmg-accent-picker";
+    wrap.innerHTML='<span>Cor do site:</span>';
+    Object.keys(cores).forEach(function(nome){
+      var b=document.createElement("button"); b.type="button"; b.textContent=nome; b.dataset.cor=nome;
+      b.style.setProperty("--cor",cores[nome]); b.setAttribute("aria-label","Cor "+nome);
+      b.onclick=function(){aplicar(nome); pickerSync();}; wrap.appendChild(b);
+    });
+    host.appendChild(wrap); pickerSync();
+  }
+  function pickerSync(){ document.querySelectorAll("#jmg-accent-picker button").forEach(function(b){ b.classList.toggle("ativo",b.dataset.cor===document.documentElement.dataset.accent); }); }
+
+  function galeria(host){
+    if(!host||host.dataset.jmgGal) return;
+    var imgs=Array.from(host.querySelectorAll("img")); if(imgs.length<2) return;
+    host.dataset.jmgGal="1";
+    var srcs=imgs.map(function(i){return i.src}), idx=0;
+    host.innerHTML=""; host.classList.add("jmg-galeria");
+    var main=document.createElement("img"); main.className="jmg-gal-main"; main.alt=imgs[0].alt||"";
+    var prev=document.createElement("button"), next=document.createElement("button");
+    prev.type=next.type="button"; prev.textContent="‹"; next.textContent="›";
+    prev.className="jmg-gal-seta prev"; next.className="jmg-gal-seta next";
+    prev.setAttribute("aria-label","Foto anterior"); next.setAttribute("aria-label","Próxima foto");
+    var thumbs=document.createElement("div"); thumbs.className="jmg-gal-thumbs";
+    function show(i){ idx=(i+srcs.length)%srcs.length; main.src=srcs[idx];
+      thumbs.querySelectorAll("img").forEach(function(t,j){t.classList.toggle("ativa",j===idx)}); }
+    srcs.forEach(function(s,i){ var t=document.createElement("img"); t.src=s; t.loading="lazy"; t.alt="";
+      t.onclick=function(){show(i)}; thumbs.appendChild(t); });
+    prev.onclick=function(){show(idx-1)}; next.onclick=function(){show(idx+1)};
+    main.onclick=function(){ if(window.jmgAbrirLightbox) window.jmgAbrirLightbox(srcs[idx],main.alt); };
+    var stage=document.createElement("div"); stage.className="jmg-gal-stage";
+    stage.append(main,prev,next); host.append(stage,thumbs); show(0);
+  }
+  function stickyDownload(){
+    if(document.getElementById("jmg-sticky-dl")) return;
+    var alvo=document.querySelector(".download-gate a.download, a.download[href*='mediafire'], a.download[href*='drive.google']");
+    if(!alvo) return;
+    var bar=document.createElement("div"); bar.id="jmg-sticky-dl";
+    var a=document.createElement("a"); a.href=alvo.href; a.target="_blank"; a.rel="noopener noreferrer";
+    a.textContent="⬇ Baixar mod"; bar.appendChild(a); document.body.appendChild(bar);
+    document.body.classList.add("tem-sticky-dl");
+  }
+  var tries=0;
+  var iv=setInterval(function(){ tries++; picker();
+    galeria(document.getElementById("galeria"));
+    galeria(document.querySelector(".community-gallery"));
+    stickyDownload();
+    if(tries>40) clearInterval(iv);
+  },500);
+ }catch(e){}
+})();
