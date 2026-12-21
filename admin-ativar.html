@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ativar acesso administrativo | Jogos Mods Global</title>
-<link rel="stylesheet" href="style.css?v=20261214-leva7">
+<link rel="stylesheet" href="style.css?v=20261221-leva8">
 <style>
 body{background:#0b1018;color:#e8edf5}.wrap{max-width:620px;margin:90px auto 40px;padding:16px}.panel{background:#151e2b;border:1px solid #344055;border-radius:14px;padding:20px}.panel h1,.panel h2{color:#5ec8ff}.panel input{box-sizing:border-box;width:100%;max-width:420px;padding:12px;border-radius:8px;border:1px solid #344055;background:#0e131b;color:white;margin:7px 0}.panel button{border:0;border-radius:8px;padding:11px 15px;background:#5ec8ff;color:#07111b;font-weight:800;margin-top:10px}.muted{color:#aab7c7;font-size:14px}.status{color:#8bd8ff;white-space:pre-wrap}.secret,.codes{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b1018;padding:14px;border-radius:8px;color:#8bd8ff;user-select:all}.hidden{display:none}
 </style>
@@ -16,7 +16,7 @@ body{background:#0b1018;color:#e8edf5}.wrap{max-width:620px;margin:90px auto 40p
 <section id="done-step" class="hidden"><h2>Conta ativada</h2><p>Guarde estes códigos de recuperação em local seguro. Cada código só pode ser usado uma vez.</p><pre id="codes" class="codes"></pre><p><strong>Usuário: Ln</strong></p><a href="admin.html" style="color:#8bd8ff">Ir para o painel administrativo</a></section>
 <p id="status" class="status" role="status" aria-live="polite"></p>
 </section></main>
-<script src="mods-api-config.js"></script>
+<script src="mods-api-config.js?v=20261221-leva8"></script>
 <script>
 (function(){
 var api=window.PS3MODS_API_URL||"",params=new URLSearchParams(location.search),invite=params.get("convite")||"",setupToken="",secret="";
@@ -27,5 +27,5 @@ $("activate").onclick=async function(){var p=$("password").value;if(p.length<12)
 $("verify").onclick=async function(){var code=$("code").value.trim();if(!/^\d{6}$/.test(code)){$("status").textContent="Digite o código de 6 dígitos.";return}$("verify").disabled=true;$("status").textContent="Verificando…";try{var result=await post("/api/admin/accounts/2fa/verify-setup",{secret:secret,code:code},setupToken);$("codes").textContent=(result.recoveryCodes||[]).join("\n");$("mfa-step").classList.add("hidden");$("done-step").classList.remove("hidden");$("status").textContent="A ativação foi concluída com sucesso."}catch(e){$("status").textContent=e.message;$("verify").disabled=false}};
 })();
 </script>
-<script src="/idiomas.js?v=20261213-coverage-fix-1" defer></script>
+<script src="/idiomas.js?v=20261221-leva8" defer></script>
 </body></html>

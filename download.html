@@ -2,10 +2,11 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
+<link rel="preconnect" href="https://ps3modsglobal-community-api.madarauchiha76189.workers.dev" crossorigin>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Preparando seu download | Jogos Mods Global</title>
-<link rel="stylesheet" href="style.css?v=20261213-cover-1">
+<link rel="stylesheet" href="style.css?v=20261221-leva8">
 <script>(function(s){s.dataset.zone='12318802',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
 <style>
 .download-gate-page{min-height:100vh;display:grid;place-items:start center;padding:180px 16px 20px;background:radial-gradient(900px 500px at 80% 0%,rgba(169,145,210,.18),transparent 60%),radial-gradient(800px 400px at 0% 20%,rgba(225,197,140,.12),transparent 55%),linear-gradient(180deg,#0d0e14,#090a0f);color:#edf3fb;font-family:Arial,sans-serif}
@@ -38,20 +39,21 @@
 </div>
 <p class="download-gate-small" style="text-align:center">O download libera automaticamente ao fim da contagem.</p>
 </section></div></main>
-<script src="mods-api-config.js"></script>
+<script src="mods-api-config.js?v=20261221-leva8"></script>
 <script>
 (function(){
   var params=new URLSearchParams(location.search);
   var raw=params.get("url")||"";
   var mod=params.get("mod")||"";
   var downloadName=params.get("name")||"Download";
+  var dlName=document.getElementById("dl-name"); if(dlName) dlName.textContent=downloadName;
   var sponsored=document.getElementById("download-sponsored");
   if(sponsored){sponsored.href="https://uplcm.com/4/12318732";sponsored.setAttribute("data-mod",mod);sponsored.setAttribute("aria-label","Abrir anúncio patrocinado em nova aba");}
   var target;
   try{target=new URL(raw,location.href);}catch(e){target=null;}
   var host=target ? target.hostname.toLowerCase() : "";
   var localHost=host==="localhost"||host.endsWith(".localhost")||host.endsWith(".local")||host==="::1"||/^127\./.test(host)||/^10\./.test(host)||/^192\.168\./.test(host)||/^172\.(1[6-9]|2[0-9]|3[01])\./.test(host);
-  var allowed=target && (target.protocol==="https:"||target.protocol==="http:") && !target.username && !target.password && !localHost;
+  var allowedHosts=["mediafire.com", "drive.google.com", "drive.usercontent.google.com", "docs.google.com"]; var hostOk=allowedHosts.some(function(h){return host===h||host.endsWith("."+h)}); var allowed=target && !target.username && !target.password && !localHost && hostOk;
   var button=document.getElementById("download-continue");
   var status=document.getElementById("gate-status");
   var seconds=document.getElementById("gate-seconds");
@@ -106,8 +108,8 @@
   },1000);
 })();
 </script>
-<script src="site-gate.js" defer></script>
+<script src="site-gate.js?v=20261221-leva8" defer></script>
 
-<script src="/idiomas.js?v=20261213-coverage-fix-1" defer></script>
+<script src="/idiomas.js?v=20261221-leva8" defer></script>
 </body>
 </html>

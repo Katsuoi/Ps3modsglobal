@@ -39,10 +39,16 @@ function ps3modsCachedJson(path, key, fallback) {
 }
 
 // Uma única consulta compartilhada entre script.js e community.js.
-window.PS3MODS_COMMUNITY_PROMISE = fetch((window.PS3MODS_API_URL || "") + "/api/mods", {cache: "no-store"})
-    .then(function(response) { if (!response.ok) throw new Error("HTTP " + response.status); return response.json(); })
-    .then(function(data) { return Array.isArray(data.items) ? data.items : []; })
-    .catch(function(error) { console.warn("Falha ao atualizar mods da comunidade:", error); return []; });
+window.PS3MODS_COMMUNITY_PROMISE = (function() {
+    try { var c = JSON.parse(sessionStorage.getItem("jmg-mods-cache") || "null");
+        if (c && Date.now() - c.t < 60000 && Array.isArray(c.items)) return Promise.resolve(c.items); } catch (e) {}
+    return fetch((window.PS3MODS_API_URL || "") + "/api/mods")
+        .then(function(r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+        .then(function(d) { var items = Array.isArray(d.items) ? d.items : [];
+            try { sessionStorage.setItem("jmg-mods-cache", JSON.stringify({t: Date.now(), items: items})); } catch (e) {}
+            return items; })
+        .catch(function(e) { console.warn("Falha ao atualizar mods da comunidade:", e); return []; });
+})();
 
 // Utilidades compartilhadas: escape p/ innerHTML, limpeza de marcação interna
 // das descrições e lightbox simples da galeria.

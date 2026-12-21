@@ -535,7 +535,6 @@ const mods = [
 
     galeria: [
         "../imagens/serena-dialogue-add-on/foto1.jpg",
-        "../imagens/serena-dialogue-add-on/foto2.jpg",
         "../imagens/serena-dialogue-add-on/foto3.jpg"
     ]
 }, 
@@ -1030,8 +1029,6 @@ const mods = [
     
 
     galeria: [
-        "../imagens/succubus-armor-by-hentai/foto1.jpg",
-        "../imagens/succubus-armor-by-hentai/foto2.jpg",
         "../imagens/succubus-armor-by-hentai/foto3.jpg"
     ]
 },
@@ -1670,15 +1667,13 @@ const mods = [
 
     data: "11/09/2026",
 
-    imagem: "../imagens/mod50.jpg",
+    imagem: "../imagens/banner.jpg",
 
     descricao: "O MGO (Magical Gameplay Overhaul) reformula profundamente o sistema de magia de Skyrim. As magias se tornam mais impactantes, o combate mágico fica mais dinâmico e as escolas de magia ganham maior utilidade.",
 
     
 
     galeria: [
-        "../imagens/mgo-revisao-da-jogabilidade-magica/foto1.jpg",
-        "../imagens/mgo-revisao-da-jogabilidade-magica/foto2.jpg",
         "../imagens/mgo-revisao-da-jogabilidade-magica/foto3.jpg"
     ]
 },
@@ -1698,15 +1693,13 @@ const mods = [
 
     data: "11/09/2026",
 
-    imagem: "../imagens/mod51.jpg",
+    imagem: "../imagens/banner.jpg",
 
     descricao: "Adiciona um sistema de magia de sangue que permite utilizar a própria vida para lançar poderosos feitiços. Possui os caminhos Blood Knight, Vampire Hunter e Blood Mage, além de 30 magias exclusivas.",
 
     
 
     galeria: [
-        "../imagens/ace-blood-magic/foto1.jpg",
-        "../imagens/ace-blood-magic/foto2.jpg",
         "../imagens/ace-blood-magic/foto3.jpg"
     ]
 },
@@ -1726,15 +1719,13 @@ const mods = [
 
     data: "11/09/2026",
 
-    imagem: "../imagens/mod52.jpg",
+    imagem: "../imagens/banner.jpg",
 
     descricao: "Permite utilizar poderes de magia de sangue enquanto estiver em forma humana. As habilidades, feitiços e vantagens consomem saúde ou poder vital, incluindo efeitos como Blood Drain e Blood Cloud.",
 
     
 
     galeria: [
-        "../imagens/blood-magic-evolved/foto1.jpg",
-        "../imagens/blood-magic-evolved/foto2.jpg",
         "../imagens/blood-magic-evolved/foto3.jpg"
     ]
 },
@@ -1754,15 +1745,13 @@ const mods = [
 
     data: "11/09/2026",
 
-    imagem: "../imagens/mod53.jpg",
+    imagem: "../imagens/banner.jpg",
 
     descricao: "Mysticism reformula o sistema de magia de Skyrim, corrigindo problemas das magias originais e preenchendo lacunas de progressão. Também adiciona feitiços inspirados em outros jogos da série Elder Scrolls, mantendo a estética e a mecânica do jogo.",
 
     
 
     galeria: [
-        "../imagens/mysticism/foto1.jpg",
-        "../imagens/mysticism/foto2.jpg",
         "../imagens/mysticism/foto3.jpg"
     ]
 },
@@ -1782,15 +1771,13 @@ const mods = [
 
     data: "11/09/2026",
 
-    imagem: "../imagens/mod54.jpg",
+    imagem: "../imagens/banner.jpg",
 
     descricao: "Adiciona mais de 400 novos feitiços únicos para diferentes escolas de magia. O mod oferece estilos variados, incluindo magia elemental, controle, manipulação, teletransporte e poderes relacionados ao tempo.",
 
     
 
     galeria: [
-        "../imagens/phenderix-magic-evolved/foto1.jpg",
-        "../imagens/phenderix-magic-evolved/foto2.jpg",
         "../imagens/phenderix-magic-evolved/foto3.jpg"
     ]
 },
@@ -1812,15 +1799,13 @@ const mods = [
 
     data: "11/09/2026",
 
-    imagem: "../imagens/mod55.jpg",
+    imagem: "../imagens/banner.jpg",
 
     descricao: "Reformula completamente as árvores de vantagens de Skyrim, adicionando centenas de novas habilidades criativas e equilibradas. O sistema proporciona uma progressão de personagem muito mais profunda e diversificada.",
 
     
 
     galeria: [
-        "../imagens/ordinator-perks-of-skyrim/foto1.jpg",
-        "../imagens/ordinator-perks-of-skyrim/foto2.jpg",
         "../imagens/ordinator-perks-of-skyrim/foto3.jpg"
     ]
 },
@@ -1840,15 +1825,13 @@ const mods = [
 
     data: "11/09/2026",
 
-    imagem: "../imagens/mod56.jpg",
+    imagem: "../imagens/banner.jpg",
 
     descricao: "Adiciona cerca de 175 novos feitiços únicos e de alta qualidade ao Skyrim. As magias possuem efeitos visuais personalizados e foram desenvolvidas para se integrar ao sistema mágico original do jogo.",
 
     
 
     galeria: [
-        "../imagens/apocalypse-magic-of-skyrim/foto1.jpg",
-        "../imagens/apocalypse-magic-of-skyrim/foto2.jpg",
         "../imagens/apocalypse-magic-of-skyrim/foto3.jpg"
     ]
 },
@@ -1868,15 +1851,13 @@ const mods = [
 
     data: "11/09/2026",
 
-    imagem: "../imagens/mod57.jpg",
+    imagem: "../imagens/banner.jpg",
 
     descricao: "Adiciona um poder especial capaz de invocar quatro assassinos da Irmandade Sombria por tempo limitado. Os assassinos são treinados, possuem versões masculinas e femininas e evoluem automaticamente com o jogador.",
 
     
 
     galeria: [
-        "../imagens/call-assassins/foto1.jpg",
-        "../imagens/call-assassins/foto2.jpg",
         "../imagens/call-assassins/foto3.jpg"
     ]
 },
@@ -1903,7 +1884,6 @@ const mods = [
     
 
     galeria: [
-        "../imagens/paladin-spell-pack/foto1.jpg",
         "../imagens/Paladin-Spell-Pack/foto2.jpg",
         "../imagens/Paladin-Spell-Pack/foto3.jpg"
     ]
@@ -1926,15 +1906,13 @@ const mods = [
 
     data: "11/09/2026",
 
-    imagem: "../imagens/mod59.jpg",
+    imagem: "../imagens/banner.jpg",
 
     descricao: "Combina magia e furtividade para criar um estilo de assassino arcano. O mod permite canalizar energia mágica através do arco e das flechas, criando novas possibilidades para personagens furtivos.",
 
     
 
     galeria: [
-        "../imagens/arcane-assassin/foto1.jpg",
-        "../imagens/arcane-assassin/foto2.jpg",
         "../imagens/arcane-assassin/foto3.jpg"
     ]
 },
