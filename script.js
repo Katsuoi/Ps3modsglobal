@@ -1502,7 +1502,7 @@ document.addEventListener("DOMContentLoaded", async function() {
                     if (patch.updatedAt) { var date = new Date(patch.updatedAt); if (!isNaN(date.getTime())) meta.push("Atualizado: " + date.toLocaleDateString("pt-BR")); }
                     if (meta.length) { var metaNode = document.createElement("p"); metaNode.className = "translation-patch-meta"; metaNode.textContent = meta.join(" · "); card.appendChild(metaNode); }
                     if (patch.instructions) { var instructions = document.createElement("p"); instructions.className = "translation-patch-install"; instructions.textContent = "Instalação: " + patch.instructions; card.appendChild(instructions); }
-                    var link = document.createElement("a"); link.className = "download"; link.textContent = "Baixar patch " + (patchLanguageLabels[patch.language] || patch.language || "de tradução"); link.href = patch.link; link.target = "_blank"; link.rel = "noopener noreferrer"; card.appendChild(link);
+                    var link = document.createElement("a"); link.className = "download"; link.textContent = "Baixar patch " + (patchLanguageLabels[patch.language] || patch.language || "de tradução"); link.href = patch.link; link.target = "_blank"; link.rel = "noopener noreferrer"; link.setAttribute("data-monetag-download","1"); link.setAttribute("data-mod-id",mod.id); card.appendChild(link);
                     patchSection.appendChild(card);
                 });
                 if (patchSection.children.length > 2) { var details = document.querySelector(".info-mod"); if (details) details.appendChild(patchSection); }
@@ -1830,11 +1830,23 @@ document.addEventListener("DOMContentLoaded", async function() {
     stage.append(main,prev,next); host.append(stage,thumbs); show(0);
   }
   function stickyDownload(){
-    if(document.getElementById("jmg-sticky-dl")) return;
-    var alvo=document.querySelector(".download-gate a.download, a.download[href*='mediafire'], a.download[href*='drive.google']");
+    // Botão fixo mobile: passa pela MESMA tela de anúncio dos botões normais
+    // (data-monetag-download="1" -> monetag-download-gate.js -> download.html).
+    // Nunca copiar o link direto sem a marca, senão pula o anúncio.
+    var alvo=document.querySelector("a[data-monetag-download='1']");
+    var existente=document.querySelector("#jmg-sticky-dl a");
+    if(existente){ // mantém sincronizado (ex.: troca de plataforma)
+      if(alvo){ existente.href=alvo.href;
+        existente.setAttribute("data-mod-id",alvo.getAttribute("data-mod-id")||"");
+        existente.setAttribute("data-download-name",(alvo.textContent||"Download").trim()); }
+      return;
+    }
     if(!alvo) return;
     var bar=document.createElement("div"); bar.id="jmg-sticky-dl";
-    var a=document.createElement("a"); a.href=alvo.href; a.target="_blank"; a.rel="noopener noreferrer";
+    var a=document.createElement("a"); a.href=alvo.href; a.rel="noopener noreferrer";
+    a.setAttribute("data-monetag-download","1");
+    a.setAttribute("data-mod-id",alvo.getAttribute("data-mod-id")||"");
+    a.setAttribute("data-download-name",(alvo.textContent||"Download").trim());
     a.textContent="⬇ Baixar mod"; bar.appendChild(a); document.body.appendChild(bar);
     document.body.classList.add("tem-sticky-dl");
   }
