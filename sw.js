@@ -1,12 +1,5 @@
-self.options = {
-    "domain": "3nbf4.com",
-    "zoneId": 12312108
-}
-self.lary = ""
-importScripts('https://3nbf4.com/act/files/service-worker.min.js?r=sw')
-
-// PWA Jogos Mods Global: cache conservador, sem tocar no push do Monetag acima.
-var JMG_CACHE = 'jmg-pwa-v1';
+// PWA Jogos Mods Global: cache conservador. Push de anúncio do Monetag removido a pedido do dono (21/12/2026): nada de anúncio em notificação.
+var JMG_CACHE = 'jmg-pwa-v2';
 self.addEventListener('install', function (event) {
   event.waitUntil(caches.open(JMG_CACHE).then(function (c) {
     return c.addAll(['/','/manifest.webmanifest','/icon.svg']).catch(function(){});
@@ -16,7 +9,7 @@ self.addEventListener('activate', function (event) {
   event.waitUntil(caches.keys().then(function (keys) {
     return Promise.all(keys.filter(function(k){return k.indexOf('jmg-pwa-')===0 && k!==JMG_CACHE;})
       .map(function(k){return caches.delete(k);}));
-  }));
+  }).then(function(){return self.clients.claim();}));
 });
 self.addEventListener('fetch', function (event) {
   var req = event.request;
