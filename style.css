@@ -1069,3 +1069,5 @@ footer{
 @media(max-width:900px){
   body{background-attachment:scroll !important}
 }
+
+.jmg-skeleton{border-radius:12px;min-height:220px;background:linear-gradient(100deg,#141b28 40%,#1e2939 50%,#141b28 60%);background-size:200% 100%;animation:jmgSk 1.2s infinite}@keyframes jmgSk{to{background-position:-200% 0}}

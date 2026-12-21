@@ -35,10 +35,10 @@ pre{background:#0e131b;border:1px solid #1c2330;border-radius:8px;padding:12px;w
 @media(max-width:600px){.row{grid-template-columns:1fr}}
 </style>
 
-<link rel="stylesheet" href="design-system.css?v=20261221-leva8">
+<link rel="stylesheet" href="design-system.css?v=20261221-leva9">
 </head>
 <body class="tool-page">
-<script src="platforms.js?v=20261221-leva8"></script>
+<script src="platforms.js?v=20261221-leva9"></script>
 <div class="wrap">
   <h1>Gerador de Mods</h1>
   <p class="sub">Preencha e gere o codigo. Capa e pasta sao automaticas.</p>
@@ -46,10 +46,10 @@ pre{background:#0e131b;border:1px solid #1c2330;border-radius:8px;padding:12px;w
 
   <div class="card">
     <h2>1. Dados do mod</h2>
-    <label>Nome *</label>
+    <label for="nome">Nome *</label>
     <input id="nome" placeholder="Rogue armor">
 
-    <label>Categoria *</label>
+    <label for="categoria">Categoria *</label>
     <select id="categoria">
       <option value="">Selecione...</option>
       <option value="Companions">Companions</option>
@@ -79,32 +79,32 @@ pre{background:#0e131b;border:1px solid #1c2330;border-radius:8px;padding:12px;w
 
     <div class="row">
       <div>
-        <label>ID *</label>
+        <label for="id">ID *</label>
         <input id="id" type="number" min="1" placeholder="25">
       </div>
       <div>
-        <label>Versao</label>
+        <label for="versao">Versao</label>
         <input id="versao" value="1.0">
       </div>
     </div>
 
-    <label>Autor</label>
+    <label for="autor">Autor</label>
     <input id="autor" placeholder="Autor original">
     <p class="hint">Se vazio: Convertido por Jogos Mods Global</p>
 
-    <label>Data</label>
+    <label for="data">Data</label>
     <input id="data">
 
-    <label>Descricao *</label>
+    <label for="descricao">Descricao *</label>
     <textarea id="descricao" placeholder="O que o mod faz..."></textarea>
   </div>
 
   <div class="card">
     <h2>2. Imagens</h2>
-    <label>Capa</label>
+    <label for="capa">Capa</label>
     <input id="capa" placeholder="mod25.jpg">
     <p class="okhint" id="capah">Automatico pelo ID</p>
-    <label>Pasta da galeria</label>
+    <label for="pasta">Pasta da galeria</label>
     <input id="pasta" placeholder="rogue-armor">
     <p class="okhint" id="pastah">Automatico pelo nome</p>
   </div>
@@ -126,61 +126,61 @@ pre{background:#0e131b;border:1px solid #1c2330;border-radius:8px;padding:12px;w
 
     <div class="extra" id="ex-Companions">
       <div class="row">
-        <div><label>Casamento</label><input id="casamento" placeholder="Sim / Nao"></div>
-        <div><label>Classe</label><input id="classe" placeholder="Guerreira"></div>
+        <div><label for="casamento">Casamento</label><input id="casamento" placeholder="Sim / Nao"></div>
+        <div><label for="classe">Classe</label><input id="classe" placeholder="Guerreira"></div>
       </div>
-      <label>Localizacao</label><input id="localizacao" placeholder="Whiterun">
+      <label for="localizacao">Localizacao</label><input id="localizacao" placeholder="Whiterun">
     </div>
 
     <div class="extra" id="ex-Armaduras Femininas">
-      <label>Disponivel para *</label>
+      <label for="armf_genero">Disponivel para *</label>
       <select id="armf_genero">
         <option value="Feminino">So feminina</option>
         <option value="Ambos">Feminina e masculina</option>
       </select>
       <p class="hint">Se escolher "Feminina e masculina", o mod aparece nas duas categorias</p>
       <div class="row">
-        <div><label>Tipo</label><input id="armf_tipo" placeholder="Leve / Pesada"></div>
-        <div><label>Forjavel</label><input id="armf_forjavel" placeholder="Sim / Nao"></div>
+        <div><label for="armf_tipo">Tipo</label><input id="armf_tipo" placeholder="Leve / Pesada"></div>
+        <div><label for="armf_forjavel">Forjavel</label><input id="armf_forjavel" placeholder="Sim / Nao"></div>
       </div>
-      <label>Corpo</label><input id="armf_corpo" placeholder="CBBE / UNP">
+      <label for="armf_corpo">Corpo</label><input id="armf_corpo" placeholder="CBBE / UNP">
     </div>
 
     <div class="extra" id="ex-Armaduras Masculinas">
-      <label>Disponivel para *</label>
+      <label for="armm_genero">Disponivel para *</label>
       <select id="armm_genero">
         <option value="Masculino">So masculina</option>
         <option value="Ambos">Feminina e masculina</option>
       </select>
       <p class="hint">Se escolher "Feminina e masculina", o mod aparece nas duas categorias</p>
       <div class="row">
-        <div><label>Tipo</label><input id="arm_tipo" placeholder="Leve / Pesada"></div>
-        <div><label>Forjavel</label><input id="arm_forjavel" placeholder="Sim / Nao"></div>
+        <div><label for="arm_tipo">Tipo</label><input id="arm_tipo" placeholder="Leve / Pesada"></div>
+        <div><label for="arm_forjavel">Forjavel</label><input id="arm_forjavel" placeholder="Sim / Nao"></div>
       </div>
-      <label>Corpo</label><input id="arm_corpo" placeholder="Vanilla / outro">
+      <label for="arm_corpo">Corpo</label><input id="arm_corpo" placeholder="Vanilla / outro">
     </div>
 
     <div class="extra" id="ex-Armas">
       <div class="row">
-        <div><label>Tipo</label><input id="arma_tipo"></div>
-        <div><label>Forjavel</label><input id="arma_forjavel"></div>
+        <div><label for="arma_tipo">Tipo</label><input id="arma_tipo"></div>
+        <div><label for="arma_forjavel">Forjavel</label><input id="arma_forjavel"></div>
       </div>
       <div class="row">
-        <div><label>Localizacao</label><input id="arma_loc"></div>
-        <div><label>Quantidade</label><input id="arma_qtd"></div>
+        <div><label for="arma_loc">Localizacao</label><input id="arma_loc"></div>
+        <div><label for="arma_qtd">Quantidade</label><input id="arma_qtd"></div>
       </div>
     </div>
 
     <div class="extra" id="ex-Magias">
       <div class="row">
-        <div><label>Escola</label><input id="mag_escola"></div>
-        <div><label>Custo</label><input id="mag_custo"></div>
+        <div><label for="mag_escola">Escola</label><input id="mag_escola"></div>
+        <div><label for="mag_custo">Custo</label><input id="mag_custo"></div>
       </div>
-      <label>Vendedor</label><input id="mag_vendedor">
+      <label for="mag_vendedor">Vendedor</label><input id="mag_vendedor">
     </div>
 
     <div class="extra" id="ex-default">
-      <label>Tipo / detalhe extra (opcional)</label>
+      <label for="tipo_extra">Tipo / detalhe extra (opcional)</label>
       <input id="tipo_extra" placeholder="Opcional">
     </div>
   </div>
@@ -416,8 +416,8 @@ pre{background:#0e131b;border:1px solid #1c2330;border-radius:8px;padding:12px;w
   };
 })();
 </script>
-<script src="site-gate.js?v=20261221-leva8" defer></script>
+<script src="site-gate.js?v=20261221-leva9" defer></script>
 
-<script src="/idiomas.js?v=20261221-leva8" defer></script>
+<script src="/idiomas.js?v=20261221-leva9" defer></script>
 </body>
 </html>

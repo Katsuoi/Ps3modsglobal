@@ -1695,3 +1695,12 @@ document.addEventListener("DOMContentLoaded", async function() {
 
 
 });
+
+// Mantém posição de rolagem ao voltar do mod para o catálogo.
+(function(){try{
+ if('scrollRestoration' in history) history.scrollRestoration='manual';
+ var key='jmg-scroll:'+location.pathname+location.search;
+ var saved=sessionStorage.getItem(key);
+ if(saved) requestAnimationFrame(function(){window.scrollTo(0,parseInt(saved,10)||0);});
+ var t; addEventListener('scroll',function(){clearTimeout(t);t=setTimeout(function(){try{sessionStorage.setItem(key,String(window.scrollY));}catch(e){}},150);},{passive:true});
+}catch(e){}})();
