@@ -36,7 +36,7 @@
 <body>
 <main>
   <h1>Verificação de links</h1>
-  <p class="muted">Ferramenta interna. Confere os links de download de todos os mods (comunidade + catálogo original). Só marca <b>OFF</b> com evidência: link vazio, placeholder ou resposta 404/410. Link que o navegador não consegue ler (CORS do MediaFire/Drive) fica como <b>inconclusivo</b>, não como OFF.</p>
+  <p class="muted">Ferramenta interna. Confere os links de download de todos os mods (comunidade + catálogo original). A conferência roda no servidor (sem o bloqueio de CORS do navegador). Só marca <b>OFF</b> com evidência: link vazio, placeholder, 404/410 ou página de erro do host. O que nem o servidor confirmar fica <b>inconclusivo</b>.</p>
 
   <section class="panel" id="sem-login" hidden>
     <h2>Você não está logado no admin</h2>
@@ -64,7 +64,7 @@
     <h2>Links OFF</h2>
     <ul id="lista-off"></ul>
     <details>
-      <summary>Inconclusivos (não verificáveis no navegador)</summary>
+      <summary>Inconclusivos (nem o servidor confirmou)</summary>
       <ul id="lista-inc"></ul>
     </details>
     <details>
@@ -143,37 +143,44 @@
 
   var PLACEHOLDER = /COLE_O_LINK|LINK_AQUI|PLACEHOLDER|SEU_LINK|EXEMPLO/i;
 
-  function verificar(entrada){
+  function preClassificar(entrada){
     var link = entrada.link;
-    if(!link) return Promise.resolve({estado:"off", motivo:"sem link cadastrado"});
-    if(PLACEHOLDER.test(link)) return Promise.resolve({estado:"off", motivo:"placeholder no lugar do link"});
-    if(!/^https?:\/\//i.test(link)) return Promise.resolve({estado:"off", motivo:"link inválido (não é http/https)"});
+    if(!link) return {estado:"off", motivo:"sem link cadastrado"};
+    if(PLACEHOLDER.test(link)) return {estado:"off", motivo:"placeholder no lugar do link"};
+    if(!/^https?:\/\//i.test(link)) return {estado:"off", motivo:"link inválido (não é http/https)"};
+    return null;
+  }
 
-    function tentar(modo){
-      var ctrl = ("AbortController" in window) ? new AbortController() : null;
-      var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 12000) : null;
-      return fetch(link, {method:"HEAD", mode:modo, redirect:"follow",
-          signal: ctrl ? ctrl.signal : undefined})
-        .then(function(r){ if(timer) clearTimeout(timer); return r; })
-        .catch(function(e){ if(timer) clearTimeout(timer); throw e; });
-    }
-
-    return tentar("cors").then(function(r){
-      if(r.status === 404 || r.status === 410)
-        return {estado:"off", motivo:"HTTP " + r.status};
-      if(r.ok || (r.status >= 300 && r.status < 400))
-        return {estado:"ok", motivo:"HTTP " + r.status};
-      return {estado:"inc", motivo:"HTTP " + r.status + " (sem certeza)"};
-    }).catch(function(){
-      // CORS ou rede: tenta no-cors só para saber se o host responde.
-      // Resposta opaca NÃO prova que o arquivo existe (página de erro do
-      // MediaFire também responde), então fica inconclusivo.
-      return tentar("no-cors").then(function(){
-        return {estado:"inc", motivo:"host responde, mas o navegador não lê o conteúdo (CORS)"};
-      }).catch(function(){
-        return {estado:"inc", motivo:"sem resposta do host (rede/timeout)"};
+  // Verifica no servidor (/api/check-link) em lotes de 10: o navegador
+  // não lê MediaFire/Drive por CORS, o servidor lê.
+  function verificarLote(entradas){
+    var resultados = entradas.map(preClassificar);
+    var pendentes = [];
+    entradas.forEach(function(e, i){ if(!resultados[i]) pendentes.push(i); });
+    var lotes = [];
+    for(var i = 0; i < pendentes.length; i += 10) lotes.push(pendentes.slice(i, i + 10));
+    var cadeia = Promise.resolve();
+    lotes.forEach(function(lote){
+      cadeia = cadeia.then(function(){
+        return fetch("/api/check-link", {
+          method:"POST",
+          headers:{"Content-Type":"application/json", "Authorization":"Bearer " + token},
+          body: JSON.stringify({urls: lote.map(function(i){ return entradas[i].link; })})
+        }).then(function(r){
+          if(!r.ok) throw new Error("check-link HTTP " + r.status);
+          return r.json();
+        }).then(function(data){
+          (data.results || []).forEach(function(res, j){
+            resultados[lote[j]] = {estado:res.estado, motivo:res.motivo};
+          });
+        }).catch(function(e){
+          lote.forEach(function(i){
+            resultados[i] = {estado:"inc", motivo:"falha na verificação (" + e.message + ")"};
+          });
+        });
       });
     });
+    return cadeia.then(function(){ return resultados; });
   }
 
   function linha(entrada, resultado, classe, rotulo){
@@ -223,28 +230,19 @@
       $("progresso").style.width = "0%";
       $("status").textContent = "Verificando " + entradas.length + " links de " + dados.totalMods + " mods…";
 
-      var fila = entradas.slice();
-      function trabalhador(){
-        var entrada = fila.shift();
-        if(!entrada) return Promise.resolve();
-        return verificar(entrada).then(function(resultado){
+      return verificarLote(entradas).then(function(resultados){
+        resultados.forEach(function(resultado, i){
           feitos++;
           if(resultado.estado === "ok") ok++;
-          else if(resultado.estado === "off") off.push({entrada:entrada, resultado:resultado});
-          else inc.push({entrada:entrada, resultado:resultado});
-          $("c-ok").textContent = ok;
-          $("c-off").textContent = off.length;
-          $("c-inc").textContent = inc.length;
-          $("progresso").style.width = Math.round(feitos / entradas.length * 100) + "%";
-          $("status").textContent = "Verificando… " + feitos + " de " + entradas.length;
-          return trabalhador();
+          else if(resultado.estado === "off") off.push({entrada:entradas[i], resultado:resultado});
+          else inc.push({entrada:entradas[i], resultado:resultado});
         });
-      }
+        $("c-ok").textContent = ok;
+        $("c-off").textContent = off.length;
+        $("c-inc").textContent = inc.length;
+        $("progresso").style.width = "100%";
+      }).then(function(){
 
-      var trabalhadores = [];
-      for(var i = 0; i < 6; i++) trabalhadores.push(trabalhador());
-
-      return Promise.all(trabalhadores).then(function(){
         $("status").textContent = "Pronto: " + entradas.length + " links de " + dados.totalMods +
           " mods — " + ok + " OK, " + off.length + " OFF, " + inc.length + " inconclusivos.";
         $("painel-off").hidden = false;
