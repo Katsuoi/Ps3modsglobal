@@ -37,6 +37,12 @@
 
 <a href="apoiar.html" style="display:block;text-align:center;padding:12px 18px;border:1px solid #b78e58;border-radius:9px;color:#e1c58c;text-decoration:none;font-weight:700">❤️ Apoiar PIX</a>
 </div>
+<div id="adblock-notice" hidden style="margin-top:16px;padding:14px;border:1px solid #b78e58;border-radius:12px;background:#211a12;text-align:left">
+<p style="margin:0 0 8px;color:#f1dcae;font-weight:800">💛 Bloqueador de anúncios detectado</p>
+<p style="margin:0 0 12px;font-size:14px">Os anúncios leves desta tela ajudam a manter o site no ar. Se puder, desative o bloqueador aqui — seu download <strong>não</strong> fica travado de qualquer forma.</p>
+<a href="apoiar.html" style="display:inline-block;padding:10px 16px;border-radius:9px;background:linear-gradient(135deg,#f1dcae,#b78e58);color:#17130e;text-decoration:none;font-weight:800">❤️ Apoiar PIX</a>
+<button id="adblock-dismiss" type="button" style="margin-left:8px;padding:10px 14px;border:1px solid #52647d;border-radius:9px;background:transparent;color:#c9d7e8;font-weight:700;cursor:pointer">Agora não</button>
+</div>
 <p class="download-gate-small" style="text-align:center">O download libera automaticamente ao fim da contagem.</p>
 </section></div></main>
 <script src="mods-api-config.js?v=20261221-leva9"></script>
@@ -106,6 +112,34 @@
       button.removeAttribute("aria-disabled");
     }
   },1000);
+})();
+</script>
+<script>
+(function(){
+  // Aviso gentil anti-bloqueador: elemento isca com classes típicas de anúncio.
+  // Se o bloqueador esconder/remover a isca, mostramos o aviso — sem travar o download.
+  try{ if(sessionStorage.getItem("jmg-adblock-dismiss")==="1") return; }catch(e){}
+  var bait=document.createElement("div");
+  bait.className="adsbox ad-banner adsbygoogle pub_300x250 text-ad banner_ad";
+  bait.style.cssText="position:absolute;left:-9999px;top:-9999px;width:300px;height:250px;pointer-events:none";
+  bait.setAttribute("aria-hidden","true");
+  document.body.appendChild(bait);
+  setTimeout(function(){
+    var blocked=false;
+    try{
+      var cs=window.getComputedStyle(bait);
+      blocked=!document.body.contains(bait)||bait.offsetParent===null&&cs.position!=="fixed"||bait.offsetHeight===0||cs.display==="none"||cs.visibility==="hidden";
+    }catch(e){ blocked=true; }
+    if(bait.parentNode) bait.parentNode.removeChild(bait);
+    if(!blocked) return;
+    var notice=document.getElementById("adblock-notice");
+    if(notice) notice.hidden=false;
+    var dismiss=document.getElementById("adblock-dismiss");
+    if(dismiss) dismiss.addEventListener("click",function(){
+      if(notice) notice.hidden=true;
+      try{ sessionStorage.setItem("jmg-adblock-dismiss","1"); }catch(e){}
+    });
+  },2500);
 })();
 </script>
 <script src="site-gate.js?v=20261221-leva9" defer></script>
