@@ -501,3 +501,7 @@ body{background:radial-gradient(1200px 600px at 80% -10%,rgba(169,145,210,.14),t
  .cards-home .card-home h3{font-size:11.5px!important}
  .cards-home .card-home p{font-size:10px!important}
 }
+
+/* Selo de plataforma sempre na mesma altura: categoria reserva 2 linhas */
+.cards-home .card-home .categoria{display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.35;min-height:calc(7px + 2*1.35em);box-sizing:border-box}
+@media(max-width:900px){.cards-home .card-home .categoria{min-height:calc(6px + 2*1.35em)}}
