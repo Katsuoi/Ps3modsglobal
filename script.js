@@ -1825,3 +1825,10 @@ document.addEventListener("DOMContentLoaded", async function() {
   },500);
  }catch(e){}
 })();
+
+// PWA: registra o service worker da raiz (Monetag + cache) sem pedir permissão.
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js').catch(function () {});
+  });
+}
