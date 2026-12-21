@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Verificação de links | Jogos Mods Global</title>
+<style>
+  body{margin:0;background:#090e14;color:#edf3f6;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  main{width:min(1000px,94%);margin:38px auto 72px}
+  h1{font-size:clamp(26px,4vw,36px);letter-spacing:-1px;margin:0 0 6px}
+  h1:after{content:"";display:block;width:54px;height:3px;background:#8ed8df;margin-top:13px;border-radius:3px}
+  h2{font-size:20px;margin:0 0 10px}
+  .muted{color:#91a4ad;line-height:1.65;font-size:14px}
+  .panel{background:linear-gradient(145deg,#121d26,#0e171f);border:1px solid #263a45;border-radius:14px;padding:clamp(15px,2.4vw,24px);margin:14px 0 20px}
+  button{min-height:40px;padding:10px 15px;margin:3px;background:#8ed8df;color:#0b171b;border:1px solid #8ed8df;border-radius:8px;font-weight:800;cursor:pointer}
+  button:disabled{opacity:.5;cursor:wait}
+  button.ghost{background:transparent;color:#8ed8df}
+  a{color:#8bd8ff;word-break:break-all}
+  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:16px 0 8px}
+  .stats span{display:block;padding:12px 13px;background:#0b151c;border:1px solid #263b46;border-radius:9px;color:#c5d5da;font-size:13px}
+  .stats b{display:block;font-size:22px;color:#eaf1f3}
+  .bar{height:10px;background:#0b151c;border:1px solid #263b46;border-radius:99px;overflow:hidden;margin:12px 0}
+  .bar i{display:block;height:100%;width:0;background:#8ed8df;transition:width .2s}
+  ul{list-style:none;padding:0;margin:0}
+  li{border:1px solid #263b46;border-radius:10px;padding:12px 14px;margin:10px 0;background:#0d171f;font-size:14px;line-height:1.6}
+  li .tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:800;margin-left:8px;vertical-align:middle}
+  .tag.off{background:#4a2632;color:#f0a8b6}
+  .tag.inc{background:#3d3418;color:#f2d38a}
+  textarea{width:100%;box-sizing:border-box;min-height:140px;background:#0a131a;color:#edf3f6;border:1px solid #2a414c;border-radius:8px;padding:11px;font-size:12px}
+  details{margin-top:14px}
+  summary{cursor:pointer;font-weight:800;color:#c9d9dd}
+  @media(max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Verificação de links</h1>
+  <p class="muted">Ferramenta interna. Confere os links de download de todos os mods (comunidade + catálogo original). Só marca <b>OFF</b> com evidência: link vazio, placeholder ou resposta 404/410. Link que o navegador não consegue ler (CORS do MediaFire/Drive) fica como <b>inconclusivo</b>, não como OFF.</p>
+
+  <section class="panel" id="sem-login" hidden>
+    <h2>Você não está logado no admin</h2>
+    <p class="muted">Entre primeiro no painel e depois volte para esta página (mesma aba/janela do navegador).</p>
+    <p><a href="admin.html">Abrir o painel admin</a></p>
+  </section>
+
+  <section class="panel" id="app" hidden>
+    <p class="muted" id="status">Preparando…</p>
+    <div class="bar"><i id="progresso"></i></div>
+    <div class="stats">
+      <span><b id="c-total">0</b>links</span>
+      <span><b id="c-ok">0</b>OK</span>
+      <span><b id="c-off">0</b>OFF</span>
+      <span><b id="c-inc">0</b>inconclusivos</span>
+    </div>
+    <p>
+      <button id="rodar" type="button">Verificar de novo</button>
+      <button id="copiar" type="button" class="ghost">Copiar resultado</button>
+    </p>
+    <p class="muted" id="copiado"></p>
+  </section>
+
+  <section class="panel" id="painel-off" hidden>
+    <h2>Links OFF</h2>
+    <ul id="lista-off"></ul>
+    <details>
+      <summary>Inconclusivos (não verificáveis no navegador)</summary>
+      <ul id="lista-inc"></ul>
+    </details>
+    <details>
+      <summary>Resultado em texto (para copiar)</summary>
+      <textarea id="resultado" readonly></textarea>
+    </details>
+  </section>
+</main>
+
+<script src="mods-api-config.js"></script>
+<script src="mods.js"></script>
+<script>
+(function(){
+  "use strict";
+  var API = window.PS3MODS_API_URL || "";
+  var token = sessionStorage.getItem("ps3adm") || localStorage.getItem("ps3adm") || "";
+  var $ = function(id){ return document.getElementById(id); };
+
+  if(!token){
+    $("sem-login").hidden = false;
+    return;
+  }
+  $("app").hidden = false;
+
+  function request(path){
+    return fetch(API + path, {cache:"no-store", headers:{"Authorization":"Bearer " + token}})
+      .then(function(r){
+        return r.json().catch(function(){ return {}; }).then(function(data){
+          if(!r.ok) throw new Error(data.error || ("HTTP " + r.status));
+          return data;
+        });
+      });
+  }
+
+  function downloadsDe(mod){
+    var lista = Array.isArray(mod.downloads) ? mod.downloads.slice() : [];
+    if(!lista.length && mod.download) lista = [{nome:"Download", link:mod.download}];
+    if(!lista.length) lista = [{nome:"Download", link:""}];
+    return lista;
+  }
+
+  function coletar(){
+    return Promise.all([
+      request("/api/admin/mods?status=all"),
+      request("/api/admin/legacy-downloads"),
+      fetch(API + "/api/legacy-overrides", {cache:"no-store"})
+        .then(function(r){ return r.ok ? r.json() : {items:{}}; })
+        .catch(function(){ return {items:{}}; })
+    ]).then(function(res){
+      var comunidade = Array.isArray(res[0].items) ? res[0].items : [];
+      var mapaLegado = res[1].items || {};
+      var overrides = res[2].items || {};
+      var entradas = [];
+
+      comunidade.forEach(function(m){
+        downloadsDe(m).forEach(function(d){
+          entradas.push({mod:m.nome || "Mod sem nome", origem:"Comunidade", id:m.id,
+            botao:d.nome || "Download", link:String(d.link || "").trim()});
+        });
+      });
+
+      var base = (typeof mods !== "undefined" && Array.isArray(mods)) ? mods : [];
+      base.forEach(function(m){
+        var merged = Object.assign({}, m, overrides[String(m.id)] || {});
+        merged.downloads = mapaLegado[String(m.id)] || merged.downloads ||
+          (merged.download ? [{nome:"Download", link:merged.download}] : []);
+        downloadsDe(merged).forEach(function(d){
+          entradas.push({mod:merged.nome || "Mod sem nome", origem:"Catálogo original", id:m.id,
+            botao:d.nome || "Download", link:String(d.link || "").trim()});
+        });
+      });
+
+      return {entradas:entradas, totalMods:comunidade.length + base.length};
+    });
+  }
+
+  var PLACEHOLDER = /COLE_O_LINK|LINK_AQUI|PLACEHOLDER|SEU_LINK|EXEMPLO/i;
+
+  function verificar(entrada){
+    var link = entrada.link;
+    if(!link) return Promise.resolve({estado:"off", motivo:"sem link cadastrado"});
+    if(PLACEHOLDER.test(link)) return Promise.resolve({estado:"off", motivo:"placeholder no lugar do link"});
+    if(!/^https?:\/\//i.test(link)) return Promise.resolve({estado:"off", motivo:"link inválido (não é http/https)"});
+
+    function tentar(modo){
+      var ctrl = ("AbortController" in window) ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 12000) : null;
+      return fetch(link, {method:"HEAD", mode:modo, redirect:"follow",
+          signal: ctrl ? ctrl.signal : undefined})
+        .then(function(r){ if(timer) clearTimeout(timer); return r; })
+        .catch(function(e){ if(timer) clearTimeout(timer); throw e; });
+    }
+
+    return tentar("cors").then(function(r){
+      if(r.status === 404 || r.status === 410)
+        return {estado:"off", motivo:"HTTP " + r.status};
+      if(r.ok || (r.status >= 300 && r.status < 400))
+        return {estado:"ok", motivo:"HTTP " + r.status};
+      return {estado:"inc", motivo:"HTTP " + r.status + " (sem certeza)"};
+    }).catch(function(){
+      // CORS ou rede: tenta no-cors só para saber se o host responde.
+      // Resposta opaca NÃO prova que o arquivo existe (página de erro do
+      // MediaFire também responde), então fica inconclusivo.
+      return tentar("no-cors").then(function(){
+        return {estado:"inc", motivo:"host responde, mas o navegador não lê o conteúdo (CORS)"};
+      }).catch(function(){
+        return {estado:"inc", motivo:"sem resposta do host (rede/timeout)"};
+      });
+    });
+  }
+
+  function linha(entrada, resultado, classe, rotulo){
+    var li = document.createElement("li");
+    var titulo = document.createElement("strong");
+    titulo.textContent = entrada.mod;
+    var tag = document.createElement("span");
+    tag.className = "tag " + classe;
+    tag.textContent = rotulo;
+    titulo.appendChild(tag);
+    li.appendChild(titulo);
+    var meta = document.createElement("div");
+    meta.className = "muted";
+    meta.textContent = entrada.origem + " · ID " + entrada.id + " · botão “" + entrada.botao + "” · " + resultado.motivo;
+    li.appendChild(meta);
+    if(entrada.link){
+      var a = document.createElement("a");
+      a.href = entrada.link;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = entrada.link;
+      li.appendChild(a);
+    }
+    return li;
+  }
+
+  var rodando = false;
+
+  function rodar(){
+    if(rodando) return;
+    rodando = true;
+    $("rodar").disabled = true;
+    $("painel-off").hidden = true;
+    $("lista-off").innerHTML = "";
+    $("lista-inc").innerHTML = "";
+    $("resultado").value = "";
+    $("copiado").textContent = "";
+    $("status").textContent = "Buscando os mods…";
+
+    coletar().then(function(dados){
+      var entradas = dados.entradas;
+      var feitos = 0, ok = 0, off = [], inc = [];
+      $("c-total").textContent = entradas.length;
+      $("c-ok").textContent = "0";
+      $("c-off").textContent = "0";
+      $("c-inc").textContent = "0";
+      $("progresso").style.width = "0%";
+      $("status").textContent = "Verificando " + entradas.length + " links de " + dados.totalMods + " mods…";
+
+      var fila = entradas.slice();
+      function trabalhador(){
+        var entrada = fila.shift();
+        if(!entrada) return Promise.resolve();
+        return verificar(entrada).then(function(resultado){
+          feitos++;
+          if(resultado.estado === "ok") ok++;
+          else if(resultado.estado === "off") off.push({entrada:entrada, resultado:resultado});
+          else inc.push({entrada:entrada, resultado:resultado});
+          $("c-ok").textContent = ok;
+          $("c-off").textContent = off.length;
+          $("c-inc").textContent = inc.length;
+          $("progresso").style.width = Math.round(feitos / entradas.length * 100) + "%";
+          $("status").textContent = "Verificando… " + feitos + " de " + entradas.length;
+          return trabalhador();
+        });
+      }
+
+      var trabalhadores = [];
+      for(var i = 0; i < 6; i++) trabalhadores.push(trabalhador());
+
+      return Promise.all(trabalhadores).then(function(){
+        $("status").textContent = "Pronto: " + entradas.length + " links de " + dados.totalMods +
+          " mods — " + ok + " OK, " + off.length + " OFF, " + inc.length + " inconclusivos.";
+        $("painel-off").hidden = false;
+
+        if(!off.length){
+          var li = document.createElement("li");
+          li.textContent = "Nenhum link OFF com evidência. 🎉";
+          $("lista-off").appendChild(li);
+        }
+        off.forEach(function(x){ $("lista-off").appendChild(linha(x.entrada, x.resultado, "off", "OFF")); });
+        inc.forEach(function(x){ $("lista-inc").appendChild(linha(x.entrada, x.resultado, "inc", "INCONCLUSIVO")); });
+
+        var texto = ["Verificação de links — Jogos Mods Global",
+          "Mods: " + dados.totalMods + " · Links: " + entradas.length +
+          " · OK: " + ok + " · OFF: " + off.length + " · Inconclusivos: " + inc.length, ""];
+        texto.push("OFF:");
+        if(!off.length) texto.push("(nenhum)");
+        off.forEach(function(x){
+          texto.push("- " + x.entrada.mod + " (" + x.entrada.origem + " ID " + x.entrada.id +
+            ", botão " + x.entrada.botao + ") — " + x.resultado.motivo + " — " + (x.entrada.link || "(vazio)"));
+        });
+        texto.push("", "INCONCLUSIVOS (conferir na mão):");
+        if(!inc.length) texto.push("(nenhum)");
+        inc.forEach(function(x){
+          texto.push("- " + x.entrada.mod + " (" + x.entrada.origem + " ID " + x.entrada.id +
+            ", botão " + x.entrada.botao + ") — " + x.resultado.motivo + " — " + x.entrada.link);
+        });
+        $("resultado").value = texto.join("\n");
+      });
+    }).catch(function(e){
+      $("status").textContent = "Falhou: " + e.message +
+        " Se a sessão expirou, entre de novo no /admin e recarregue esta página.";
+    }).then(function(){
+      rodando = false;
+      $("rodar").disabled = false;
+    });
+  }
+
+  $("rodar").addEventListener("click", rodar);
+  $("copiar").addEventListener("click", function(){
+    var texto = $("resultado").value;
+    if(!texto){ $("copiado").textContent = "Espere a verificação terminar para copiar."; return; }
+    function feito(){ $("copiado").textContent = "Resultado copiado. ✅"; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(texto).then(feito).catch(function(){
+        $("resultado").select();
+        document.execCommand("copy");
+        feito();
+      });
+    } else {
+      $("resultado").select();
+      document.execCommand("copy");
+      feito();
+    }
+  });
+
+  rodar();
+})();
+</script>
+</body>
+</html>
