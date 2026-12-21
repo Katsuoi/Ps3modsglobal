@@ -1556,7 +1556,7 @@ document.addEventListener("DOMContentLoaded", async function() {
     var destaques = document.getElementById("destaques");
     if (destaques && typeof mods !== "undefined") {
         destaques.innerHTML = "";
-        mods.slice().filter(function(item) { return !window.JMGPlatform || window.JMGPlatform.matches(item); }).sort(function(a, b) { return (Number(downloadCounts[String(b.id)] || 0) - Number(downloadCounts[String(a.id)] || 0)) || (Number(b.id) - Number(a.id)); }).slice(0, 8).forEach(function(mod) {
+        mods.slice().filter(function(item) { return !window.JMGPlatform || window.JMGPlatform.matches(item); }).sort(function(a, b) { return (Number(downloadCounts[String(b.id)] || 0) - Number(downloadCounts[String(a.id)] || 0)) || (Number(b.id) - Number(a.id)); }).slice(0, 9).forEach(function(mod) {
             var img = String(mod.imagem || "").replace("../", "");
             destaques.innerHTML +=
                 '<div class="card-home">' +

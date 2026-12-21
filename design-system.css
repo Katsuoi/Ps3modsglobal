@@ -475,9 +475,29 @@ body{background:radial-gradient(1200px 600px at 80% -10%,rgba(169,145,210,.14),t
  .jmg-platform-switch select{max-width:none}
 }
 
-/* Grid home com respiro: PC 4, celular 2 por linha, sem sobra lateral */
-.cards-home{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:18px!important;align-items:stretch}
+/* Grid home: Destaques 9 (3x3) e Ultimos 6 (3+3), cards compactos com respiro */
+.cards-home{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important;align-items:stretch}
 .cards-home .card-home{display:flex;flex-direction:column;height:100%}
-.cards-home .card-home p{flex:1}
-@media(max-width:1100px){.cards-home{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important}}
-@media(max-width:900px){.cards-home{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px!important}}
+.cards-home .card-home img{height:150px}
+.cards-home .card-home .categoria{padding:7px 10px 0;font-size:8.5px!important}
+.cards-home .card-home h3{font-size:13px!important;line-height:1.35;padding:5px 10px 2px}
+.cards-home .card-home p{flex:1;font-size:11px!important;line-height:1.5;padding:0 10px 6px;-webkit-line-clamp:2}
+.cards-home .card-home .download-count{font-size:11px!important;padding:0 10px;margin:4px 0 7px}
+.cards-home .card-home .download{margin:0 10px 7px;padding:7px 10px;min-height:34px}
+.cards-home .card-home .btn-fav{margin:0 10px 10px;padding:6px 9px;min-height:32px;font-size:11px}
+@media(max-width:900px){
+ .cards-home{gap:12px!important}
+ .cards-home .card-home img{height:104px}
+ .cards-home .card-home .categoria{padding:6px 8px 0}
+ .cards-home .card-home h3{font-size:12px!important;padding:4px 8px 2px}
+ .cards-home .card-home p{font-size:10.5px!important;line-height:1.45;padding:0 8px 5px}
+ .cards-home .card-home .download-count{font-size:10.5px!important;padding:0 8px;margin:3px 0 6px}
+ .cards-home .card-home .download{margin:0 8px 6px;padding:6px 8px;min-height:32px}
+ .cards-home .card-home .btn-fav{margin:0 8px 8px;padding:5px 8px;min-height:30px}
+}
+@media(max-width:480px){
+ .cards-home{gap:9px!important}
+ .cards-home .card-home img{height:86px}
+ .cards-home .card-home h3{font-size:11.5px!important}
+ .cards-home .card-home p{font-size:10px!important}
+}
