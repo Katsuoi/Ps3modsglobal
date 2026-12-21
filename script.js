@@ -79,6 +79,24 @@ function jmgLimparDescricao(value) {
     return text;
 }
 window.jmgLimparDescricao = jmgLimparDescricao;
+
+// Tradução salva (EN) só vale se foi feita da descrição PT atual.
+// O backend grava em translations.en.sourceHash o JSON-fonte
+// {nome,categoria,descricao} em base64 (ver translation/worker.js).
+// Se o PT mudou depois (ex.: links de partes removidos), a tradução
+// velha é ignorada: fica o PT e o idiomas.js retraduz na tela.
+// Sem sourceHash decodificável, mantém o comportamento antigo.
+function jmgTraducaoAtual(mod, translated) {
+    if (!mod || !translated || !translated.sourceHash) return true;
+    try {
+        var bin = atob(String(translated.sourceHash).replace(/-/g, "+").replace(/_/g, "/"));
+        var src = JSON.parse(decodeURIComponent(escape(bin)));
+        var norm = function(v) { return String(v == null ? "" : v).replace(/\s+/g, " ").trim(); };
+        return norm(src.nome) === norm(mod.nome)
+            && norm(src.descricao) === norm(mod.descricao);
+    } catch (e) { return true; }
+}
+window.jmgTraducaoAtual = jmgTraducaoAtual;
 // Nome de exibição canônico da categoria (não altera valor salvo/filtro).
 var JMG_CATEGORIAS_CANONICAS = {
     "construcoes e casas": "Construções e Casas",
@@ -232,12 +250,13 @@ document.addEventListener("DOMContentLoaded", async function() {
         };
         function applyEnglishFields(target, translated) {
             if (!target || !translated || translated.status === "pending") return;
+            if (!jmgTraducaoAtual(target, translated)) return; // PT mudou: tradução velha fora
             // Guarda a categoria cadastrada em português antes de trocar os textos exibidos.
             // Isso mantém links, filtros e contagens independentes do idioma escolhido.
             if (!Object.prototype.hasOwnProperty.call(target, "__categoriaOriginal")) target.__categoriaOriginal = target.categoria || "";
             if (!Array.isArray(target.__categoriasOriginais)) target.__categoriasOriginais = Array.isArray(target.categorias) ? target.categorias.slice() : [];
             ["nome", "categoria", "descricao"].forEach(function(key) {
-                if (typeof translated[key] === "string" && translated[key]) target[key] = translated[key];
+                if (typeof translated[key] === "string" && translated[key]) target[key] = key === "descricao" ? jmgLimparDescricao(translated[key]) : translated[key];
             });
             if (target.categoria && CATEGORY_EN[target.categoria]) target.categoria = CATEGORY_EN[target.categoria];
             if (Array.isArray(target.categorias)) target.categorias = target.categorias.map(function(category) { return CATEGORY_EN[category] || category; });
