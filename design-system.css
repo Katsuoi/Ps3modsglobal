@@ -516,3 +516,116 @@ body{background:radial-gradient(1200px 600px at 80% -10%,rgba(169,145,210,.14),t
 .desc-recolhida{display:-webkit-box;-webkit-line-clamp:6;line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
 .btn-ler-mais{display:inline-block;margin:2px 0 16px;padding:8px 16px;border:1px solid rgba(225,197,140,.5);border-radius:999px;background:rgba(225,197,140,.08);color:#f0d8a7;font-weight:800;font-size:13px;cursor:pointer}
 .btn-ler-mais:hover,.btn-ler-mais:focus-visible{background:rgba(225,197,140,.18)}
+
+/* ===== Fotos completas: contain + fundo desfocado da própria imagem =====
+   A moldura é criada por jmg-image-frame.js. A foto principal nunca é
+   cortada nem deformada; a sobra é preenchida pela mesma foto ampliada,
+   escurecida e desfocada atrás dela. */
+.jmg-img-frame{
+  position:relative;
+  display:block;
+  overflow:hidden;
+  isolation:isolate;
+  line-height:0;
+  background:#080d14;
+}
+.jmg-img-frame::before{
+  content:"";
+  position:absolute;
+  inset:-28px;
+  z-index:0;
+  background-image:var(--jmg-img);
+  background-position:center;
+  background-size:cover;
+  background-repeat:no-repeat;
+  filter:blur(24px) brightness(.52) saturate(.9);
+  transform:scale(1.08);
+  pointer-events:none;
+}
+.jmg-img-frame::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:1;
+  background:linear-gradient(180deg,rgba(4,8,14,.08),rgba(4,8,14,.28));
+  pointer-events:none;
+}
+.jmg-img-frame>img{
+  position:relative;
+  z-index:2;
+  display:block;
+  width:100%;
+  max-width:none;
+  object-fit:contain!important;
+  object-position:center!important;
+  background:transparent!important;
+}
+/* Cards da home, catálogo, categorias e favoritos */
+.card-home>.jmg-img-frame,.card-mod>.jmg-img-frame{width:100%;flex:0 0 auto}
+.card-home>.jmg-img-frame>img,.card-mod>.jmg-img-frame>img{width:100%}
+.mods-library-preview .card-mod>.jmg-img-frame{border-bottom:1px solid rgba(151,169,204,.12)}
+.mods-library-preview .card-mod>.jmg-img-frame>img{height:174px}
+@media(max-width:600px){
+  .mods-library-preview .card-mod>.jmg-img-frame>img{height:clamp(112px,32vw,150px)}
+}
+@media(max-width:360px){
+  .mods-library-preview .card-mod>.jmg-img-frame>img{height:190px}
+}
+/* Não ampliar a foto no hover: isso voltaria a cortar as bordas. */
+.card-home:hover>.jmg-img-frame>img,.card-mod:hover>.jmg-img-frame>img{transform:none!important}
+/* Últimos (layout legado) */
+.ultimo-card>.jmg-img-frame{width:160px;max-width:100%;border-radius:8px}
+.ultimo-card>.jmg-img-frame>img{width:100%;height:100px;border-radius:8px}
+@media(max-width:760px){
+  .ultimo-card>.jmg-img-frame{width:108px;flex:0 0 108px}
+  .ultimo-card>.jmg-img-frame>img{height:86px}
+}
+/* Catálogo em lista */
+.jmg-lista .card-mod>.jmg-img-frame{width:150px;height:100px;flex:0 0 150px}
+.jmg-lista .card-mod>.jmg-img-frame>img{width:100%;height:100%}
+@media(max-width:560px){
+  .jmg-lista .card-mod>.jmg-img-frame{width:104px;height:84px;flex-basis:104px}
+}
+/* Capa da página do mod (catálogo e comunidade) */
+.mod-detail-main>.jmg-img-frame,
+#community-detail .jmg-img-frame:has(>.community-cover){
+  width:100%;
+  height:auto;
+  max-height:340px;
+  aspect-ratio:16/9;
+  margin:0 auto 16px;
+  border:1px solid #29394b;
+  border-radius:10px;
+}
+#community-detail .jmg-img-frame:has(>.community-cover){margin:14px 0 18px}
+.mod-detail-main>.jmg-img-frame>.capa-mod,
+#community-detail .jmg-img-frame>.community-cover{
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+  aspect-ratio:auto!important;
+  margin:0!important;
+  border:0!important;
+  border-radius:10px;
+}
+@media(max-width:560px){
+  .mod-detail-main>.jmg-img-frame,
+  #community-detail .jmg-img-frame:has(>.community-cover){aspect-ratio:16/10}
+}
+/* Galeria em grade (antes/depois do carrossel) */
+.galeria>.jmg-img-frame,.community-gallery>.jmg-img-frame{min-width:0;border-radius:8px}
+.galeria>.jmg-img-frame>img,.community-gallery>.jmg-img-frame>img{width:100%;border-radius:8px}
+/* Galeria com setas e miniaturas */
+.jmg-gal-stage>.jmg-img-frame{width:100%;height:min(62vh,520px);border-radius:12px}
+.jmg-gal-stage>.jmg-img-frame>.jmg-gal-main{width:100%;height:100%;border-radius:12px;cursor:zoom-in}
+.jmg-gal-seta{z-index:3}
+.jmg-gal-thumbs>.jmg-img-frame{width:74px;height:54px;flex:0 0 74px;border-radius:8px;opacity:.55}
+.jmg-gal-thumbs>.jmg-img-frame:has(>img.ativa){opacity:1}
+.jmg-gal-thumbs>.jmg-img-frame>img{width:100%;height:100%;border-radius:8px;opacity:1}
+/* Relacionados */
+.related-mod-card>.jmg-img-frame{width:104px;height:112px;border:1px solid #304257;border-radius:9px}
+.related-mod-card>.jmg-img-frame>img{width:100%;height:100%;border-radius:9px}
+@media(max-width:900px){
+  .related-mod-card>.jmg-img-frame{width:82px;height:100px}
+}
