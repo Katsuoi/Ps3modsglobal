@@ -1503,6 +1503,12 @@ document.addEventListener("DOMContentLoaded", async function() {
         atualizarBotoesFavorito();
     }
 
+    function seloNovoHtml(mod) {
+        var raw = mod.reviewedAt || mod.created_at || mod.createdAt || mod.submittedAt || mod.published_at || "";
+        var t = Date.parse(raw);
+        if (isNaN(t) && Number(mod.id) > 100000000000) t = Number(mod.id);
+        return (t && Date.now() - t < 14*24*60*60*1000 && t <= Date.now()) ? '<span class="selo-novo">Novo</span>' : '';
+    }
     // HOME
     var statMods = document.getElementById("stat-mods");
     if (statMods) statMods.textContent = catalogoMods.length;
@@ -1521,7 +1527,7 @@ document.addEventListener("DOMContentLoaded", async function() {
                 '<div class="card-home">' +
                 '<img src="' + jmgEscapeHtml(img) + '" alt="' + jmgEscapeHtml(mod.nome) + '" loading="lazy" decoding="async" onerror="window.jmgPlaceholderImagem(this)">' +
                 '<span class="categoria">' + jmgEscapeHtml(labelCategoria(mod)) + '</span>' +
-                platformBadgeHtml(mod) +
+                platformBadgeHtml(mod) + seloNovoHtml(mod) +
                 '<h3>' + jmgEscapeHtml(mod.nome) + '</h3>' +
                 '<p>' + jmgEscapeHtml(jmgLimparDescricao(mod.descricao).substring(0, 70)) + '...</p>' +
                 '<span class="download-count" data-download-count data-mod-id="' + jmgEscapeHtml(mod.id) + '">↓ ' + formatarContagemDownloads(downloadCounts[String(mod.id)] || 0) + ' downloads</span>' +
@@ -1536,7 +1542,7 @@ document.addEventListener("DOMContentLoaded", async function() {
     if (ultimos) {
         ultimos.innerHTML = "";
         function dataRecente(mod) {
-            var raw = mod.created_at || mod.createdAt || mod.submittedAt || mod.published_at || "";
+            var raw = mod.reviewedAt || mod.created_at || mod.createdAt || mod.submittedAt || mod.published_at || "";
             var parsed = Date.parse(raw);
             if (!isNaN(parsed)) return parsed;
             var numericId = Number(mod.id) || 0;
@@ -1548,16 +1554,19 @@ document.addEventListener("DOMContentLoaded", async function() {
             var community = !!mod.__community;
             var img = String(mod.imagem || "").replace("../", "");
             var href = community ? "mod-comunidade.html?id=" + encodeURIComponent(mod.id) : "mods/mod.html?id=" + encodeURIComponent(mod.id);
-            var wrap = document.createElement("div"); wrap.className = "ultimo-card";
-            var image = document.createElement("img"); image.onerror = function() { window.jmgPlaceholderImagem(this); }; image.src = img; image.alt = mod.nome || "Mod"; image.loading = "lazy"; image.decoding = "async"; wrap.appendChild(image);
-            var info = document.createElement("div"); info.className = "ultimo-info";
-            var cat = document.createElement("span"); cat.className = "categoria"; cat.textContent = labelCategoria(mod); info.appendChild(cat);
-            if (window.JMGPlatform) info.appendChild(window.JMGPlatform.badgeNode(mod));
-            var title = document.createElement("h3"); title.textContent = mod.nome || "Mod"; info.appendChild(title);
-            var desc = document.createElement("p"); desc.textContent = jmgLimparDescricao(mod.descricao).substring(0,90) + "..."; info.appendChild(desc);
-            var link = document.createElement("a"); link.href = href; link.textContent = "Ler mais →"; info.appendChild(link);
-            wrap.appendChild(info); ultimos.appendChild(wrap);
+            ultimos.innerHTML +=
+                '<div class="card-home">' +
+                '<img src="' + jmgEscapeHtml(img) + '" alt="' + jmgEscapeHtml(mod.nome) + '" loading="lazy" decoding="async" onerror="window.jmgPlaceholderImagem(this)">' +
+                '<span class="categoria">' + jmgEscapeHtml(labelCategoria(mod)) + '</span>' +
+                platformBadgeHtml(mod) + seloNovoHtml(mod) +
+                '<h3>' + jmgEscapeHtml(mod.nome) + '</h3>' +
+                '<p>' + jmgEscapeHtml(jmgLimparDescricao(mod.descricao).substring(0, 70)) + '...</p>' +
+                '<span class="download-count" data-download-count data-mod-id="' + jmgEscapeHtml(mod.id) + '">↓ ' + formatarContagemDownloads(downloadCounts[String(mod.id)] || 0) + ' downloads</span>' +
+                '<a class="download" href="' + href + '">VER MOD</a>' +
+                '<button class="btn-fav" data-fav="' + jmgEscapeHtml(mod.id) + '" onclick="toggleFavorito(' + Number(mod.id) + ')">☆ Favoritar</button>' +
+                '</div>';
         });
+        atualizarBotoesFavorito();
     }
     var elUpdate = document.getElementById("stat-update");
     function parseDataEstatistica(value) {
