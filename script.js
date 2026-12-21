@@ -80,6 +80,28 @@ function jmgLimparDescricao(value) {
 }
 window.jmgLimparDescricao = jmgLimparDescricao;
 
+// Descrição longa na página do mod: recolhida com "Ler mais / Mostrar menos".
+// Só aparece se o texto passar de ~6 linhas; botão traduzido via idiomas.js.
+if (!window.jmgDescricaoRecolhivel) window.jmgDescricaoRecolhivel = function (el) {
+  if (!el || el.dataset.jmgRecolhivel) return;
+  var texto = String(el.textContent || "").trim();
+  if (texto.length < 420) return;
+  el.dataset.jmgRecolhivel = "1";
+  el.classList.add("desc-recolhida");
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "btn-ler-mais";
+  btn.textContent = "Ler mais";
+  btn.setAttribute("aria-expanded", "false");
+  btn.addEventListener("click", function () {
+    var recolhida = el.classList.toggle("desc-recolhida");
+    btn.textContent = recolhida ? "Ler mais" : "Mostrar menos";
+    btn.setAttribute("aria-expanded", recolhida ? "false" : "true");
+  });
+  el.insertAdjacentElement("afterend", btn);
+};
+
+
 // Tradução salva (EN) só vale se foi feita da descrição PT atual.
 // O backend grava em translations.en.sourceHash o JSON-fonte
 // {nome,categoria,descricao} em base64 (ver translation/worker.js).
@@ -1128,7 +1150,7 @@ document.addEventListener("DOMContentLoaded", async function() {
             if (elTitulo) elTitulo.textContent = mod.nome;
             if (elTitulo && window.JMGPlatform) elTitulo.insertAdjacentElement("afterend", window.JMGPlatform.badgeNode(mod));
             var detailUpdatedAt=mod.downloadUpdatedAt?Date.parse(mod.downloadUpdatedAt):0;if(detailUpdatedAt&&Date.now()-detailUpdatedAt<7*24*60*60*1000&&Date.now()>=detailUpdatedAt&&elTitulo){var detailBadge=document.createElement("span");detailBadge.className="badge-mod-atualizado";detailBadge.textContent="ATUALIZADO";detailBadge.title="Link de download atualizado nos últimos 7 dias";elTitulo.insertAdjacentElement("afterend",detailBadge);}
-            if (elDesc) elDesc.textContent = jmgLimparDescricao(mod.descricao);
+            if (elDesc) { elDesc.textContent = jmgLimparDescricao(mod.descricao); window.jmgDescricaoRecolhivel(elDesc); }
             if (elTitulo && !document.getElementById("mod-acoes")) {
                 var acoes = document.createElement("div");
                 acoes.id = "mod-acoes"; acoes.className = "mod-acoes";

@@ -505,3 +505,14 @@ body{background:radial-gradient(1200px 600px at 80% -10%,rgba(169,145,210,.14),t
 /* Selo de plataforma sempre na mesma altura: categoria reserva 2 linhas */
 .cards-home .card-home .categoria{display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.35;min-height:calc(7px + 2*1.35em);box-sizing:border-box}
 @media(max-width:900px){.cards-home .card-home .categoria{min-height:calc(6px + 2*1.35em)}}
+
+/* Descrição dos cards: 2 linhas limpas, sem 3ª linha cortada (flex esticava o <p>) */
+.card-home p,.card-mod p{-webkit-line-clamp:2;line-clamp:2;line-height:1.5;flex:0 0 auto;box-sizing:border-box;min-height:calc(3em + 10px);max-height:calc(3em + 10px)}
+.cards-home .card-home p{flex:0 0 auto;min-height:calc(3em + 6px);max-height:calc(3em + 6px)}
+.card-home .download-count,.card-mod .download-count{margin-top:auto}
+@media(max-width:900px){.cards-home .card-home p{min-height:calc(2*1.45em + 5px);max-height:calc(2*1.45em + 5px)}}
+
+/* Descrição recolhível na página do mod */
+.desc-recolhida{display:-webkit-box;-webkit-line-clamp:6;line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.btn-ler-mais{display:inline-block;margin:2px 0 16px;padding:8px 16px;border:1px solid rgba(225,197,140,.5);border-radius:999px;background:rgba(225,197,140,.08);color:#f0d8a7;font-weight:800;font-size:13px;cursor:pointer}
+.btn-ler-mais:hover,.btn-ler-mais:focus-visible{background:rgba(225,197,140,.18)}

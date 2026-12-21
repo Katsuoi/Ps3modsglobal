@@ -165,6 +165,8 @@
     "Mods em Destaque": "Featured Mods",
     "Últimos Mods": "Latest Mods",
     "VER MOD": "VIEW MOD",
+    "Ler mais": "Read more",
+    "Mostrar menos": "Show less",
     "Ver mod →": "View mod →",
     "NOVO": "NEW",
     "Novo": "New",
