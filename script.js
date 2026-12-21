@@ -58,9 +58,25 @@ function jmgEscapeHtml(value) {
     });
 }
 function jmgLimparDescricao(value) {
-    return String(value == null ? "" : value)
-        .replace(/\s*\[\[JMG_[\s\S]*$/, "")
+    var text = String(value == null ? "" : value)
+        .replace(/\s*\[\[JMG_[\s\S]*$/, "");
+    // Traduções salvas de mods antigos ainda trazem o download em partes
+    // (links .zNN já apagados). Remove só esse trecho, sem tocar no resto
+    // da descrição nem em links normais.
+    // Se houver link de parte, tudo do anúncio "download em X partes"
+    // em diante é resíduo do download antigo: corta dali pro fim.
+    var corte = text.search(/\b(?:download|baix\w*|descarg\w*)[^.!?\n]{0,80}?\b(?:in|em|en)\s+\d+\s+(?:parts?|partes?)\b/i);
+    if (corte >= 0 && /\.z\d{2}\b/i.test(text)) text = text.slice(0, corte);
+    text = text
+        // "Part 6:" / "Parte 7 (extract by this):" colados ou não no link.
+        .replace(/\s*\b(?:part|parte)\s*\d+\s*(?:\([^)]{0,40}\))?\s*:\s*/gi, " ")
+        // URLs de partes do MediaFire (.z01, .z12...) e resíduos de código.
+        .replace(/https?:\/\/[^\s]*?\.z\d{2}\b[^\s]*/gi, " ")
+        .replace(/\b(?=[A-Z0-9]*\d)[A-Z0-9]{8,}\b(?=\s*$)/, "")
+        .replace(/[ \t]{2,}/g, " ")
+        .replace(/\s+([.!?])/g, "$1")
         .trim();
+    return text;
 }
 window.jmgLimparDescricao = jmgLimparDescricao;
 // Nome de exibição canônico da categoria (não altera valor salvo/filtro).
@@ -1093,7 +1109,7 @@ document.addEventListener("DOMContentLoaded", async function() {
             if (elTitulo) elTitulo.textContent = mod.nome;
             if (elTitulo && window.JMGPlatform) elTitulo.insertAdjacentElement("afterend", window.JMGPlatform.badgeNode(mod));
             var detailUpdatedAt=mod.downloadUpdatedAt?Date.parse(mod.downloadUpdatedAt):0;if(detailUpdatedAt&&Date.now()-detailUpdatedAt<7*24*60*60*1000&&Date.now()>=detailUpdatedAt&&elTitulo){var detailBadge=document.createElement("span");detailBadge.className="badge-mod-atualizado";detailBadge.textContent="ATUALIZADO";detailBadge.title="Link de download atualizado nos últimos 7 dias";elTitulo.insertAdjacentElement("afterend",detailBadge);}
-            if (elDesc) elDesc.textContent = mod.descricao;
+            if (elDesc) elDesc.textContent = jmgLimparDescricao(mod.descricao);
             if (elTitulo && !document.getElementById("mod-acoes")) {
                 var acoes = document.createElement("div");
                 acoes.id = "mod-acoes"; acoes.className = "mod-acoes";
@@ -1121,7 +1137,7 @@ document.addEventListener("DOMContentLoaded", async function() {
 
             // SEO dinâmico: cada mod do catálogo recebe metadados próprios.
             (function aplicarSeoDoMod(item) {
-                var description = String(item.descricao || "Mod de Skyrim Legendary Edition para PlayStation 3.").replace(/\s+/g, " ").trim().slice(0, 300);
+                var description = String(jmgLimparDescricao(item.descricao) || "Mod de Skyrim Legendary Edition para PlayStation 3.").replace(/\s+/g, " ").trim().slice(0, 300);
                 var pageUrl = "https://jogosmodsglobal.pages.dev/mods/mod.html?id=" + encodeURIComponent(item.id);
                 document.title = String(item.nome || "Mod") + " para Skyrim PS3 | Jogos Mods Global";
                 function setMeta(selector, attribute, value) {

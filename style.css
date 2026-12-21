@@ -1113,3 +1113,5 @@ footer{
 .jmg-lista .card-mod{display:flex;gap:14px;align-items:center;text-align:left}
 .jmg-lista .card-mod>img{width:150px;height:100px;flex:0 0 150px;object-fit:cover}
 @media(max-width:560px){.jmg-lista .card-mod>img{width:104px;flex-basis:104px;height:84px}}
+/* URLs/palavras longas nunca estouram a tela */
+p,.community-desc,#descricao,.card-mod p,.mod-detalhes-adicionais p{overflow-wrap:anywhere;word-break:break-word}
