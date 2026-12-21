@@ -21,6 +21,16 @@
 #download-sponsored{display:inline-block;margin:14px 8px 0;padding:12px 18px;border:1px solid #52647d;border-radius:9px;color:#c9d7e8;text-decoration:none;font-weight:700}
 #download-sponsored:hover{background:#1c2b3e}
 .download-gate-small{font-size:12px;color:#8291a7!important;margin-top:20px}
+
+#adblock-overlay{position:fixed;inset:0;z-index:999999;display:grid;place-items:center;padding:20px;background:rgba(5,6,10,.92);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#adblock-overlay[hidden]{display:none}
+.adblock-card{width:min(100%,480px);padding:30px 26px;border:1px solid #b78e58;border-radius:20px;background:linear-gradient(150deg,#221c14,#12131a);text-align:center;box-shadow:0 24px 80px #000c;color:#edf3fb}
+.adblock-card .adblock-icon{font-size:44px;line-height:1}
+.adblock-card h2{font-size:clamp(22px,5vw,28px);margin:14px 0 10px;color:#f1dcae}
+.adblock-card p{color:#c9d7e8;line-height:1.65;margin:0 0 14px}
+.adblock-steps{text-align:left;margin:0 auto 20px;max-width:360px;color:#aebbd0;line-height:1.7;font-size:14px}
+#adblock-reload{display:block;width:100%;padding:15px 20px;border:0;border-radius:10px;background:linear-gradient(135deg,#f1dcae,#b78e58);color:#17130e;font-size:16px;font-weight:800;cursor:pointer}
+.adblock-pix{display:block;margin-top:12px;padding:13px 20px;border:1px solid #b78e58;border-radius:10px;color:#e1c58c;text-decoration:none;font-weight:700}
 </style>
 <script>(function(s){s.dataset.zone='12491425';s.onload=function(){window.__jmgAd.loaded++};s.onerror=function(){window.__jmgAd.failed++};s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script></head>
 <body>
@@ -37,14 +47,21 @@
 
 <a href="apoiar.html" style="display:block;text-align:center;padding:12px 18px;border:1px solid #b78e58;border-radius:9px;color:#e1c58c;text-decoration:none;font-weight:700">❤️ Apoiar PIX</a>
 </div>
-<div id="adblock-notice" hidden style="margin-top:16px;padding:14px;border:1px solid #b78e58;border-radius:12px;background:#211a12;text-align:left">
-<p style="margin:0 0 8px;color:#f1dcae;font-weight:800">💛 Bloqueador de anúncios detectado</p>
-<p style="margin:0 0 12px;font-size:14px">Os anúncios leves desta tela ajudam a manter o site no ar. Se puder, desative o bloqueador aqui — seu download <strong>não</strong> fica travado de qualquer forma.</p>
-<a href="apoiar.html" style="display:inline-block;padding:10px 16px;border-radius:9px;background:linear-gradient(135deg,#f1dcae,#b78e58);color:#17130e;text-decoration:none;font-weight:800">❤️ Apoiar PIX</a>
-<button id="adblock-dismiss" type="button" style="margin-left:8px;padding:10px 14px;border:1px solid #52647d;border-radius:9px;background:transparent;color:#c9d7e8;font-weight:700;cursor:pointer">Agora não</button>
-</div>
 <p class="download-gate-small" style="text-align:center">O download libera automaticamente ao fim da contagem.</p>
 </section></div></main>
+<div id="adblock-overlay" hidden role="alertdialog" aria-modal="true" aria-labelledby="adblock-title">
+<div class="adblock-card">
+<div class="adblock-icon" aria-hidden="true">🛡️</div>
+<h2 id="adblock-title">Bloqueador de anúncios detectado</h2>
+<p>Os anúncios leves desta tela ajudam a manter o Jogos Mods Global no ar e trazer mais mods. Para continuar para o download, desative o bloqueador de anúncios neste site.</p>
+<div class="adblock-steps">
+<div>1 · Desative o bloqueador de anúncios neste site</div>
+<div>2 · Recarregue a página para liberar o download</div>
+</div>
+<button id="adblock-reload" type="button">✅ Já desativei, recarregar</button>
+<a class="adblock-pix" href="apoiar.html">❤️ Apoiar PIX</a>
+</div>
+</div>
 <script src="mods-api-config.js?v=20261221-leva9"></script>
 <script>
 (function(){
@@ -116,35 +133,53 @@
 </script>
 <script>
 (function(){
-  // Aviso gentil anti-bloqueador. Dois sinais:
+  // Overlay anti-bloqueador (pedido do Zyrt): bloqueia a tela de download
+  // até desativar o bloqueador e recarregar. Sem botão de dispensar.
+  // Dois sinais de detecção:
   // 1) elemento isca com classes típicas de anúncio escondido/removido;
   // 2) scripts do Monetag bloqueados na rede (Brave Shields faz isso sem
   //    esconder a isca): erro de carregamento ou timeout sem nenhum carregar.
-  // Sem travar nem atrasar o download.
-  try{ if(sessionStorage.getItem("jmg-adblock-dismiss")==="1") return; }catch(e){}
+  // Se um anúncio carregar atrasado (rede lenta), o overlay sai sozinho.
   var bait=document.createElement("div");
   bait.className="adsbox ad-banner adsbygoogle pub_300x250 text-ad banner_ad";
   bait.style.cssText="position:absolute;left:-9999px;top:-9999px;width:300px;height:250px;pointer-events:none";
   bait.setAttribute("aria-hidden","true");
   document.body.appendChild(bait);
   var shown=false;
+  function hide(){
+    var overlay=document.getElementById("adblock-overlay");
+    if(overlay) overlay.hidden=true;
+    document.body.style.overflow="";
+    var main=document.querySelector("main");
+    if(main){ main.removeAttribute("inert"); main.removeAttribute("aria-hidden"); }
+    shown=false;
+  }
   function show(){
     if(shown) return; shown=true;
-    var notice=document.getElementById("adblock-notice");
-    if(notice) notice.hidden=false;
-    var dismiss=document.getElementById("adblock-dismiss");
-    if(dismiss) dismiss.addEventListener("click",function(){
-      if(notice) notice.hidden=true;
-      try{ sessionStorage.setItem("jmg-adblock-dismiss","1"); }catch(e){}
-    });
-    // Se um anúncio carregar atrasado (rede lenta), recolhe o aviso.
+    var overlay=document.getElementById("adblock-overlay");
+    if(!overlay) return;
+    overlay.hidden=false;
+    document.body.style.overflow="hidden";
+    var main=document.querySelector("main");
+    if(main){ main.setAttribute("inert",""); main.setAttribute("aria-hidden","true"); }
+    var reload=document.getElementById("adblock-reload");
+    if(reload){
+      reload.addEventListener("click",function(){ location.reload(); });
+      try{ reload.focus(); }catch(e){}
+    }
+    // Sem saída fácil: clicar fora ou apertar Esc não fecha o overlay.
+    overlay.addEventListener("click",function(event){ event.stopPropagation(); });
+    document.addEventListener("keydown",function(event){
+      if(shown && event.key==="Escape") event.preventDefault();
+    },true);
+    // Se um anúncio carregar atrasado (rede lenta), libera a tela.
     var watch=setInterval(function(){
       if(window.__jmgAd&&window.__jmgAd.loaded>0){
-        if(notice) notice.hidden=true;
+        hide();
         clearInterval(watch);
       }
     },1000);
-    setTimeout(function(){clearInterval(watch);},15000);
+    setTimeout(function(){clearInterval(watch);},30000);
   }
   setTimeout(function(){
     var baitBlocked=false;
@@ -153,10 +188,10 @@
       baitBlocked=!document.body.contains(bait)||bait.offsetHeight===0||cs.display==="none"||cs.visibility==="hidden";
     }catch(e){ baitBlocked=true; }
     if(bait.parentNode) bait.parentNode.removeChild(bait);
-    if(baitBlocked) show();
+    if(baitBlocked && !(window.__jmgAd&&window.__jmgAd.loaded>0)) show();
   },2500);
   // Rede: se em 4,5s nenhum script do Monetag carregou (erro ou timeout),
-  // é bloqueio de rede (ex.: Brave) ou rede muito lenta — aviso gentil.
+  // é bloqueio de rede (ex.: Brave) — overlay bloqueando a tela.
   setTimeout(function(){
     var ad=window.__jmgAd||{loaded:0,failed:0};
     if(ad.loaded===0) show();
@@ -165,6 +200,6 @@
 </script>
 <script src="site-gate.js?v=20261221-leva9" defer></script>
 
-<script src="/idiomas.js?v=20261221-desc2" defer></script>
+<script src="/idiomas.js?v=20261221-adblock-overlay" defer></script>
 </body>
 </html>
