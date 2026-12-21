@@ -1544,7 +1544,7 @@ document.addEventListener("DOMContentLoaded", async function() {
             var date = String(mod.data || "").match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
             return date ? new Date(Number(date[3]),Number(date[2])-1,Number(date[1])).getTime() : 0;
         }
-        catalogoMods.slice().sort(function(a,b) { return dataRecente(b)-dataRecente(a) || Number(b.id)-Number(a.id); }).slice(0,3).forEach(function(mod) {
+        catalogoMods.slice().sort(function(a,b) { return dataRecente(b)-dataRecente(a) || Number(b.id)-Number(a.id); }).slice(0,6).forEach(function(mod) {
             var community = !!mod.__community;
             var img = String(mod.imagem || "").replace("../", "");
             var href = community ? "mod-comunidade.html?id=" + encodeURIComponent(mod.id) : "mods/mod.html?id=" + encodeURIComponent(mod.id);
