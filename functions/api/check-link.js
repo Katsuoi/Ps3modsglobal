@@ -78,10 +78,31 @@ function isMediaFireError(url) {
     /error\.php/i.test(url.pathname);
 }
 
+
+async function checkMediaFire(url, raw) {
+  const m = url.pathname.match(/\/file\/([a-z0-9]+)/i);
+  if (!m) return null;
+  const api = "https://www.mediafire.com/api/1.5/file/get_info.php?quick_key=" +
+    encodeURIComponent(m[1]) + "&response_format=json";
+  const res = await fetchWithTimeout(api, { headers: { "User-Agent": UA } });
+  if (!res.ok) return null;
+  const data = await res.json().catch(() => null);
+  const r = data && data.response;
+  if (!r) return null;
+  if (r.file_info) return { url: raw, estado: "ok", motivo: "MediaFire confirma o arquivo (" + (r.file_info.filename || "") + ")" };
+  if (r.result === "Error")
+    return { url: raw, estado: "off", motivo: "MediaFire: arquivo inexistente/apagado" };
+  return null;
+}
+
 async function checkOne(raw) {
   const url = parseAllowed(raw);
   if (!url) return { url: raw, estado: "inc", motivo: "host não permitido para verificação" };
   try {
+    if (/mediafire\.com$/i.test(url.hostname)) {
+      const viaApi = await checkMediaFire(url, raw).catch(() => null);
+      if (viaApi) return viaApi;
+    }
     // GET leve (Range) para enxergar página de erro do MediaFire, que
     // responde 200 com "Invalid or Deleted File" em alguns casos.
     const { res, finalUrl, escaped, tooMany } = await follow(url, "GET");
