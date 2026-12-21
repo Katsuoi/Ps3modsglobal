@@ -1106,3 +1106,10 @@ footer{
  body.tem-sticky-dl{padding-bottom:84px}
  body.tem-sticky-dl #btn-topo{bottom:92px}
 }
+#jmg-view-toggle{display:flex;gap:8px;margin-top:12px}
+#jmg-view-toggle button{border:1px solid #344055;background:#101722;color:#c4ceda;border-radius:8px;padding:8px 14px;cursor:pointer}
+#jmg-view-toggle button.ativo{border-color:var(--jmg-accent);color:var(--jmg-accent);font-weight:800}
+#lista-mods.jmg-lista,#todos-mods.jmg-lista{grid-template-columns:1fr!important}
+.jmg-lista .card-mod{display:flex;gap:14px;align-items:center;text-align:left}
+.jmg-lista .card-mod>img{width:150px;height:100px;flex:0 0 150px;object-fit:cover}
+@media(max-width:560px){.jmg-lista .card-mod>img{width:104px;flex-basis:104px;height:84px}}

@@ -1790,3 +1790,38 @@ document.addEventListener("DOMContentLoaded", async function() {
   },500);
  }catch(e){}
 })();
+
+// Catálogo: grade/lista + contador por categoria
+(function(){
+ try{
+  var lista=document.getElementById("lista-mods")||document.getElementById("todos-mods");
+  if(!lista) return;
+  function aplicarView(v){ lista.classList.toggle("jmg-lista",v==="lista");
+    document.querySelectorAll("#jmg-view-toggle button").forEach(function(b){b.classList.toggle("ativo",b.dataset.view===v)});
+    try{localStorage.setItem("jmg-view",v)}catch(e){} }
+  var tries=0, iv=setInterval(function(){ tries++;
+    var box=document.getElementById("busca-avancada");
+    if(box&&!document.getElementById("jmg-view-toggle")){
+      var t=document.createElement("div"); t.id="jmg-view-toggle";
+      t.innerHTML='<button type="button" data-view="grade">▦ Grade</button><button type="button" data-view="lista">☰ Lista</button>';
+      t.querySelectorAll("button").forEach(function(b){b.onclick=function(){aplicarView(b.dataset.view)}});
+      box.appendChild(t); aplicarView(localStorage.getItem("jmg-view")||"grade");
+    }
+    var sel=document.getElementById("ba-cat");
+    if(sel&&sel.options.length>1&&!sel.dataset.jmgCounts){
+      sel.dataset.jmgCounts="1";
+      var base=(typeof mods!=="undefined"&&Array.isArray(mods))?mods.slice():[];
+      fetch((window.PS3MODS_API_URL||"")+"/api/mods").then(function(r){return r.json()}).then(function(d){
+        var all=base.concat(Array.isArray(d.items)?d.items:[]);
+        Array.from(sel.options).forEach(function(opt){
+          if(!opt.value){ opt.textContent=opt.textContent+" ("+all.length+")"; return; }
+          var n=all.filter(function(m){ return [m.categoria].concat(m.categorias||[]).some(function(c){
+            return String(c||"").toLowerCase()===opt.value.toLowerCase(); }); }).length;
+          if(n) opt.textContent=opt.textContent+" ("+n+")";
+        });
+      }).catch(function(){});
+    }
+    if(tries>30) clearInterval(iv);
+  },500);
+ }catch(e){}
+})();
