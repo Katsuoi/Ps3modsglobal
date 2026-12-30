@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Teste anti-bloqueador v3 | Jogos Mods Global</title>
+<script>window.__jmgAd={loaded:0,failed:0};(function(s){s.dataset.zone='12318802';s.onload=function(){window.__jmgAd.loaded++};s.onerror=function(){window.__jmgAd.failed++};s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b0d13;color:#edf3fb;padding:18px}
+main{max-width:640px;margin:0 auto}h1{font-size:22px;color:#f1dcae}p,li{color:#c9d7e8;line-height:1.55}
+.aviso{border:1px solid #b78e58;border-radius:14px;padding:13px 15px;background:#17130e;color:#f1dcae}
+.painel{border:1px solid #33415c;border-radius:14px;padding:14px;background:#10141f;margin:14px 0}
+.painel div{margin:6px 0;font-size:15px}.ok{color:#7ddba3;font-weight:700}.no{color:#ff9a8a;font-weight:700}.wait{color:#f1dcae;font-weight:700}
+#continuar{display:block;width:100%;padding:15px;border:0;border-radius:10px;background:linear-gradient(135deg,#f1dcae,#b78e58);color:#17130e;font-size:16px;font-weight:800;cursor:pointer}
+#continuar[disabled]{opacity:.45;cursor:default}
+#log{font-size:13px;color:#aebbd0;padding-left:18px}#log li{margin:3px 0}
+#adblock-overlay{position:fixed;inset:0;z-index:999999;display:grid;place-items:center;padding:20px;background:rgba(5,6,10,.92)}
+#adblock-overlay[hidden]{display:none}
+.adblock-card{width:min(100%,460px);padding:28px 24px;border:1px solid #b78e58;border-radius:20px;background:#17130e;text-align:center}
+.adblock-card h2{color:#f1dcae}.adblock-card button{display:block;width:100%;margin-top:10px;padding:14px;border:0;border-radius:10px;background:linear-gradient(135deg,#f1dcae,#b78e58);color:#17130e;font-weight:800;cursor:pointer}
+.adblock-card button.secundario{background:transparent;border:1px solid #b78e58;color:#e1c58c}
+</style>
+<script>(function(s){s.dataset.zone='12491425';s.onload=function(){window.__jmgAd.loaded++};s.onerror=function(){window.__jmgAd.failed++};s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+</head>
+<body>
+<main id="conteudo-teste">
+<h1>🛡️ Teste do anti-bloqueador — v3 (anúncio real)</h1>
+<p class="aviso"><b>Página de teste isolada.</b> A tela de download real não foi mexida. Aqui rodam as mesmas tags da tela de download, com a lógica nova: prova é anúncio <b>visível</b> na sessão (varredura de descendentes e shadow DOM aberto, inclusive contêiner altura 0), fechar não apaga a prova, isca só como apoio e guarda mantendo no máximo 1 anúncio visível.</p>
+<div class="painel" id="painel">
+<div>Contagem: <span id="st-tempo" class="wait">7s</span></div>
+<div>Scripts da Monetag: <span id="st-script" class="wait">aguardando…</span></div>
+<div>Anúncio visível na sessão: <span id="st-visivel" class="wait">procurando…</span></div>
+<div>Isca cosmética: <span id="st-isca" class="wait">aguardando…</span></div>
+<div>Veredito modo seguro: <span id="st-seguro" class="wait">aguardando fim da contagem</span></div>
+<div>Veredito modo rigoroso: <span id="st-rigoroso" class="wait">aguardando fim da contagem</span></div>
+</div>
+<button id="continuar" type="button" disabled>Aguarde 7 segundos…</button>
+<p>Teste no Brave com Shields ligado e desligado, fechando o anúncio cedo e também sem anúncio na visita. Se o modo seguro acusar bloqueador, aparece o overlay igual ao da tela real (com um botão extra só aqui no teste pra fechar e ler o diagnóstico).</p>
+<h2 style="color:#f1dcae;font-size:17px">Registro</h2>
+<ul id="log"></ul>
+</main>
+<div id="adblock-overlay" hidden role="alertdialog" aria-modal="true">
+<div class="adblock-card">
+<div style="font-size:42px">🛡️</div>
+<h2>Bloqueador de anúncios detectado</h2>
+<p>Nenhum script de anúncio carregou. Na tela real, o download ficaria travado aqui até desativar o bloqueador e recarregar.</p>
+<button id="overlay-reload" type="button">✅ Já desativei, recarregar</button>
+<button id="overlay-fechar-teste" type="button" class="secundario">Fechar overlay (só neste teste)</button>
+</div>
+</div>
+<script>
+(function(){
+"use strict";
+// Lógica v3 (mesma decisão do teste simulado aprovado)
+function decidir(s, modo) {
+  if (s.anuncioVisivelNaSessao) return { bloqueia: false, motivo: "anúncio visível na sessão" };
+  if (!s.scriptCarregou) return { bloqueia: true, motivo: "nenhum script da Monetag carregou" };
+  if (modo === "seguro") return { bloqueia: false, motivo: "script carregou, sem anúncio = sem anúncio na visita (não trava)" };
+  var sinais = 1;
+  if (s.redeBloqueada) sinais++;
+  if (s.iscaEscondida) sinais++;
+  return sinais >= 2
+    ? { bloqueia: true, motivo: "dois ou mais sinais ao mesmo tempo" }
+    : { bloqueia: false, motivo: "um sinal só" };
+}
+
+var logEl=document.getElementById("log");
+function log(msg){var li=document.createElement("li");li.textContent=new Date().toLocaleTimeString("pt-BR")+" — "+msg;logEl.appendChild(li);}
+
+// Nós próprios da página: nunca contam como anúncio nem são removidos.
+var proprios=new Set();
+["conteudo-teste","adblock-overlay"].forEach(function(id){var el=document.getElementById(id);if(el)proprios.add(el);});
+document.querySelectorAll("script,style,link,meta,title").forEach(function(el){proprios.add(el);});
+
+var provaVisivel=false, iscaEscondida=null, vereditoDado=false;
+
+function visivel(el){
+  try{
+    var st=getComputedStyle(el);
+    if(st.display==="none"||st.visibility==="hidden"||Number(st.opacity)===0)return false;
+    var r=el.getBoundingClientRect();
+    return r.width>=100&&r.height>=30;
+  }catch(e){return false;}
+}
+// Unidade de anúncio: iframe/img/video/link visível, ou elemento visível com
+// texto próprio, dentro de nó injetado. Varre descendentes e shadow aberto;
+// o pai pode ter altura 0 — quem conta é a unidade visível lá dentro.
+function coletarUnidades(raiz){
+  var achadas=[];
+  function andar(no){
+    var filhos=no.children?Array.prototype.slice.call(no.children):[];
+    filhos.forEach(function(el){
+      var tag=(el.tagName||"").toLowerCase();
+      var candidato=(tag==="iframe"||tag==="img"||tag==="video"||tag==="a")||
+        (el.childElementCount===0&&(el.textContent||"").trim().length>=4);
+      if(candidato&&visivel(el))achadas.push(el);
+      if(el.shadowRoot)andar(el.shadowRoot);
+      andar(el);
+    });
+  }
+  andar(raiz);
+  return achadas;
+}
+function raizesInjetadas(){
+  return Array.prototype.slice.call(document.body.children).filter(function(el){
+    return !proprios.has(el)&&el.id!=="isca-teste";
+  });
+}
+// Prova registrada ANTES do corte; guarda mantém no máximo 1 anúncio visível,
+// removendo raízes injetadas excedentes que contenham unidade visível.
+function varrer(){
+  var comAnuncio=[];
+  raizesInjetadas().forEach(function(raiz){
+    var unidades=coletarUnidades(raiz);
+    if(unidades.length)comAnuncio.push({raiz:raiz,unidades:unidades.length});
+  });
+  var total=comAnuncio.reduce(function(n,c){return n+c.unidades;},0);
+  if(total>0&&!provaVisivel){
+    provaVisivel=true;
+    log("Anúncio visível registrado como prova da sessão ("+total+" unidade(s) na varredura).");
+    atualizarPainel();
+  }
+  for(var i=1;i<comAnuncio.length;i++){
+    comAnuncio[i].raiz.remove();
+    log("Guarda removeu anúncio excedente — ficou 1 visível.");
+  }
+  return total;
+}
+new MutationObserver(function(){varrer();}).observe(document.body,{childList:true,subtree:true});
+
+// Isca cosmética: sinal de apoio, nunca decide sozinha.
+var bait=document.createElement("div");
+bait.id="isca-teste";
+bait.className="adsbox ad-banner adsbygoogle pub_300x250 text-ad banner_ad";
+bait.style.cssText="position:absolute;left:-9999px;top:-9999px;width:300px;height:250px;pointer-events:none";
+bait.setAttribute("aria-hidden","true");
+document.body.appendChild(bait);
+setTimeout(function(){
+  try{
+    var cs=getComputedStyle(bait);
+    iscaEscondida=!document.body.contains(bait)||bait.offsetHeight===0||cs.display==="none"||cs.visibility==="hidden";
+  }catch(e){iscaEscondida=true;}
+  if(bait.parentNode)bait.parentNode.removeChild(bait);
+  log("Isca cosmética: "+(iscaEscondida?"escondida/removida (apoio)":"intacta")+".");
+  atualizarPainel();
+},2500);
+
+function sinais(){
+  var ad=window.__jmgAd||{loaded:0,failed:0};
+  return {
+    anuncioVisivelNaSessao:provaVisivel,
+    scriptCarregou:ad.loaded>0,
+    redeBloqueada:ad.failed>0,
+    iscaEscondida:!!iscaEscondida
+  };
+}
+function atualizarPainel(){
+  var ad=window.__jmgAd||{loaded:0,failed:0};
+  var stScript=document.getElementById("st-script");
+  stScript.textContent=ad.loaded+" carregado(s), "+ad.failed+" com erro";
+  stScript.className=ad.loaded>0?"ok":(ad.failed>0?"no":"wait");
+  var stVis=document.getElementById("st-visivel");
+  stVis.textContent=provaVisivel?"sim — prova registrada (fechar não apaga)":"ainda não";
+  stVis.className=provaVisivel?"ok":"wait";
+  var stIsca=document.getElementById("st-isca");
+  if(iscaEscondida!==null){
+    stIsca.textContent=iscaEscondida?"escondida (só apoio)":"intacta";
+    stIsca.className=iscaEscondida?"no":"ok";
+  }
+}
+
+// Limpeza de overlay branco estranho nascido no clique, sem tocar nos próprios.
+function limparOverlaysEstranhos(){
+  var removidos=0;
+  raizesInjetadas().forEach(function(el){
+    try{
+      var st=getComputedStyle(el),r=el.getBoundingClientRect();
+      var telaCheia=(st.position==="fixed"||st.position==="absolute")&&
+        r.width>=window.innerWidth*0.9&&r.height>=window.innerHeight*0.9;
+      if(telaCheia&&coletarUnidades(el).length===0){el.remove();removidos++;}
+    }catch(e){}
+  });
+  if(removidos)log("Limpeza removeu "+removidos+" overlay(s) branco(s) estranho(s) após o clique.");
+  return removidos;
+}
+
+var btn=document.getElementById("continuar");
+btn.addEventListener("click",function(){
+  log("Clique em Continuar (teste) — download liberaria aqui.");
+  setTimeout(limparOverlaysEstranhos,300);
+  setTimeout(limparOverlaysEstranhos,1200);
+});
+document.getElementById("overlay-reload").addEventListener("click",function(){location.reload();});
+document.getElementById("overlay-fechar-teste").addEventListener("click",function(){
+  document.getElementById("adblock-overlay").hidden=true;
+  document.body.style.overflow="";
+  log("Overlay fechado pelo botão só-do-teste pra ler o diagnóstico.");
+});
+
+function mostrarOverlay(){
+  var overlay=document.getElementById("adblock-overlay");
+  overlay.hidden=false;
+  document.body.style.overflow="hidden";
+  log("Overlay anti-bloqueador exibido (modo seguro acusou bloqueador).");
+  // Se um script carregar atrasado, o overlay sai sozinho.
+  var watch=setInterval(function(){
+    if(window.__jmgAd&&window.__jmgAd.loaded>0){
+      overlay.hidden=true;document.body.style.overflow="";
+      log("Script carregou atrasado — overlay removido sozinho.");
+      clearInterval(watch);
+    }
+  },1000);
+  setTimeout(function(){clearInterval(watch);},30000);
+}
+
+// Procura durante os 7 segundos, sem segurar o botão além do combinado.
+var inicio=Date.now();
+var relogio=setInterval(function(){
+  varrer();atualizarPainel();
+  var restante=Math.max(0,7-Math.floor((Date.now()-inicio)/1000));
+  document.getElementById("st-tempo").textContent=restante+"s";
+  if(Date.now()-inicio>=7000&&!vereditoDado){
+    vereditoDado=true;
+    clearInterval(relogio);
+    var s=sinais();
+    var seguro=decidir(s,"seguro"),rigoroso=decidir(s,"rigoroso");
+    var elS=document.getElementById("st-seguro"),elR=document.getElementById("st-rigoroso");
+    elS.textContent=(seguro.bloqueia?"🚫 Bloqueia — ":"✅ Libera — ")+seguro.motivo;
+    elS.className=seguro.bloqueia?"no":"ok";
+    elR.textContent=(rigoroso.bloqueia?"🚫 Bloqueia — ":"✅ Libera — ")+rigoroso.motivo;
+    elR.className=rigoroso.bloqueia?"no":"ok";
+    log("Veredito seguro: "+(seguro.bloqueia?"bloqueia":"libera")+" ("+seguro.motivo+").");
+    log("Veredito rigoroso: "+(rigoroso.bloqueia?"bloqueia":"libera")+" ("+rigoroso.motivo+").");
+    if(seguro.bloqueia){
+      btn.disabled=true;btn.textContent="Bloqueado pelo anti-bloqueador (teste)";
+      mostrarOverlay();
+    }else{
+      btn.disabled=false;btn.textContent="Continuar (teste — não baixa nada)";
+    }
+    atualizarPainel();
+  }
+},250);
+log("Teste iniciado: tags reais carregando, varredura ativa durante os 7 segundos.");
+atualizarPainel();
+})();
+</script>
+</body>
+</html>
