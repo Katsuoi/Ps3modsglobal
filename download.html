@@ -117,85 +117,209 @@
     }
     window.location.assign(target.href);
   });
+  function liberarDownload(){
+    status.textContent="Pronto! O link original do download está liberado.";
+    button.href=target.href;
+    button.textContent="CONTINUAR PARA O DOWNLOAD";
+    button.removeAttribute("aria-disabled");
+    if(typeof window.__jmgEsconderOverlayBloqueio==="function")window.__jmgEsconderOverlayBloqueio();
+  }
   var timer=setInterval(function(){
     left--;
-    seconds.textContent=left;
-    bar.style.width=((total-left)/total*100)+"%";
-    if(left<=0){
-      clearInterval(timer);
-      status.textContent="Pronto! O link original do download está liberado.";
-      button.href=target.href;
-      button.textContent="CONTINUAR PARA O DOWNLOAD";
-      button.removeAttribute("aria-disabled");
+    if(left>0){
+      seconds.textContent=left;
+      bar.style.width=((total-left)/total*100)+"%";
+      return;
     }
+    seconds.textContent=0;
+    bar.style.width="100%";
+    // Anti-bloqueador v3: o botão só libera se o veredito (modo seguro)
+    // não acusar bloqueador; se um script carregar atrasado, libera sozinho.
+    var bloqueado=typeof window.__jmgBloqueioDownload==="function"&&window.__jmgBloqueioDownload();
+    if(!bloqueado){
+      clearInterval(timer);
+      liberarDownload();
+      return;
+    }
+    status.textContent="Bloqueador de anúncios detectado. Desative o bloqueador neste site e recarregue para liberar o download.";
+    button.textContent="DOWNLOAD BLOQUEADO";
+    if(typeof window.__jmgMostrarOverlayBloqueio==="function")window.__jmgMostrarOverlayBloqueio();
   },1000);
 })();
 </script>
 <script>
 (function(){
-  // Overlay anti-bloqueador (pedido do Zyrt): bloqueia a tela de download
-  // até desativar o bloqueador e recarregar. Sem botão de dispensar.
-  // Dois sinais de detecção:
-  // 1) elemento isca com classes típicas de anúncio escondido/removido;
-  // 2) scripts do Monetag bloqueados na rede (Brave Shields faz isso sem
-  //    esconder a isca): erro de carregamento ou timeout sem nenhum carregar.
-  // Se um anúncio carregar atrasado (rede lenta), o overlay sai sozinho.
+  // Anti-bloqueador v3 (testado na página isolada e aprovado pelo Zyrt em
+  // 30/12/2026): só nesta tela, overlay em tela cheia sem botão de pular.
+  // Modo seguro: só acusa bloqueador quando NENHUM script da Monetag
+  // carregou. Script carregado sem anúncio exibido passa como visita sem
+  // anúncio (no-fill), para não travar quem está sem bloqueador quando a
+  // Monetag não serve anúncio — em troca, Brave Shields com script
+  // carregado e anúncio barrado também passa (limite conhecido).
+  // Prova que vale: anúncio visível na sessão (varredura de descendentes e
+  // shadow DOM aberto, inclusive contêiner altura 0); fechar o anúncio não
+  // apaga a prova. Isca cosmética é só apoio, nunca decide sozinha.
+  // Guarda mantém no máximo 1 anúncio visível e limpa overlay branco
+  // estranho após o clique em continuar, sem tocar nos nós do site.
+  function decidir(s){
+    if(s.anuncioVisivelNaSessao) return {bloqueia:false};
+    if(!s.scriptCarregou) return {bloqueia:true};
+    return {bloqueia:false};
+  }
+
+  // Nós próprios da página: nunca contam como anúncio nem são removidos.
+  // site-gate.js (senha do catálogo) e idiomas.js injetam nós no body
+  // depois deste script; eles são excluídos pela classe em raizesInjetadas().
+  var proprios=new Set();
+  var mainEl=document.querySelector("main"); if(mainEl) proprios.add(mainEl);
+  var overlayEl=document.getElementById("adblock-overlay"); if(overlayEl) proprios.add(overlayEl);
+  document.querySelectorAll("script,style,link,meta,title").forEach(function(el){proprios.add(el);});
+
+  var provaVisivel=false, iscaEscondida=null;
+
+  function visivel(el){
+    try{
+      var st=getComputedStyle(el);
+      if(st.display==="none"||st.visibility==="hidden"||Number(st.opacity)===0) return false;
+      var r=el.getBoundingClientRect();
+      return r.width>=100&&r.height>=30;
+    }catch(e){ return false; }
+  }
+  // Unidade de anúncio: iframe/img/video/link visível, ou elemento visível
+  // com texto próprio, dentro de nó injetado. Varre descendentes e shadow
+  // aberto; o pai pode ter altura 0 — quem conta é a unidade visível dentro.
+  function coletarUnidades(raiz){
+    var achadas=[];
+    function andar(no){
+      var filhos=no.children?Array.prototype.slice.call(no.children):[];
+      filhos.forEach(function(el){
+        var tag=(el.tagName||"").toLowerCase();
+        var candidato=(tag==="iframe"||tag==="img"||tag==="video"||tag==="a")||
+          (el.childElementCount===0&&(el.textContent||"").trim().length>=4);
+        if(candidato&&visivel(el)) achadas.push(el);
+        if(el.shadowRoot) andar(el.shadowRoot);
+        andar(el);
+      });
+    }
+    andar(raiz);
+    return achadas;
+  }
+  function raizesInjetadas(){
+    return Array.prototype.slice.call(document.body.children).filter(function(el){
+      if(proprios.has(el)||el.id==="isca-download") return false;
+      if(el.classList&&(el.classList.contains("ps3mg-gate-overlay")||el.classList.contains("jmg-language-wrap"))) return false;
+      return true;
+    });
+  }
+  // Prova registrada ANTES do corte; guarda mantém no máximo 1 anúncio
+  // visível, removendo raízes injetadas excedentes com unidade visível.
+  function varrer(){
+    var comAnuncio=[];
+    raizesInjetadas().forEach(function(raiz){
+      var unidades=coletarUnidades(raiz);
+      if(unidades.length) comAnuncio.push(raiz);
+    });
+    if(comAnuncio.length&&!provaVisivel) provaVisivel=true;
+    for(var i=1;i<comAnuncio.length;i++) comAnuncio[i].remove();
+  }
+  new MutationObserver(function(){varrer();}).observe(document.body,{childList:true,subtree:true});
+
+  // Isca cosmética: sinal de apoio, nunca decide sozinha.
   var bait=document.createElement("div");
+  bait.id="isca-download";
   bait.className="adsbox ad-banner adsbygoogle pub_300x250 text-ad banner_ad";
   bait.style.cssText="position:absolute;left:-9999px;top:-9999px;width:300px;height:250px;pointer-events:none";
   bait.setAttribute("aria-hidden","true");
   document.body.appendChild(bait);
+  setTimeout(function(){
+    try{
+      var cs=getComputedStyle(bait);
+      iscaEscondida=!document.body.contains(bait)||bait.offsetHeight===0||cs.display==="none"||cs.visibility==="hidden";
+    }catch(e){ iscaEscondida=true; }
+    if(bait.parentNode) bait.parentNode.removeChild(bait);
+  },2500);
+
+  function sinais(){
+    var ad=window.__jmgAd||{loaded:0,failed:0};
+    return {
+      anuncioVisivelNaSessao:provaVisivel,
+      scriptCarregou:ad.loaded>0,
+      redeBloqueada:ad.failed>0,
+      iscaEscondida:!!iscaEscondida
+    };
+  }
+  function bloqueadoAgora(){
+    varrer();
+    return decidir(sinais()).bloqueia;
+  }
+
   var shown=false;
   function hide(){
-    var overlay=document.getElementById("adblock-overlay");
-    if(overlay) overlay.hidden=true;
+    if(overlayEl) overlayEl.hidden=true;
     document.body.style.overflow="";
-    var main=document.querySelector("main");
-    if(main){ main.removeAttribute("inert"); main.removeAttribute("aria-hidden"); }
+    if(mainEl){ mainEl.removeAttribute("inert"); mainEl.removeAttribute("aria-hidden"); }
     shown=false;
   }
   function show(){
-    if(shown) return; shown=true;
-    var overlay=document.getElementById("adblock-overlay");
-    if(!overlay) return;
-    overlay.hidden=false;
+    if(shown||!overlayEl) return; shown=true;
+    overlayEl.hidden=false;
     document.body.style.overflow="hidden";
-    var main=document.querySelector("main");
-    if(main){ main.setAttribute("inert",""); main.setAttribute("aria-hidden","true"); }
+    if(mainEl){ mainEl.setAttribute("inert",""); mainEl.setAttribute("aria-hidden","true"); }
     var reload=document.getElementById("adblock-reload");
-    if(reload){
-      reload.addEventListener("click",function(){ location.reload(); });
-      try{ reload.focus(); }catch(e){}
-    }
-    // Sem saída fácil: clicar fora ou apertar Esc não fecha o overlay.
-    overlay.addEventListener("click",function(event){ event.stopPropagation(); });
-    document.addEventListener("keydown",function(event){
-      if(shown && event.key==="Escape") event.preventDefault();
-    },true);
-    // Se um anúncio carregar atrasado (rede lenta), libera a tela.
+    if(reload){ try{ reload.focus(); }catch(e){} }
+    // Se um script carregar atrasado (rede lenta), o overlay sai sozinho.
     var watch=setInterval(function(){
-      if(window.__jmgAd&&window.__jmgAd.loaded>0){
+      if(!bloqueadoAgora()){
         hide();
         clearInterval(watch);
       }
     },1000);
     setTimeout(function(){clearInterval(watch);},30000);
   }
-  setTimeout(function(){
-    var baitBlocked=false;
-    try{
-      var cs=window.getComputedStyle(bait);
-      baitBlocked=!document.body.contains(bait)||bait.offsetHeight===0||cs.display==="none"||cs.visibility==="hidden";
-    }catch(e){ baitBlocked=true; }
-    if(bait.parentNode) bait.parentNode.removeChild(bait);
-    if(baitBlocked && !(window.__jmgAd&&window.__jmgAd.loaded>0)) show();
-  },2500);
-  // Rede: se em 4,5s nenhum script do Monetag carregou (erro ou timeout),
-  // é bloqueio de rede (ex.: Brave) — overlay bloqueando a tela.
-  setTimeout(function(){
-    var ad=window.__jmgAd||{loaded:0,failed:0};
-    if(ad.loaded===0) show();
-  },4500);
+  var reloadBtn=document.getElementById("adblock-reload");
+  if(reloadBtn) reloadBtn.addEventListener("click",function(){ location.reload(); });
+  // Sem saída fácil: clicar fora ou apertar Esc não fecha o overlay.
+  if(overlayEl) overlayEl.addEventListener("click",function(event){ event.stopPropagation(); });
+  document.addEventListener("keydown",function(event){
+    if(shown&&event.key==="Escape") event.preventDefault();
+  },true);
+
+  // Limpeza de overlay branco estranho nascido no clique, sem tocar nos
+  // nós próprios nem em anúncio visível de verdade.
+  function limparOverlaysEstranhos(){
+    raizesInjetadas().forEach(function(el){
+      try{
+        var st=getComputedStyle(el), r=el.getBoundingClientRect();
+        var telaCheia=(st.position==="fixed"||st.position==="absolute")&&
+          r.width>=window.innerWidth*0.9&&r.height>=window.innerHeight*0.9;
+        if(telaCheia&&coletarUnidades(el).length===0) el.remove();
+      }catch(e){}
+    });
+  }
+  var continueBtn=document.getElementById("download-continue");
+  if(continueBtn) continueBtn.addEventListener("click",function(){
+    setTimeout(limparOverlaysEstranhos,300);
+    setTimeout(limparOverlaysEstranhos,1200);
+  });
+  document.addEventListener("visibilitychange",function(){
+    if(document.hidden) limparOverlaysEstranhos();
+  });
+
+  // A contagem consulta o veredito antes de liberar o botão.
+  window.__jmgBloqueioDownload=bloqueadoAgora;
+  window.__jmgMostrarOverlayBloqueio=show;
+  window.__jmgEsconderOverlayBloqueio=hide;
+
+  // Veredito ao fim da contagem de 7 segundos, procurando durante a espera
+  // sem segurar o botão além do combinado.
+  var inicio=Date.now();
+  var relogio=setInterval(function(){
+    varrer();
+    if(Date.now()-inicio>=7000){
+      clearInterval(relogio);
+      if(bloqueadoAgora()) show();
+    }
+  },250);
 })();
 </script>
 <script src="site-gate.js?v=20261221-leva9" defer></script>
