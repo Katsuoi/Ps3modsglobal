@@ -1044,7 +1044,7 @@ html,body{width:100%;margin:0;padding:0}
  <div class="progress"><div class="bar" id="badgeBar" style="width:0%"></div></div></div>
  <div id="badgeCats"></div>
  <div class="panel"><h3>Como funciona</h3>
-  <p class="muted" style="margin:0">Um teste de outra conta verificada confirma o mod e libera os likes. Marcos de likes dão insígnia e ticket do bot pra quem enviou: 25 likes +1, 50 +1, 100 +2, 250 +3. Ranking semanal: 1º 5, 2º 3, 3º 1 ticket. Mensal: só o 1º sobe vídeos por ticket e depois a insígnia, até 12 níveis.</p></div>
+  <p class="muted" style="margin:0">Um teste de outra conta verificada confirma o mod e libera os likes. Marcos de likes dão insígnia e ticket do bot pra quem enviou, entregue automático quando bate o marco: 25 likes +1, 50 +1, 100 +2, 250 +3. Ranking semanal: 1º 5, 2º 3, 3º 1 ticket, creditado automático no fechamento. Mensal: só o 1º sobe vídeos por ticket e depois a insígnia, até 12 níveis.</p></div>
 </div>
 
 <!-- BOT -->
@@ -1100,7 +1100,7 @@ html,body{width:100%;margin:0;padding:0}
    <button class="admStat" onclick="admGo('pessoas')"><span class="lab">Membros</span><b id="admStMembers">–</b></button>
    <button class="admStat alert" onclick="admGo('mensagens')"><span class="lab">Denúncias abertas</span><b id="admStReports">–</b></button>
    <button class="admStat alert" onclick="admGo('mensagens')"><span class="lab">Mensagens não lidas</span><b id="admStMsgs">–</b></button>
-   <button class="admStat" onclick="admGo('comunidade')"><span class="lab">Prêmios pendentes</span><b id="admStPrizes">–</b></button>
+   <button class="admStat" onclick="admGo('comunidade')"><span class="lab">Prêmios entregues</span><b id="admStPrizes">–</b></button>
   </div>
   <div class="panel"><div class="admPanelHead"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></span><h3>Precisa de ação</h3></div>
    <div id="admTodo"></div>
@@ -1160,7 +1160,7 @@ html,body{width:100%;margin:0;padding:0}
   <div class="panel"><div class="admPanelHead"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M7 5H4a3 3 0 0 0 3.4 3M17 5h3a3 3 0 0 1-3.4 3M12 14v3M8.5 20h7M12 17v3"/></svg></span><h3>Rankings</h3></div>
    <div class="admRankWrap" id="admRank"></div>
   </div>
-  <div class="panel"><div class="admPanelHead"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6Z"/><path d="M13 5v2M13 11v2M13 17v2"/></svg></span><h3>Prêmios pra entregar</h3><span class="count" id="admCntPrizes">–</span></div>
+  <div class="panel"><div class="admPanelHead"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6Z"/><path d="M13 5v2M13 11v2M13 17v2"/></svg></span><h3>Prêmios entregues automático</h3><span class="count" id="admCntPrizes">–</span></div>
    <div id="admPrizes"></div>
   </div>
   <div class="panel"><div class="admPanelHead"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="5.5"/><path d="m8.8 13.5-2 7 5.2-2.8 5.2 2.8-2-7"/></svg></span><h3>Insígnias manuais</h3></div>
@@ -1687,12 +1687,14 @@ function earnBadge(idx,who){
  if(who===ME){if(!BADGES[idx].on){BADGES[idx].on=true;renderBadges()}}
  else{var m=memberOf(who);if(m)m.badges=(m.badges||0)+1}
 }
-function queuePrize(who,tickets,what,key){
+function awardPrize(who,tickets,what,key){
  if(!tickets||awardedKeys[key])return false;
- if(ADM.prizes.some(function(p){return p.key===key}))return false;
+ if(ADM.prizes.some(function(p){return p.key===key&&!p.undone}))return false;
+ var m=memberOf(who);if(!m)return false;
  awardedKeys[key]=true;
- ADM.prizes.unshift({who:who,tickets:tickets,what:tickets+(tickets===1?" ticket":" tickets")+" — "+what,key:key,done:false});
- renderPrizes();renderAdminCounts();
+ m.tickets=(m.tickets||0)+tickets;
+ ADM.prizes.unshift({who:who,tickets:tickets,what:tickets+(tickets===1?" ticket":" tickets")+" — "+what,key:key,done:true,auto:true,undone:false,when:new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})});
+ renderPrizes();renderMembers();renderAdminCounts();syncProfile();
  return true;
 }
 function checkLikeMilestones(m){
@@ -1703,8 +1705,8 @@ function checkLikeMilestones(m){
   if(m.likes>=ms[0]&&!m.awarded[ms[0]]){
    m.awarded[ms[0]]=true;
    earnBadge(ms[2],who);
-   if(ms[1])queuePrize(who,ms[1],"marco de "+ms[0]+" likes em "+m.n,"like:"+who+":"+m.n+":"+ms[0]);
-   toast("Marco alcançado: "+ms[0]+" likes em "+m.n+(ms[1]?" — prêmio de "+ms[1]+" ticket(s) esperando entrega no painel.":" — insígnia conquistada."));
+   if(ms[1])awardPrize(who,ms[1],"marco de "+ms[0]+" likes em "+m.n,"like:"+who+":"+m.n+":"+ms[0]);
+   toast("🎉 Marco alcançado: "+ms[0]+" likes em "+m.n+(ms[1]?" — +"+ms[1]+" ticket(s) entregue automático na conta de "+who+".":" — insígnia conquistada."));
   }
  });
  checkRareDragon(who);
@@ -1735,10 +1737,10 @@ function closeWeek(){
  var key="semana:"+(rankClosed.week=(rankClosed.week||0)+1);
  var prizes=[5,3,1],n=0;
  ranks.semanal.slice(0,3).forEach(function(r,i){
-  if(queuePrize(r[0],prizes[i],(i+1)+"º lugar no ranking semanal",key+":"+r[0]))n++;
+  if(awardPrize(r[0],prizes[i],(i+1)+"º lugar no ranking semanal",key+":"+r[0]))n++;
   earnBadge(7,r[0]);
  });
- toast(n?"Semana fechada: "+n+" prêmio(s) de ranking esperando entrega no painel.":"Semana fechada sem prêmio novo (ranking vazio ou já premiado).");
+ toast(n?"🎉 Semana fechada: "+n+" prêmio(s) de ranking entregue(s) automático nas contas.":"Semana fechada sem prêmio novo (ranking vazio ou já premiado).");
  renderAdmin();
 }
 function closeMonth(){
@@ -1753,8 +1755,9 @@ function closeMonth(){
  if(m.videosPerTicket<9)m.videosPerTicket=Math.min(9,m.videosPerTicket+3);
  else m.monthlyLevel=Math.min(12,(m.monthlyLevel||0)+1);
  earnBadge(8,who);if(m.monthlyLevel>=12)earnBadge(11,who);
- checkRareDragon(who);syncProfile();
- toast("Mês fechado: "+who+" em 1º — agora "+m.videosPerTicket+" vídeos por ticket"+(m.monthlyLevel?" e insígnia mensal nível "+m.monthlyLevel:"")+".");
+ ADM.prizes.unshift({who:who,tickets:0,what:"1º lugar no ranking mensal — "+m.videosPerTicket+" vídeos por ticket"+(m.monthlyLevel?" · insígnia mensal nível "+m.monthlyLevel:""),key:key+":"+who,done:true,auto:true,undone:false,when:new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})});
+ checkRareDragon(who);syncProfile();renderPrizes();renderAdminCounts();
+ toast("🎉 Mês fechado: "+who+" em 1º — prêmio entregue automático: agora "+m.videosPerTicket+" vídeos por ticket"+(m.monthlyLevel?" e insígnia mensal nível "+m.monthlyLevel:"")+".");
  renderAdmin();
 }
 function syncProfile(){
@@ -1865,7 +1868,7 @@ function admCounts(){
   reports:ADM.reports.filter(function(r){return r.open}).length,
   msgs:ADM.msgs.filter(function(m){return m.unread&&!m.done}).length,
   msgsOpen:ADM.msgs.filter(function(m){return !m.done}).length,
-  prizes:ADM.prizes.filter(function(p){return !p.done}).length,
+  prizes:ADM.prizes.filter(function(p){return p.done&&!p.undone}).length,
   dup:ADM.dup.filter(function(d){return d.open}).length};
 }
 function renderAdminCounts(){
@@ -1878,8 +1881,8 @@ function renderAdminCounts(){
  $("admStPrizes").textContent=c.prizes;
  $("admBadgeMods").textContent=c.pending+c.wait+c.dup;
  $("admBadgeMsgs").textContent=c.msgs+c.reports;
- $("admBadgeCom").textContent=c.prizes;
- var total=c.pending+c.wait+c.dup+c.msgsOpen+c.reports+c.prizes;
+ $("admBadgeCom").textContent=0;
+ var total=c.pending+c.wait+c.dup+c.msgsOpen+c.reports;
  var hs=$("admHeadSummary");
  if(hs)hs.textContent=total?total+" pendência"+(total>1?"s":"")+" esperando você":"Tudo em dia por aqui";
  [["admCntPending",c.pending],["admCntWait",c.wait],["admCntDup",c.dup],
@@ -1893,7 +1896,6 @@ function renderAdminCounts(){
   ["mods","Resolver possíveis duplicados",c.dup,"copy"],
   ["mensagens","Responder mensagens de suporte",c.msgsOpen,"msg"],
   ["mensagens","Resolver denúncias abertas",c.reports,"flag"],
-  ["comunidade","Entregar prêmios de ticket",c.prizes,"ticket"]
  ].filter(function(t){return t[2]>0});
  $("admTodo").innerHTML=todo.length?todo.map(function(t){
   return '<button class="admTodo" onclick="admGo(\''+t[0]+'\')"><span class="admTodoIc">'+ADM_IC[t[3]]+'</span>'+t[1]+'<span class="n">'+t[2]+'</span><span class="chev">›</span></button>'}).join("")
@@ -2226,41 +2228,25 @@ function admReopenReport(i){if(!admGuard())return;ADM.reports[i].open=true;ADM.r
 function admResolveReport(i){if(!admGuard())return;ADM.reports[i].open=false;renderReports();renderAdminCounts();toast("Denúncia resolvida .")}
 function admDeleteComment(i){if(!admGuard())return;ADM.reports[i].open=false;ADM.reports[i].deleted=true;renderReports();renderAdminCounts();toast("Comentário apagado e denúncia resolvida.")}
 function renderPrizes(){
- var done=ADM.prizes.map(function(p,i){return {p:p,i:i}}).filter(function(x){return x.p.done});
- var doneHtml=done.length?'<p class="admSub" style="margin-top:14px">Entregues (registrado)</p>'+done.map(function(x){
-  return '<div class="admLine"><span class="admAvatar dark">'+x.p.who.replace("","").charAt(0).toUpperCase()+'</span>'+
-  '<span class="admLineMain"><span class="admLineName"><span class="nm">'+x.p.who+'</span><span class="tag green">ENTREGUE</span></span>'+
-  '<span class="admLineSub">'+x.p.what+'</span></span>'+
-  '<button class="admAct" style="flex:none;padding:9px 13px" onclick="admUndoPrize('+x.i+')">Desfazer</button></div>'}).join(""):"";
- $("admPrizes").innerHTML=(ADM.prizes.filter(function(p){return !p.done}).length?ADM.prizes.map(function(p,i){
-  if(p.done)return "";
-  return '<div class="admLine"><span class="admAvatar dark">'+p.who.replace("","").charAt(0).toUpperCase()+'</span>'+
-  '<span class="admLineMain"><span class="admLineName"><span class="nm">'+p.who+'</span></span>'+
-  '<span class="admLineSub">'+p.what+'</span></span>'+
-  '<button class="admAct gold" style="flex:none;padding:9px 14px" onclick="admDeliverPrize('+i+')">Entregar</button></div>'}).join("")
-  :'<p class="admEmpty">Nenhum prêmio esperando. 🎉</p>')+doneHtml;
+ var hist=ADM.prizes.filter(function(p){return p.done});
+ $("admPrizes").innerHTML=hist.length?hist.map(function(p){
+  var i=ADM.prizes.indexOf(p);
+  return '<div class="admLine"><span class="admAvatar dark">'+p.who.charAt(0).toUpperCase()+'</span>'+
+  '<span class="admLineMain"><span class="admLineName"><span class="nm">'+p.who+'</span><span class="tag '+(p.undone?"red":"green")+'">'+(p.undone?"DESFEITO":"AUTOMÁTICO")+'</span></span>'+
+  '<span class="admLineSub wrap">'+p.what+(p.when?" · "+p.when:"")+'</span></span>'+
+  (p.undone?"":'<button class="admAct" style="flex:none;padding:9px 13px" onclick="admUndoPrize('+i+')" title="Correção do admin">Desfazer</button>')+'</div>'}).join("")
+  :'<p class="admEmpty">Nenhum prêmio entregue ainda. Quando um marco ou ranking for alcançado, o prêmio cai automático na conta e aparece aqui.</p>';
 }
 function admUndoPrize(i){
- var p=ADM.prizes[i];if(!p||!p.done)return;
- admAsk("Desfazer entrega?","Voltar “"+p.what+"” de "+p.who+" pra pendente e tirar os tickets entregues.",function(){
-  p.done=false;
-  var m=ADM.members.filter(function(x){return x.name===p.who})[0];
-  var n=p.tickets||parseInt((p.what.match(/(\d+) tickets?/)||[])[1]||"0",10);
-  if(m&&n)m.tickets=Math.max(0,m.tickets-n);
-  renderPrizes();renderMembers();renderAdminCounts();syncProfile();
-  toast("Entrega desfeita : "+p.what+" de "+p.who+" voltou pra pendente.");
- });
-}
-
-function admDeliverPrize(i){
  if(!admGuard())return;
- var p=ADM.prizes[i];if(!p||p.done){toast("Esse prêmio já foi entregue.");return}
- p.done=true;
- var m=ADM.members.filter(function(x){return x.name===p.who})[0];
- var n=p.tickets||parseInt((p.what.match(/(\d+) tickets?/)||[])[1]||"0",10);
- if(m&&n)m.tickets+=n;
- renderPrizes();renderMembers();renderAdminCounts();syncProfile();
- toast("Prêmio entregue : "+p.what+" pra "+p.who+".");
+ var p=ADM.prizes[i];if(!p||!p.done||p.undone)return;
+ admAsk("Desfazer prêmio automático?","Correção do admin: tirar \u201c"+p.what+"\u201d de "+p.who+" e registrar como desfeito no histórico.",function(){
+  p.undone=true;
+  var m=ADM.members.filter(function(x){return x.name===p.who})[0];
+  if(m&&p.tickets)m.tickets=Math.max(0,m.tickets-p.tickets);
+  renderPrizes();renderMembers();renderAdminCounts();syncProfile();
+  toast("Prêmio desfeito (correção do admin): "+p.what+" de "+p.who+".");
+ });
 }
 function renderManual(){
  $("admManual").innerHTML=ADM.manual.length?ADM.manual.map(function(x,i){
