@@ -795,6 +795,105 @@ html,body{width:100%;margin:0;padding:0}
 .loadBox{grid-column:1/-1;text-align:center;padding:34px 18px;color:var(--muted);border:1px dashed var(--line);border-radius:16px}
 .loadBox b{color:var(--text);display:block;margin-bottom:6px;font-size:16px}
 .loadBox button{margin-top:12px;background:#d9b45b;color:#201503;border:0;border-radius:999px;padding:10px 18px;font-weight:900;cursor:pointer}
+
+/* ===== v26: RPG + correções (sobre a v25, largura total mantida) ===== */
+:root{--accent:#d9a94f;--accent2:#f2d488}
+body[data-accent="roxo"]{--accent:#9b6bff;--accent2:#c4a6ff;--gold:#9b6bff;--gold2:#c4a6ff;--gold3:#6d28a8;--goldline:#9b6bff59}
+body[data-accent="azul"]{--accent:#4fa8d9;--accent2:#a6d8f2;--gold:#4fa8d9;--gold2:#a6d8f2;--gold3:#2c6ea8;--goldline:#4fa8d959}
+.skel{border:1px solid var(--line);border-radius:17px;overflow:hidden;background:var(--card)}
+.skel .skImg{height:124px;background:linear-gradient(100deg,#ffffff08 40%,#ffffff1c 50%,#ffffff08 60%);background-size:200% 100%;animation:sk 1.2s infinite}
+.skel .skLine{height:12px;margin:12px;border-radius:6px;background:#ffffff14}
+@keyframes sk{from{background-position:180% 0}to{background-position:-20% 0}}
+.cacheBar{margin:12px 18px 0;padding:10px 13px;border:1px solid var(--goldline);border-radius:13px;background:#d9b45b14;font-size:12.5px;color:var(--muted);display:flex;gap:10px;align-items:center;justify-content:space-between}
+.cacheBar button{flex:none}
+.rar{position:absolute;z-index:2;left:8px;bottom:8px;font-size:9px;font-weight:950;letter-spacing:.07em;padding:3.5px 8px;border-radius:999px;background:#000c;border:1px solid #ffffff33;color:#cfd2dc}
+.rar.raro{color:#8ec9ff;border-color:#4fa8d988}.rar.epico{color:#c4a6ff;border-color:#9b6bff99}
+.rar.lendario{color:#ffe9b0;border-color:var(--gold);box-shadow:0 0 12px #d9b45b66}
+.card.raro{border-color:#4fa8d955}.card.epico{border-color:#9b6bff77;box-shadow:0 14px 30px #0008,0 0 18px #7a3cff33}
+.card.lendario{border-color:var(--gold);box-shadow:0 14px 30px #0008,0 0 22px #d9b45b55}
+.homeStrip{margin:16px 18px 0;display:grid;gap:11px}
+.stripCard{border:1px solid var(--goldline);border-radius:17px;padding:14px 15px;background:linear-gradient(160deg,#221c30,#14121e);cursor:pointer;text-align:left;color:var(--text);width:100%;font-family:inherit}
+.stripCard b{font-size:15px}.stripCard small{color:var(--muted);display:block;margin-top:3px;line-height:1.45}
+.stripCard .xpTag{float:right;color:var(--gold2);font-weight:950;font-size:12px}
+.missionRow{display:flex;gap:11px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.missionRow:last-child{border-bottom:0}
+.missionRow .mi{flex:1;min-width:0}.missionRow .mi b{font-size:14px;display:block}
+.missionRow .mi small{color:var(--muted)}
+.missionRow .rew{color:var(--gold2);font-weight:950;white-space:nowrap;font-size:12.5px}
+.missionRow.done{opacity:.65}.missionRow .check{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--goldline);display:grid;place-items:center;flex:none;color:var(--green);font-weight:950}
+.queueBar{margin:14px 18px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.queueBar .qCount{font-weight:950;color:var(--gold2);font-size:13px;margin-right:auto}
+.queueBar select{background:#0008;border:1px solid var(--line);color:var(--text);border-radius:11px;padding:9px 10px;font-family:inherit;font-weight:750}
+.doubleTag{display:inline-block;background:linear-gradient(145deg,#7a3cff,#4b1d9e);color:#fff;font-size:10px;font-weight:950;letter-spacing:.05em;padding:4px 9px;border-radius:999px;margin:10px 14px 0}
+.waitAge{padding:8px 14px 0;color:var(--muted);font-size:12px}
+.emptyCTA{text-align:center;padding:22px 18px;border:1.5px dashed var(--goldline);border-radius:18px;margin:16px 18px;color:var(--muted);line-height:1.55}
+.emptyCTA b{color:var(--text);display:block;font-size:16px;margin-bottom:5px}
+.emptyCTA .btnGold{margin-top:12px}
+.galThumbs{display:flex;gap:9px;overflow-x:auto;padding:12px 18px 2px;scrollbar-width:none}
+.galThumbs::-webkit-scrollbar{display:none}
+.galThumbs button{flex:none;width:86px;height:64px;border-radius:13px;overflow:hidden;border:1.5px solid var(--line);padding:0;cursor:pointer;background:var(--card2)}
+.galThumbs button.on{border-color:var(--gold)}
+.galThumbs img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+#lightbox{position:absolute;inset:0;background:#000e;z-index:60;display:none;flex-direction:column}
+#lightbox.open{display:flex}
+#lightbox .lbTop{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 14px) 16px 10px}
+#lightbox .lbTop b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lbImg{flex:1;min-height:0;width:100%;object-fit:contain}
+.lbNav{display:flex;justify-content:space-between;align-items:center;padding:12px 16px calc(env(safe-area-inset-bottom) + 16px)}
+.lbNav button{width:48px;height:48px;border-radius:50%;border:1px solid var(--goldline);background:#ffffff10;color:var(--text);font-size:22px;cursor:pointer}
+.milestoneBar{margin-top:10px}
+.ficha{margin:14px 18px 0;border-radius:19px;padding:17px;border:1px solid var(--goldline);background:radial-gradient(340px 180px at 90% 0%,#7a3cff33,transparent 65%),linear-gradient(160deg,#221c30,#14121e);box-shadow:0 16px 36px #0009}
+.fichaTop{display:flex;gap:14px;align-items:center}
+.lvlBadge{width:72px;height:72px;flex:none;border-radius:50%;display:grid;place-items:center;text-align:center;border:2px solid var(--gold);background:radial-gradient(circle at 35% 30%,#2b2138,#120e1e);box-shadow:0 0 24px #d9b45b44}
+.lvlBadge b{font-size:26px;line-height:1;color:var(--gold2)}.lvlBadge small{font-size:8.5px;letter-spacing:.12em;color:var(--muted);font-weight:900}
+.fichaTop h3{margin:0;font-size:19px}.fichaTop .cls{color:var(--gold2);font-weight:900;font-size:13px}
+.fichaTop small{color:var(--muted);display:block;margin-top:2px}
+.xpBar{height:13px;background:#ffffff1a;border-radius:99px;overflow:hidden;margin-top:14px;border:1px solid var(--line)}
+.xpFill{height:100%;background:linear-gradient(90deg,#7a3cff,var(--gold),var(--gold2));border-radius:99px;transition:width .6s}
+.xpLab{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:6px}
+.attrGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:14px}
+.attr{background:#0007;border:1px solid var(--line);border-radius:13px;padding:10px 6px;text-align:center;min-width:0}
+.attr b{font-size:17px;display:block}.attr span{color:var(--muted);font-size:10px;line-height:1.25;display:block}
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:10px;align-items:end;margin:16px 18px 0}
+.pod{border:1px solid var(--line);border-radius:17px;padding:14px 8px;text-align:center;background:linear-gradient(170deg,var(--card2),var(--card));min-width:0}
+.pod.p1{border-color:var(--gold);padding-top:22px;padding-bottom:20px;box-shadow:0 0 26px #d9b45b44}
+.pod .crown{font-size:22px}.pod b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
+.pod small{color:var(--muted);font-size:11px;display:block;line-height:1.4}
+.pod .prize{margin-top:5px}
+.myPos{position:sticky;bottom:8px;margin:12px 18px 0;padding:12px 15px;border-radius:15px;border:1px solid var(--gold);background:#1c1628f2;font-size:13.5px;box-shadow:0 14px 34px #000c;z-index:5}
+.countdown{margin:12px 18px 0;color:var(--muted);font-size:13px;text-align:center}
+.countdown b{color:var(--gold2)}
+.honestTag{display:inline-block;background:#7a3cff2b;border:1px solid #9b6bff77;color:#c4a6ff;font-size:10px;font-weight:900;letter-spacing:.05em;padding:4px 9px;border-radius:999px}
+.leagueRow{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid var(--line)}
+.leagueRow:last-child{border-bottom:0}.leagueRow .lg{flex:1;min-width:0}
+.leagueRow small{color:var(--muted);display:block}
+.notifRow{display:flex;gap:11px;padding:12px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.notifRow:last-child{border-bottom:0}.notifRow .ni{flex:1;min-width:0}
+.notifRow small{color:var(--muted);display:block;margin-top:2px}
+.notifRow.unread b{color:var(--gold2)}
+.setRow{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.setRow:last-child{border-bottom:0}.setRow .si{flex:1;min-width:0}
+.setRow small{color:var(--muted);display:block;margin-top:2px;line-height:1.45}
+.setRow select{background:#0008;border:1px solid var(--line);color:var(--text);border-radius:11px;padding:10px;font-family:inherit;font-weight:750}
+.switchBtn{width:54px;height:31px;border-radius:999px;border:1px solid var(--line);background:#ffffff14;position:relative;cursor:pointer;flex:none;padding:0}
+.switchBtn:after{content:"";position:absolute;top:3px;left:3px;width:23px;height:23px;border-radius:50%;background:#8f8d9c;transition:.2s}
+.switchBtn.on{background:linear-gradient(145deg,var(--gold2),var(--gold))}
+.switchBtn.on:after{left:26px;background:#201503}
+.entryWrap{padding:calc(env(safe-area-inset-top) + 34px) 20px 30px;max-width:560px;margin:0 auto;width:100%}
+.entryWrap .logoImg{width:84px;height:84px;display:block;margin:0 auto}
+.entryWrap h1{text-align:center;margin:16px 0 4px;font-size:28px}
+.entryWrap .sub{text-align:center;color:var(--muted);line-height:1.55;margin:0 0 22px}
+#celebrate{position:absolute;inset:0;z-index:70;display:none;place-items:center;background:#000a;backdrop-filter:blur(4px)}
+#celebrate.open{display:grid}
+#celebrate .celCard{text-align:center;padding:30px 34px;border-radius:24px;border:1.5px solid var(--gold);background:radial-gradient(300px 200px at 50% 0%,#d9b45b3d,transparent 70%),linear-gradient(170deg,#241d36,#14121e);box-shadow:0 0 60px #d9b45b66;animation:celPop .45s cubic-bezier(.2,1.6,.4,1);max-width:86%}
+@keyframes celPop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+#celebrate .celIco{font-size:52px}#celebrate h2{margin:8px 0 4px;font-size:24px}
+#celebrate p{color:var(--muted);margin:0 0 16px;line-height:1.5}
+.quase{display:block;color:var(--gold2);font-size:11px;font-weight:900;margin-top:3px}
+.tabCount{background:linear-gradient(145deg,var(--gold2),var(--gold));color:#201503;border-radius:999px;font-size:10.5px;font-weight:950;padding:1.5px 7px;margin-left:5px;vertical-align:2px}
+.codeBox{font-family:ui-monospace,monospace;font-size:19px;letter-spacing:.14em;text-align:center;padding:15px;border:1.5px dashed var(--goldline);border-radius:15px;background:#0008;margin:12px 0;word-break:break-all}
+@media(min-width:900px){.grid{grid-template-columns:repeat(4,1fr)}.catGrid{grid-template-columns:repeat(4,1fr)}
+ .homeStrip{grid-template-columns:1fr 1fr}.attrGrid{grid-template-columns:repeat(4,1fr)}}
 </style></head><body><div id="app">
 <main id="main">
 <!-- INÍCIO -->
@@ -963,7 +1062,7 @@ html,body{width:100%;margin:0;padding:0}
 <!-- PERFIL -->
 <div class="screen" id="perfil">
  <div class="titleRow"><h1 class="title">Meu Perfil</h1>
-  <button class="iconBtn" style="margin-left:auto" aria-label="Configurações" onclick="toast('Configurações : idioma, plataforma e notificações.')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.06-.4.1-.8.1-1.2Z"/></svg></button>
+  <button class="iconBtn" style="margin-left:auto" aria-label="Configurações" onclick="go('config')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.06-.4.1-.8.1-1.2Z"/></svg></button>
  </div>
  <div class="profileCard">
   <div class="profileTop">
@@ -1024,8 +1123,8 @@ html,body{width:100%;margin:0;padding:0}
    <button class="menuRow" onclick="go('ranking')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M7 6H4a3 3 0 0 0 3 5M17 6h3a3 3 0 0 1-3 5"/></svg>Ranking<span class="chev">›</span></button>
   <button class="menuRow" onclick="go('apoiar')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21C12 21 4 15.5 4 9.3 4 6.4 6.2 4.5 8.7 4.5c1.4 0 2.7.7 3.3 1.8.6-1.1 1.9-1.8 3.3-1.8 2.5 0 4.7 1.9 4.7 4.8C20 15.5 12 21 12 21Z"/></svg>Apoiar o projeto<span class="chev">›</span></button>
   <button class="menuRow" id="adminMenuRow" onclick="go('admin')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.2 8.4-7 10-3.8-1.6-7-5-7-10V6Z"/></svg>Painel Admin completo<span class="chev">›</span></button>
-  <button class="menuRow" onclick="toast('Configurações : idioma Português.')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9 19 19M19 5l-2.1 2.1M7.1 16.9 5 19"/></svg>Configurações<span class="chev">›</span></button>
-  <button class="menuRow danger" onclick="toast('Sair : nada acontece .')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/></svg>Sair</button>
+  <button class="menuRow" onclick="go('config')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9 19 19M19 5l-2.1 2.1M7.1 16.9 5 19"/></svg>Configurações<span class="chev">›</span></button>
+  <button class="menuRow danger" onclick="logoutSite()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/></svg>Sair</button>
  </div>
  <div class="panel" id="favPanel"><h3>Favoritos</h3><div id="favList"></div></div>
  <div class="panel" id="dlPanel"><h3>Meus downloads</h3><div id="dlList"></div></div>
@@ -1077,7 +1176,7 @@ html,body{width:100%;margin:0;padding:0}
    <button class="on" onclick="segPick(this)">PlayStation 3</button>
    <button onclick="segPick(this)">Xbox 360</button>
   </div>
-  <div class="actions"><button class="btnGold" onclick="toast('Aqui o envio entra pra conversão.')">ENVIAR MOD PRA CONVERTER</button></div>
+  <div class="actions"><button class="btnGold" onclick="jmgBotFocus()">ENVIAR MOD PRA CONVERTER</button></div>
  </div>
  <div class="panel"><h3>Como funciona</h3>
   <div class="row"><span>1. Envie o mod de PC</span><b>📤</b></div>
@@ -1092,8 +1191,8 @@ html,body{width:100%;margin:0;padding:0}
  <div class="panel" style="text-align:center"><h3>Apoiar o projeto ♥</h3>
   <p class="muted">Sua ajuda mantém o catálogo e o bot no ar.</p>
   <div class="qr"></div>
-  <button class="btnGold big" onclick="toast('QR e chave são decorativos .')">COPIAR CHAVE PIX</button>
-  <p class="muted" style="margin-bottom:0">QR decorativo  — a chave real só entra no site de verdade.</p>
+  <button class="btnGold big" onclick="copyPix()">COPIAR LINK DE APOIO (PIX)</button>
+  <p class="muted" style="margin-bottom:0">O botão copia o link da página oficial de apoio, onde fica a chave Pix real (nome katsuo). Aqui na prévia não inventamos chave.</p>
  </div>
 </div>
 
@@ -1224,6 +1323,92 @@ html,body{width:100%;margin:0;padding:0}
  </div>
 </div>
 
+<!-- v26: entrada simples (nome + plataforma, salvo no aparelho) -->
+<div class="screen" id="entrada">
+ <div class="entryWrap">
+  <img class="logoImg" id="entryLogo" alt="">
+  <h1>Jogos Mods <span style="color:var(--gold2)">Global</span></h1>
+  <p class="sub">Mods de Skyrim convertidos pro seu console.<br>Como quer ser chamado na comunidade?</p>
+  <div class="panel" style="margin:0">
+   <label class="fieldLabel" for="entryName">Seu nome de aventureiro</label>
+   <input class="fieldInput" id="entryName" type="text" maxlength="30" placeholder="Ex.: Dragonborn_BR" autocomplete="nickname">
+   <label class="fieldLabel">Sua plataforma</label>
+   <div class="platGrid" style="margin-top:0" id="entryPlat">
+    <button type="button" class="platCard on" data-p="PS3" onclick="entryPick(this)"><span class="check">✓</span><b>PS3</b><small>PlayStation 3</small></button>
+    <button type="button" class="platCard" data-p="Xbox 360" onclick="entryPick(this)"><span class="check">✓</span><b>Xbox 360</b><small>Xbox 360</small></button>
+   </div>
+   <div class="actions"><button class="btnGold big" onclick="enterSite()">ENTRAR NA AVENTURA →</button></div>
+   <p class="muted" style="margin-bottom:0">Sem senha aqui: nome e plataforma ficam salvos neste aparelho. No site oficial, a conta verificada liga site e bot por código de uso único.</p>
+  </div>
+ </div>
+</div>
+
+<!-- v26: configurações de verdade -->
+<div class="screen" id="config">
+ <div class="titleRow"><button class="backBtn" onclick="go('perfil')">‹ Perfil</button><h1 class="title">Configurações</h1></div>
+ <div class="panel" style="padding-top:4px;padding-bottom:4px">
+  <div class="setRow"><div class="si"><b>Nome de aventureiro</b><small>Aparece no perfil, ranking e comunidade</small></div>
+   <input class="fieldInput" id="cfgName" type="text" maxlength="30" style="width:150px" onchange="cfgSaveName(this)"></div>
+  <div class="setRow"><div class="si"><b>Plataforma padrão</b><small>O catálogo já abre filtrado nela</small></div>
+   <select id="cfgPlat" onchange="cfgSavePlat(this)"><option value="">Todas</option><option value="PS3">PS3</option><option value="Xbox 360">Xbox 360</option></select></div>
+  <div class="setRow"><div class="si"><b>Tema de destaque</b><small>Cor principal do app neste aparelho</small></div>
+   <select id="cfgAccent" onchange="cfgSaveAccent(this)"><option value="dourado">Dourado</option><option value="roxo">Roxo</option><option value="azul">Azul</option></select></div>
+  <div class="setRow"><div class="si"><b>Notificações no site</b><small>Mod confirmado, ticket, missão e level-up. Nunca anúncio.</small></div>
+   <button class="switchBtn on" id="cfgNotif" aria-label="Notificações" onclick="cfgToggleNotif(this)"></button></div>
+ </div>
+ <div class="panel">
+  <h3>Seu progresso neste aparelho</h3>
+  <p class="muted" style="margin-top:0">Confirmações, likes, notas, favoritos, tickets, insígnias, XP e missões ficam salvos aqui e voltam ao recarregar. No oficial, isso mora na sua conta.</p>
+  <div class="actions"><button class="btnGhost" onclick="cfgReset()">APAGAR PROGRESSO DESTE APARELHO</button></div>
+ </div>
+ <details class="panel"><summary style="cursor:pointer;font-weight:850;color:var(--muted)">Modo de teste (escondido)</summary>
+  <p class="muted">Só pra testar a prévia: trocar entre admin e membro comum. No oficial, cargo vem da conta verificada.</p>
+  <div class="seg" style="margin:10px 0 0" id="cfgAccountSeg">
+   <button onclick="setAccount(true,this)">Admin</button>
+   <button onclick="setAccount(false,this)">Membro comum</button>
+  </div>
+  <p class="muted" id="cfgAccountRule" style="margin-bottom:0"></p>
+ </details>
+</div>
+
+<!-- v26: missões -->
+<div class="screen" id="missoes">
+ <div class="titleRow"><button class="backBtn" onclick="go('comunidade')">‹ Comunidade</button><h1 class="title">Missões</h1></div>
+ <p class="muted" style="padding:8px 18px 0;margin:0">XP só por contribuição de verdade: testar mod dos outros, ter mod seu confirmado, like e nota que você <b>recebe</b>. Baixar, curtir, avaliar e entrar não dão XP.</p>
+ <div class="panel"><h3>Missões de hoje <span class="honestTag" id="dailyWhen"></span></h3><div id="dailyMissions"></div>
+  <p class="muted" style="margin-bottom:0">Cada uma: <b style="color:var(--gold2)">+15 XP</b>, uma vez por dia. Completar as 3 em 7 dias diferentes rende 1 ticket do bot.</p></div>
+ <div class="panel"><h3>Missões da semana <span class="honestTag" id="weeklyWhen"></span></h3><div id="weeklyMissions"></div>
+  <p class="muted" style="margin-bottom:0">Cada uma: <b style="color:var(--gold2)">+60 XP</b>, uma vez por semana.</p></div>
+ <div class="panel"><h3>Como o XP funciona</h3>
+  <div class="row"><span>Testar mod de outra pessoa e relatar</span><b>+20 XP</b></div>
+  <div class="row"><span>Mod aguardando há +7 dias / +21 dias</span><b>+40 / +60 XP</b></div>
+  <div class="row"><span>Ser o primeiro a confirmar um mod</span><b>+10 XP</b></div>
+  <div class="row"><span>Mod seu confirmado por outra pessoa</span><b>+50 XP</b></div>
+  <div class="row"><span>Like recebido em mod confirmado</span><b>+2 XP · teto 20/dia</b></div>
+  <div class="row"><span>Nota 4–5 recebida</span><b>+5 XP · teto 15/dia</b></div>
+  <div class="row"><span>Testar o próprio mod, baixar, curtir, avaliar, login</span><b>0 XP</b></div>
+  <p class="muted" style="margin-bottom:0">Teto diário de 200 XP nas fontes repetíveis, pra ninguém farmar nível. Nível sobe na curva 100 × (nível−1)<sup>1,5</sup> de XP acumulado.</p></div>
+</div>
+
+<!-- v26: ligas e temporada (regra pronta, multiusuário depende do backend) -->
+<div class="screen" id="ligas">
+ <div class="titleRow"><button class="backBtn" onclick="go('ranking')">‹ Ranking</button><h1 class="title">Ligas e Temporada</h1></div>
+ <div class="panel"><span class="honestTag">VALE ENTRE CONTAS QUANDO O BACKEND LIGAR</span>
+  <h3 style="margin-top:10px" id="seasonName">Temporada do Dragão</h3>
+  <p class="muted" id="seasonText" style="margin-top:0"></p>
+  <div class="row"><span>Top 3 da temporada</span><b>Título exclusivo + moldura</b></div>
+  <div class="row"><span>Top 10 da temporada</span><b>Insígnia da temporada</b></div>
+  <div class="row"><span>Pontos da temporada</span><b>Resetam todo mês</b></div>
+  <p class="muted" style="margin-bottom:0">Nível, XP total e insígnias permanentes ficam. Quem entra no meio do mês disputa o mês seguinte do zero.</p></div>
+ <div class="panel"><h3>Sua liga da semana</h3>
+  <p class="muted" style="margin-top:0">Grupos de ~20 jogadores de nível parecido. Pontos da liga = XP da semana, só de fontes verificadas. Sobem os 5 primeiros, descem os 5 últimos. Subir de liga: insígnia da liga + 1 ticket, automático. Empate: quem confirmou mod primeiro na semana vence.</p>
+  <div id="leagueList"></div>
+  <p class="muted" style="margin-bottom:0" id="leagueMine"></p></div>
+ <div class="panel"><h3>Ticket no bot</h3>
+  <p class="muted" style="margin-top:0">Ticket ganho aqui (marcos de likes, ranking, liga, missões) credita na sua conta do bot de conversão pelo vínculo de código de uso único, sem senha. <span class="honestTag">CRÉDITO NO BOT QUANDO O BACKEND LIGAR</span></p>
+  <div class="row"><span>Seus tickets agora</span><b id="leagueTickets">🎟 0</b></div>
+  <div class="actions"><button class="btnGold" onclick="go('bot')">ABRIR ABA DO BOT</button></div></div>
+</div>
 </main>
 
 <nav>
@@ -2447,4 +2632,920 @@ renderStatic();renderBadges();rebuildRanks();syncProfile();loadRealCatalog();
 renderAdmin();
 $("rankHome").innerHTML=rankRows("semanal",3);
 rankTab(document.querySelector("#rankSeg button"),"semanal");
+</script><script>
+/* ================= v26: RPG + correções sobre a v25 (sem publicar) =================
+   Persistência local versionada, hash, fila, XP/missões, ligas honestas.
+   Multiusuário de verdade (ligas entre contas, ticket no bot) = backend. */
+var JMG_KEY="jmg-v26",JMG_CACHE_KEY="jmg-v26-catalog";
+var PIX_LINK="https://jogosmodsglobal.pages.dev/apoiar.html"; /* chave real fica na página oficial; aqui copia o link, sem inventar chave */
+function jmgToday(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function jmgWeekKey(d){d=d||new Date();var t=new Date(d.getFullYear(),d.getMonth(),d.getDate());var day=(t.getDay()+6)%7;t.setDate(t.getDate()-day);return jmgToday(t)}
+function jmgMonthKey(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}
+function modKey(m){return m?(m.id!=null&&m.id!==""?"id:"+m.id:"n:"+norm(m.n)):""}
+function jmgDefault(){
+ return {v:26,profile:{name:"",plat:"PS3",entered:false},settings:{plat:"PS3",accent:"dourado",notif:true},
+  isAdmin:true,liked:{},favs:{},rates:{},downloads:[],modState:{},badgesOn:[],awardedKeys:{},rankClosed:{},
+  weekSent:0,weekLimit:10,weekAds:3,dlWaitSec:7,adm:null,queueSort:"antigo",
+  xp:{total:0,byDay:{},tested:{},weekKey:jmgWeekKey(),week:0,monthKey:jmgMonthKey(),month:0},
+  stats:{tests:0,ownConfirmed:0,likesReceived:0,ratingsReceived:0,reportsValid:0,submits:0},
+  missions:{daily:{key:"",progress:{},claimed:{}},weekly:{key:"",progress:{},claimed:{}},dailyDoneDays:{},chestClaimed:{}},
+  streak:{last:"",count:0,freezeWeek:""},notifs:[],botCode:"",botOrders:[],catalogAt:0};
+}
+var S=jmgDefault();
+try{var _raw=localStorage.getItem(JMG_KEY);if(_raw){var _p=JSON.parse(_raw);
+ if(_p&&_p.v===26){var _d=jmgDefault();for(var _k in _d){if(_p[_k]!=null)S[_k]=_p[_k]}
+  S.profile=Object.assign(_d.profile,S.profile);S.settings=Object.assign(_d.settings,S.settings);
+  S.xp=Object.assign(_d.xp,S.xp);S.stats=Object.assign(_d.stats,S.stats);
+  S.missions=Object.assign(_d.missions,S.missions);S.streak=Object.assign(_d.streak,S.streak);}}}catch(e){}
+var _saveT=null,_applying=false,_lastModsRef=null,_catalogFromCache=false;
+function jmgSave(){
+ if(_applying)return;
+ try{
+  S.isAdmin=isAdmin;S.weekSent=weekSent;S.weekLimit=weekLimit;S.weekAds=weekAds;S.dlWaitSec=dlWaitSec;
+  S.awardedKeys=awardedKeys;S.rankClosed=rankClosed;
+  S.badgesOn=BADGES.map(function(b){return !!b.on});
+  S.liked={};Object.keys(likedMods).forEach(function(i){if(likedMods[i]&&MODS[i])S.liked[modKey(MODS[i])]=1});
+  S.favs={};Object.keys(favs).forEach(function(i){if(favs[i]&&MODS[i])S.favs[modKey(MODS[i])]=1});
+  S.rates={};Object.keys(myRate).forEach(function(i){if(myRate[i]&&MODS[i])S.rates[modKey(MODS[i])]=myRate[i]});
+  S.downloads=downloads.filter(function(i){return MODS[i]}).map(function(i){return modKey(MODS[i])});
+  if(MODS.length){var ms={};
+   MODS.forEach(function(m){var o={};
+    if(m.s==="ok"||m.confirmedSession){o.s=m.s;o.byAdmin=!!m.byAdmin;o.confirmedBy=m.confirmedBy||"";o.firstBy=m.firstBy||"";o.firstAt=m.firstAt||""}
+    if(m.likes)o.likes=m.likes;if(m.rv){o.r=m.r;o.rv=m.rv}
+    if(m.awarded&&Object.keys(m.awarded).length)o.awarded=m.awarded;
+    if(m.removedAdm)o.removedAdm=1;if(m.hiddenAdm)o.hiddenAdm=1;
+    if(m.sender&&m.sender!==undefined&&m.localSubmit)o.sender=m.sender;
+    if(Object.keys(o).length)ms[modKey(m)]=o});
+   S.modState=ms;}
+  if(typeof ADM!=="undefined"){
+   S.adm={members:ADM.members,prizes:ADM.prizes,msgs:ADM.msgs,reports:ADM.reports,manual:ADM.manual,
+    catsExtra:ADM.catsExtra,pending:ADM.pending,
+    decided:ADM.decided.map(function(d){return {m:d.m,action:d.action,reason:d.reason}})};}
+  localStorage.setItem(JMG_KEY,JSON.stringify(S));
+ }catch(e){}
+}
+function jmgSaveSoon(){clearTimeout(_saveT);_saveT=setTimeout(jmgSave,250)}
+function jmgApplyToCatalog(){
+ if(!MODS.length)return;
+ _applying=true;
+ try{
+  MODS.forEach(function(m){var o=S.modState[modKey(m)];if(!o)return;
+   if(o.s){m.s=o.s;m.byAdmin=!!o.byAdmin;m.confirmedBy=o.confirmedBy;m.firstBy=o.firstBy;m.firstAt=o.firstAt;m.confirmedSession=true}
+   if(o.likes!=null)m.likes=o.likes;if(o.rv){m.r=o.r;m.rv=o.rv}
+   if(o.awarded)m.awarded=o.awarded;if(o.removedAdm)m.removedAdm=true;if(o.hiddenAdm)m.hiddenAdm=true;});
+  likedMods={};favs={};myRate={};downloads=[];
+  MODS.forEach(function(m,i){var k=modKey(m);
+   if(S.liked[k])likedMods[i]=true;if(S.favs[k])favs[i]=true;if(S.rates[k])myRate[i]=S.rates[k];});
+  S.downloads.forEach(function(k){var i=MODS.findIndex(function(m){return modKey(m)===k});if(i>=0)downloads.push(i)});
+ }finally{_applying=false}
+}
+function jmgCheckCatalogRef(){
+ if(MODS!==_lastModsRef&&MODS.length){_lastModsRef=MODS;jmgApplyToCatalog();jmgCacheCatalog();rebuildRanks();syncProfile();renderFavs();jmgRenderAll()}
+}
+/* ---------- XP, nível, título, classe ---------- */
+function xpForLevel(n){return n<=1?0:Math.round(100*Math.pow(n-1,1.5))}
+function levelFromXP(xp){var n=1;while(xpForLevel(n+1)<=xp&&n<99)n++;return n}
+var TITLES=[[30,"Dragão Ancestral"],[25,"Dragonborn"],[20,"Lenda de Skyrim"],[16,"Mestre Ferreiro"],[12,"Thane"],[8,"Ferreiro"],[5,"Caçador de Mods"],[3,"Explorador"],[1,"Aventureiro"]];
+function titleForLevel(n){for(var i=0;i<TITLES.length;i++)if(n>=TITLES[i][0])return TITLES[i][1];return "Aventureiro"}
+function computeClass(st){
+ var c=[["Testador",st.tests||0],["Ferreiro",st.ownConfirmed||0],
+        ["Bardo",(st.likesReceived||0)+(st.ratingsReceived||0)],["Guardião",st.reportsValid||0]];
+ c.sort(function(a,b){return b[1]-a[1]});
+ return c[0][1]>0?c[0][0]:"Aventureiro";
+}
+var XP_CAPS={like_received:20,rating_received:15}; /* teto por fonte/dia */
+var XP_REPEATABLE={test_other:1,first_confirm:1,own_confirmed:1,like_received:1,rating_received:1,report_valid:1};
+function creditXP(source,amount,opts){
+ opts=opts||{};amount=Math.max(0,Math.round(amount||0));if(!amount)return 0;
+ var day=jmgToday();var rec=S.xp.byDay[day]||(S.xp.byDay[day]={total:0,repeat:0,src:{}});
+ if(XP_CAPS[source]!=null)amount=Math.min(amount,Math.max(0,XP_CAPS[source]-(rec.src[source]||0)));
+ if(XP_REPEATABLE[source])amount=Math.min(amount,Math.max(0,200-rec.repeat)); /* teto diário 200 nas repetíveis */
+ if(amount<=0)return 0;
+ var before=levelFromXP(S.xp.total);
+ S.xp.total+=amount;rec.total+=amount;rec.src[source]=(rec.src[source]||0)+amount;
+ if(XP_REPEATABLE[source])rec.repeat+=amount;
+ var wk=jmgWeekKey();if(S.xp.weekKey!==wk){S.xp.weekKey=wk;S.xp.week=0}S.xp.week+=amount;
+ var mk=jmgMonthKey();if(S.xp.monthKey!==mk){S.xp.monthKey=mk;S.xp.month=0}S.xp.month+=amount;
+ var after=levelFromXP(S.xp.total);
+ if(after>before){jmgNotify("⬆️ Level up!","Você chegou ao nível "+after+" — "+titleForLevel(after)+".");
+  celebrate("⬆️","Nível "+after+"!","Você agora é "+titleForLevel(after)+". XP total: "+S.xp.total+".");}
+ jmgTouchStreak();jmgSaveSoon();jmgRenderFicha();jmgRenderLeague();
+ return amount;
+}
+/* fontes recebidas: quem chama é o evento do outro lado (backend no oficial) */
+function gainLikeReceivedXP(){S.stats.likesReceived++;var g=creditXP("like_received",2);jmgSaveSoon();return g}
+function gainRatingReceivedXP(stars){if(stars<4)return 0;S.stats.ratingsReceived++;var g=creditXP("rating_received",5);jmgSaveSoon();return g}
+function jmgTouchStreak(){
+ var today=jmgToday();if(S.streak.last===today)return;
+ var y=new Date();y.setDate(y.getDate()-1);
+ if(S.streak.last===jmgToday(y))S.streak.count++;
+ else if(S.streak.last&&S.streak.freezeWeek!==jmgWeekKey()){
+  var y2=new Date();y2.setDate(y2.getDate()-2);
+  if(S.streak.last===jmgToday(y2)){S.streak.freezeWeek=jmgWeekKey();S.streak.count++;
+   jmgNotify("🧿 Amuleto usado","Um dia perdido foi perdoado e sua sequência continua.");}
+  else S.streak.count=1;
+ }else S.streak.count=1;
+ S.streak.last=today;
+ if([3,7,14,30].indexOf(S.streak.count)>-1){
+  jmgNotify("🔥 Sequência de "+S.streak.count+" dias","Ação verificada todo dia mantém a chama acesa.");
+  if(S.streak.count===30)awardPrize(ME,1,"sequência de 30 dias","streak30:"+ME+":"+jmgMonthKey());}
+ jmgSaveSoon();
+}
+/* ---------- notificações internas reais (nunca anúncio) ---------- */
+function jmgNotify(title,body){
+ if(!S.settings.notif)return;
+ S.notifs.unshift({t:title,b:body,at:Date.now(),read:false});
+ S.notifs=S.notifs.slice(0,60);jmgSaveSoon();jmgNotifDot();
+}
+function jmgNotifDot(){var d=$("notifDot");if(!d)return;
+ d.style.display=(S.settings.notif&&S.notifs.some(function(n){return !n.read}))?"":"none"}
+function openNotifs(){
+ var list=S.notifs.length?S.notifs.map(function(n){
+  return '<div class="notifRow'+(n.read?"":" unread")+'"><span style="font-size:20px">'+esc(n.t.split(" ")[0])+'</span>'+
+  '<div class="ni"><b>'+esc(n.t)+'</b><small>'+esc(n.b)+'</small><small>'+
+  new Date(n.at).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+'</small></div></div>'}).join("")
+  :'<div class="emptyCTA"><b>Nada por aqui ainda</b>Confirme um mod na fila de teste e os avisos aparecem aqui.<br><button class="btnGold" onclick="closeNotifs();go(\'comunidade\')">IR PRA FILA DE TESTE</button></div>';
+ $("notifList").innerHTML=list;$("notifModal").classList.add("open");
+ S.notifs.forEach(function(n){n.read=true});jmgSaveSoon();jmgNotifDot();
+}
+function closeNotifs(){$("notifModal").classList.remove("open")}
+/* ---------- celebração leve ---------- */
+function celebrate(ico,title,text){
+ var c=$("celebrate");if(!c){toast(title+" "+text);return}
+ $("celIco").textContent=ico;$("celTitle").textContent=title;$("celText").textContent=text;
+ c.classList.add("open");clearTimeout(c._t);c._t=setTimeout(closeCelebrate,4200);
+}
+function closeCelebrate(){var c=$("celebrate");if(c)c.classList.remove("open")}
+/* ---------- missões diárias e semanais ---------- */
+var DAILY_POOL=[
+ {id:"test1",ev:"test",target:1,label:"Teste 1 mod aguardando",hint:"Relate se funcionou no seu console"},
+ {id:"rate1",ev:"rate",target:1,label:"Avalie 1 mod confirmado",hint:"Nota de 1 a 5 depois de testar"},
+ {id:"fav2",ev:"fav",target:2,label:"Favorite 2 mods",hint:"Coração no card ou na página do mod"},
+ {id:"view3",ev:"view",target:3,label:"Veja 3 mods no catálogo",hint:"Abra a página deles pra conhecer"},
+ {id:"like1",ev:"like",target:1,label:"Curta 1 mod confirmado",hint:"Like só vale depois da confirmação"},
+ {id:"queue1",ev:"queue",target:1,label:"Visite a fila Aguardando teste",hint:"Veja quem está esperando confirmação"}];
+var WEEKLY_DEFS=[
+ {id:"wtest3",ev:"test",target:3,label:"Confirme 3 mods de outras pessoas",hint:"Teste e relate cada um"},
+ {id:"wcat3",ev:"testcat",target:3,label:"Teste mods de 3 categorias",hint:"Categorias diferentes contam"},
+ {id:"wown1",ev:"ownconfirmed",target:1,label:"Envie 1 mod e ele ser confirmado",hint:"Outra pessoa testa e confirma o seu"}];
+function jmgSeedPick(pool,n,seedStr){
+ var h=0;for(var i=0;i<seedStr.length;i++)h=(h*31+seedStr.charCodeAt(i))>>>0;
+ var arr=pool.slice(),out=[];
+ while(out.length<n&&arr.length){h=(h*1103515245+12345)>>>0;out.push(arr.splice(h%arr.length,1)[0])}
+ return out;
+}
+function dailyDefs(){return jmgSeedPick(DAILY_POOL,3,"dia:"+jmgToday())}
+function jmgMissionSlot(kind){
+ var key=kind==="daily"?jmgToday():jmgWeekKey();
+ var slot=S.missions[kind];
+ if(slot.key!==key){slot.key=key;slot.progress={};slot.claimed={};slot.cats={}}
+ return slot;
+}
+function missionEvent(ev,amount,extra){
+ amount=amount||1;var changed=false;
+ [["daily",dailyDefs(),15],["weekly",WEEKLY_DEFS,60]].forEach(function(cfg){
+  var slot=jmgMissionSlot(cfg[0]);
+  cfg[1].forEach(function(def){
+   if(def.ev!==ev||slot.claimed[def.id])return;
+   if(ev==="testcat"){slot.cats=slot.cats||{};if(extra&&!slot.cats[extra]){slot.cats[extra]=1;slot.progress[def.id]=Object.keys(slot.cats).length;changed=true}}
+   else{slot.progress[def.id]=Math.min(def.target,(slot.progress[def.id]||0)+amount);changed=true}
+   if((slot.progress[def.id]||0)>=def.target&&!slot.claimed[def.id]){
+    slot.claimed[def.id]=Date.now();
+    var got=creditXP("mission_"+cfg[0],cfg[2]);
+    jmgNotify("🎯 Missão completa","“"+def.label+"” — +"+got+" XP.");
+    celebrate("🎯","Missão completa!","“"+def.label+"” rendeu +"+got+" XP.");
+    if(cfg[0]==="daily")jmgDailyChest();
+   }
+  });
+ });
+ if(changed){jmgSaveSoon();jmgRenderMissions();jmgRenderHomeStrip()}
+}
+function jmgDailyChest(){
+ var slot=jmgMissionSlot("daily"),defs=dailyDefs();
+ if(!defs.every(function(d){return slot.claimed[d.id]}))return;
+ S.missions.dailyDoneDays[jmgToday()]=1;
+ var days=Object.keys(S.missions.dailyDoneDays).length;
+ var chestN=Math.floor(days/7);
+ if(chestN>0&&!S.missions.chestClaimed[chestN]){
+  S.missions.chestClaimed[chestN]=Date.now();
+  if(awardPrize(ME,1,"baú de 7 dias de missões completas","chest:"+ME+":"+chestN))
+   jmgNotify("🎟 Baú aberto!","7 dias de missões completas: +1 ticket do bot.");
+ }
+ jmgSaveSoon();
+}
+function missionRowsHTML(defs,slot,xp){
+ return defs.map(function(def){
+  var p=Math.min(def.target,slot.progress[def.id]||0),done=!!slot.claimed[def.id];
+  return '<div class="missionRow'+(done?" done":"")+'"><span class="check">'+(done?"✓":"")+'</span>'+
+  '<div class="mi"><b>'+esc(def.label)+'</b><small>'+esc(def.hint)+' · '+p+"/"+def.target+'</small>'+
+  '<div class="progress"><div class="bar" style="width:'+Math.round(p/def.target*100)+'%"></div></div></div>'+
+  '<span class="rew">+'+xp+' XP</span></div>'}).join("");
+}
+function jmgRenderMissions(){
+ if($("dailyMissions"))$("dailyMissions").innerHTML=missionRowsHTML(dailyDefs(),jmgMissionSlot("daily"),15);
+ if($("weeklyMissions"))$("weeklyMissions").innerHTML=missionRowsHTML(WEEKLY_DEFS,jmgMissionSlot("weekly"),60);
+ if($("dailyWhen"))$("dailyWhen").textContent="RENOVA À MEIA-NOITE";
+ if($("weeklyWhen"))$("weeklyWhen").textContent="RENOVA NA SEGUNDA";
+}
+/* ---------- fila Aguardando teste ---------- */
+function modAgeDays(m){
+ var mm=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(m.data||"");
+ if(!mm)return null;
+ var then=new Date(+mm[3],+mm[2]-1,+mm[1]),now=new Date();
+ return Math.max(0,Math.floor((new Date(now.getFullYear(),now.getMonth(),now.getDate())-then)/864e5));
+}
+function queueReward(m){var a=modAgeDays(m);if(a==null)return 20;return a>21?60:a>7?40:20}
+function queueList(sort){
+ var wait=MODS.map(function(m,i){return {m:m,i:i}}).filter(function(x){
+  return x.m.s==="wait"&&!x.m.removedAdm&&!x.m.hiddenAdm});
+ sort=sort||S.queueSort||"antigo";
+ if(sort==="categoria")wait.sort(function(a,b){return a.m.c.localeCompare(b.m.c)||a.i-b.i});
+ else if(sort==="plataforma")wait.sort(function(a,b){return a.m.p.localeCompare(b.m.p)||a.i-b.i});
+ else wait.sort(function(a,b){
+  var ra=queueReward(a.m),rb=queueReward(b.m);
+  if((rb>=60)!==(ra>=60))return rb-ra; /* +21 dias sobe pro topo */
+  var da=modAgeDays(a.m),db=modAgeDays(b.m);
+  if(da!=null&&db!=null)return db-da||a.i-b.i; /* mais antigo primeiro */
+  if(da!=null)return -1;if(db!=null)return 1;
+  return b.i-a.i; /* sem data: ordem do catálogo (fim = mais antigo) */
+ });
+ return wait;
+}
+function setQueueSort(sel){S.queueSort=sel.value;jmgSaveSoon();renderWaitAdmin()}
+var _renderWaitAdmin26=renderWaitAdmin;
+renderWaitAdmin=function(){
+ jmgCheckCatalogRefSilent();
+ _renderWaitAdmin26();
+ var wait=queueList();
+ var bar=$("queueBar");
+ if(bar){bar.innerHTML='<span class="qCount">◐ '+wait.length+' aguardando teste</span>'+
+  '<label style="margin:0" for="queueSort">Ordenar</label><select id="queueSort" onchange="setQueueSort(this)">'+
+  '<option value="antigo">Mais antigo</option><option value="categoria">Categoria</option><option value="plataforma">Plataforma</option></select>';
+  $("queueSort").value=S.queueSort||"antigo";}
+ document.querySelectorAll(".tabCount").forEach(function(el){el.textContent=wait.length});
+ if($("waitList")){
+  $("waitList").innerHTML=wait.length?wait.slice(0,60).map(function(x){
+   var m=x.m,i=x.i,age=modAgeDays(m),rew=queueReward(m);
+   var ageTxt=age==null?"na fila (ordem do catálogo)":age===0?"chegou hoje":age===1?"aguardando há 1 dia":"aguardando há "+age+" dias";
+   return '<article class="waitCard"><div class="waitCover" onclick="openMod('+i+')">'+
+    '<span class="seal">AGUARDANDO TESTE</span><img loading="lazy" src="'+esc(m.img)+'" alt="" onerror="jmgImgFallback(this)">'+
+    '<div class="waitMeta"><div class="who"><h3>'+esc(m.n)+'</h3><small>'+esc(m.c)+' · '+esc(m.p)+'</small></div>'+
+    '<span class="waitLikes">'+HEART+'0</span></div></div>'+
+    (rew>20?'<span class="doubleTag">⚡ RECOMPENSA '+(rew>=60?"TRIPLICADA":"DOBRADA")+' · +'+rew+' XP</span>':"")+
+    '<div class="waitAge">'+ageTxt+' · testar e relatar vale <b style="color:var(--gold2)">+'+rew+' XP</b>'+(rew>20?"":"")+' · primeiro a confirmar ganha +10 XP e fica na página do mod</div>'+
+    '<div class="senderRow">enviado por <b>'+esc(senderOf(i))+'</b>'+(senderTester(i)?testerSeal()+'<span class="testerTag">Testador</span>':"")+'</div>'+
+    '<div class="testBtns"><button class="btnOk" onclick="confirmByTester('+i+')">✓ Funcionou</button>'+
+    '<button class="btnNo" onclick="document.getElementById(\'fail-'+i+'\').style.display=\'block\'">✗ Não funcionou</button></div>'+
+    (isAdmin?'<div class="waitAdminBtn"><button class="btnAdmin" onclick="confirmAsAdmin('+i+')">🛡 Confirmar como admin</button></div>':"")+
+    '<div class="failBox" id="fail-'+i+'"><textarea rows="2" placeholder="Qual foi o problema?"></textarea>'+
+    '<button class="btnGold" onclick="sendFail(this)">ENVIAR RELATO</button></div></article>'}).join("")
+   +(wait.length>60?'<p class="muted" style="padding:12px 18px">Mostrando 60 de '+wait.length+' aguardando teste. Qualquer mod da fila confirma também pela página dele no catálogo.</p>':"")
+   :'<div class="emptyCTA"><b>Fila limpa! 🎉</b>Nenhum mod aguardando teste agora. Envie um mod novo ou explore o catálogo.<br><button class="btnGold" onclick="go(\'enviar\')">＋ ENVIAR MOD</button> <button class="btnGhost" onclick="goAll()">VER CATÁLOGO</button></div>';
+ }
+ jmgRenderHomeStrip();
+};
+function jmgCheckCatalogRefSilent(){
+ if(MODS!==_lastModsRef&&MODS.length){_lastModsRef=MODS;jmgApplyToCatalog();jmgCacheCatalog()}
+}
+/* ---------- raridade nos cards + capa com fallback ---------- */
+function rarityOf(m){
+ if(m.s!=="ok")return ["comum","COMUM"];
+ if(m.likes>=100||(m.r>=4.8&&m.rv>=10))return ["lendario","★ LENDÁRIO"];
+ if(m.likes>=50||(m.r>=4.5&&m.rv>=5))return ["epico","ÉPICO"];
+ if(m.likes>=25||(m.r>=4&&m.rv>=3))return ["raro","RARO"];
+ return ["comum","COMUM"];
+}
+function jmgImgFallback(img){
+ if(img.dataset.fbk)return;img.dataset.fbk="1";
+ var logo=document.querySelector(".logoImg");
+ img.src=logo?logo.src:"";img.style.objectFit="contain";img.style.background="#171310";
+}
+document.addEventListener("error",function(e){
+ var t=e.target;if(t&&t.tagName==="IMG"&&!/^data:/.test(t.src||""))jmgImgFallback(t);
+},true);
+var _cardHTML26=cardHTML;
+cardHTML=function(m,novo){
+ var html=_cardHTML26(m,novo),rar=rarityOf(m);
+ html=html.replace('class="card"','class="card '+rar[0]+'"');
+ html=html.replace('<img loading="lazy"','<img loading="lazy" onerror="jmgImgFallback(this)"');
+ if(rar[0]!=="comum")html=html.replace('<span class="plat">','<span class="rar '+rar[0]+'">'+rar[1]+'</span><span class="plat">');
+ return html;
+};
+/* ---------- página do mod: galeria, marco, primeiro a confirmar ---------- */
+var _lbImgs=[],_lbIdx=0;
+function modImages(m){
+ var imgs=[m.img].concat(m.galeria||[]).filter(Boolean);
+ return imgs.filter(function(u,i){return imgs.indexOf(u)===i});
+}
+function jmgRenderGallery(m){
+ var box=$("galBox");if(!box)return;
+ var imgs=modImages(m);
+ box.innerHTML='<div class="secHead" style="padding:16px 18px 0"><h2 style="font-size:17px;margin:0">Galeria</h2>'+
+  '<span class="muted">'+(imgs.length>1?imgs.length+" fotos do mod":"só a capa por enquanto")+'</span></div>'+
+  '<div class="galThumbs">'+imgs.map(function(u,i){
+   return '<button class="'+(i===0?"on":"")+'" onclick="openLightbox('+i+')" aria-label="Foto '+(i+1)+'"><img loading="lazy" src="'+esc(u)+'" alt="" onerror="jmgImgFallback(this)"></button>'}).join("")+"</div>";
+}
+function openLightbox(i){
+ var m=MODS[cur];if(!m)return;_lbImgs=modImages(m);_lbIdx=Math.max(0,Math.min(i,_lbImgs.length-1));
+ $("lbTitle").textContent=m.n;jmgLbShow();$("lightbox").classList.add("open");
+}
+function jmgLbShow(){
+ $("lbImg").src=_lbImgs[_lbIdx]||"";$("lbImg").onerror=function(){jmgImgFallback(this)};
+ $("lbCount").textContent=(_lbIdx+1)+" / "+_lbImgs.length;
+ document.querySelectorAll("#galBox .galThumbs button").forEach(function(b,i){b.classList.toggle("on",i===_lbIdx)});
+}
+function lbStep(d){_lbIdx=(_lbIdx+d+_lbImgs.length)%_lbImgs.length;jmgLbShow()}
+function closeLightbox(){$("lightbox").classList.remove("open")}
+document.addEventListener("keydown",function(e){
+ if(!$("lightbox")||!$("lightbox").classList.contains("open"))return;
+ if(e.key==="Escape")closeLightbox();if(e.key==="ArrowRight")lbStep(1);if(e.key==="ArrowLeft")lbStep(-1);
+});
+function nextMilestone(m){
+ for(var i=0;i<LIKE_MILESTONES.length;i++)if(m.likes<LIKE_MILESTONES[i][0])return LIKE_MILESTONES[i];
+ return null;
+}
+function jmgRenderDetailExtras(){
+ var m=MODS[cur];if(!m)return;
+ jmgRenderGallery(m);
+ var box=$("milestoneBox");
+ if(box){
+  if(m.s!=="ok")box.innerHTML='<h3>Próximo marco de likes</h3><p class="muted" style="margin:0">🔒 Likes liberam após a confirmação. Marcos: 10 badge · 25 badge + 1 ticket · 50 +1 · 100 +2 · 250 +3, automáticos pra quem enviou.</p>';
+  else{var nx=nextMilestone(m);
+   if(!nx)box.innerHTML='<h3>Próximo marco de likes</h3><p class="muted" style="margin:0">★ Todos os marcos batidos ('+m.likes+' likes). Lenda viva.</p>';
+   else{var prev=0;LIKE_MILESTONES.forEach(function(ms){if(ms[0]<=m.likes)prev=ms[0]});
+    var pct=Math.round((m.likes-prev)/(nx[0]-prev)*100);
+    box.innerHTML='<h3>Próximo marco de likes</h3><div class="milestoneBar"><div class="progress"><div class="bar" style="width:'+pct+'%"></div></div>'+
+    '<p class="muted" style="margin:7px 0 0"><b style="color:var(--gold2)">'+m.likes+"/"+nx[0]+' likes</b> — faltam '+(nx[0]-m.likes)+' pro '+(nx[1]?"próximo ticket":"badge")+' de quem enviou'+(nx[1]?" (+"+nx[1]+" ticket"+(nx[1]>1?"s":"")+", automático)":"")+'.</p></div>';}}
+ }
+ var fr=$("firstRow");
+ if(fr){
+  if(m.s==="ok"&&(m.firstBy||m.confirmedBy)){
+   fr.style.display="";
+   $("firstBy").innerHTML=esc(m.firstBy||m.confirmedBy)+(m.byAdmin?' <span class="adminTag inline">ADMIN</span>':" "+testerSeal())+
+    (m.firstAt?' <small class="muted">· '+esc(m.firstAt)+"</small>":"");
+  }else fr.style.display="none";
+ }
+ var rr=$("rarRow");if(rr){var rar=rarityOf(m);$("dRarity").textContent=rar[1].replace("★ ","")+(m.s==="ok"?"":" (sobe com likes e nota após confirmar)")}
+}
+/* ---------- ranking: pódio, sua posição, contagem ---------- */
+function rankEmptyHTML(){
+ return '<div class="emptyCTA" style="margin:6px 0"><b>Ranking ainda vazio</b>Nenhum mod confirmado ainda — seja o primeiro: teste um mod aguardando e entre pra história.<br><button class="btnGold" onclick="go(\'comunidade\')">IR PRA FILA DE TESTE</button></div>';
+}
+var _rankRows26=rankRows,_rankKey26="semanal";
+rankRows=function(key,limit){
+ var rows=ranks[key]||[];
+ if(!rows.length)return rankEmptyHTML();
+ if(limit<=3||rows.length<3)return _rankRows26(key,limit);
+ var crowns=["👑","🥈","🥉"],order=[1,0,2];
+ var pod='<div class="podium" style="margin:0 0 6px">'+order.map(function(idx){
+  var r=rows[idx];if(!r)return '<div class="pod"></div>';
+  return '<div class="pod'+(idx===0?" p1":"")+'"><div class="crown">'+crowns[idx]+'</div><b>'+esc(r[0])+'</b>'+
+  '<small>'+esc(r[1])+'</small><div class="prize">'+esc(r[2]||"")+'</div></div>'}).join("")+"</div>";
+ var rest=rows.slice(3,limit).map(function(r,i){
+  return '<div class="rank"><div class="medal plain">'+(i+4)+'</div><span class="ravatarInit">'+esc(r[0].charAt(0).toUpperCase())+'</span>'+
+  '<div class="who"><b><span>'+esc(r[0])+"</span>"+(r[3]?testerSeal():"")+'</b><span>'+esc(r[1])+(r[3]?' · <span class="testerTag">Testador</span>':"")+
+  '</span></div><div class="prize">'+esc(r[2]||"")+"</div></div>"}).join("");
+ return pod+rest;
+};
+function jmgMyPosition(key){
+ var rows=ranks[key]||[],idx=-1;
+ rows.forEach(function(r,i){if(r[0]===ME)idx=i});
+ var el=$("myPos");if(!el)return;
+ if(idx<0)el.innerHTML='Você ainda não pontuou — confirme um mod seu ou teste na fila pra entrar. <a style="color:var(--gold2);font-weight:900;cursor:pointer" onclick="go(\'comunidade\')">Ir pra fila ›</a>';
+ else{
+  var mine=parseInt(rows[idx][1],10)||0,above=idx>0?(parseInt(rows[idx-1][1],10)||0):mine;
+  el.innerHTML='<b style="color:var(--gold2)">Você: '+(idx+1)+'º</b> · '+esc(rows[idx][1])+
+   (idx===0?" · defendendo o topo 👑":" · faltam "+Math.max(1,above-mine+1)+" confirmação(ões) pra passar o "+idx+"º");
+ }
+}
+function jmgCountdown(){
+ var el=$("rankCountdown");if(!el)return;
+ var now=new Date(),end;
+ if(_rankKey26==="mensal")end=new Date(now.getFullYear(),now.getMonth()+1,1);
+ else{end=new Date(now.getFullYear(),now.getMonth(),now.getDate());end.setDate(end.getDate()+((8-end.getDay())%7||7))}
+ var ms=end-now,d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),mi=Math.floor(ms%36e5/6e4);
+ el.innerHTML=(_rankKey26==="mensal"?"Fecha o mês":"Fecha a semana")+" em <b>"+(d?d+"d ":"")+h+"h "+mi+"min</b> — prêmios automáticos no fechamento.";
+}
+var _rankTab26=rankTab;
+rankTab=function(btn,key){_rankKey26=key;_rankTab26(btn,key);jmgMyPosition(key);jmgCountdown()};
+var _rebuildRanks26=rebuildRanks;
+rebuildRanks=function(){_rebuildRanks26();jmgMyPosition(_rankKey26);jmgCountdown()};
+/* ---------- ligas e temporada ---------- */
+var LEAGUES=["Bronze","Prata","Ouro","Ébano","Dragão"];
+function jmgLeagueIndex(){var l=levelFromXP(S.xp.total);return l>=20?4:l>=12?3:l>=8?2:l>=4?1:0}
+function jmgRenderLeague(){
+ var list=$("leagueList");if(!list)return;
+ var mine=jmgLeagueIndex();
+ list.innerHTML=LEAGUES.map(function(name,i){
+  return '<div class="leagueRow"><span style="font-size:20px">'+["🥉","🥈","🥇","⬛","🐉"][i]+'</span>'+
+  '<div class="lg"><b>Liga '+name+(i===mine?' <span class="honestTag">VOCÊ ESTÁ AQUI</span>':"")+'</b>'+
+  "<small>"+(i===4?"1º da semana ganha o título da semana no perfil":"Top 5 sobem · últimos 5 descem")+"</small></div>"+
+  (i===mine?'<b style="color:var(--gold2)">'+S.xp.week+" XP na semana</b>":"")+"</div>"}).join("");
+ var now=new Date(),monthName=now.toLocaleDateString("pt-BR",{month:"long"});
+ if($("seasonName"))$("seasonName").textContent="Temporada do Dragão — "+monthName;
+ if($("seasonText"))$("seasonText").textContent="Seus pontos da temporada: "+S.xp.month+" XP em "+monthName+". Ranking da temporada é separado do geral e zera no dia 1º.";
+ if($("leagueMine"))$("leagueMine").innerHTML="Sua liga agora: <b style='color:var(--gold2)'>"+LEAGUES[mine]+"</b> com "+S.xp.week+" XP nesta semana. A disputa com outros jogadores vale entre contas quando o backend ligar — aqui você já joga a regra e acumula os pontos.";
+ var me=memberOf(ME);if($("leagueTickets"))$("leagueTickets").textContent="🎟 "+(me?me.tickets:0);
+}
+/* ---------- ficha de personagem + faixa da home ---------- */
+function jmgRenderFicha(){
+ var box=$("fichaBox");if(!box)return;
+ var lvl=levelFromXP(S.xp.total),cur=xpForLevel(lvl),next=xpForLevel(lvl+1);
+ var pct=next>cur?Math.min(100,Math.round((S.xp.total-cur)/(next-cur)*100)):100;
+ var me=memberOf(ME);
+ var likesRec=MODS.filter(function(m){return m.sender===ME}).reduce(function(a,m){return a+(m.likes||0)},0);
+ box.innerHTML='<div class="fichaTop"><div class="lvlBadge"><div><b>'+lvl+'</b><br><small>NÍVEL</small></div></div>'+
+ '<div><h3>'+esc(titleForLevel(lvl))+'</h3><span class="cls">⚔ Classe: '+esc(computeClass(S.stats))+'</span>'+
+ '<small>'+(S.streak.count?"🔥 Sequência de "+S.streak.count+" dia(s) · ":"")+"Liga "+LEAGUES[jmgLeagueIndex()]+" · "+S.xp.week+" XP na semana</small></div></div>"+
+ '<div class="xpBar"><div class="xpFill" style="width:'+pct+'%"></div></div>'+
+ '<div class="xpLab"><span>'+S.xp.total+" XP</span><span>faltam "+Math.max(0,next-S.xp.total)+" XP pro nível "+(lvl+1)+"</span></div>"+
+ '<div class="attrGrid">'+
+ '<div class="attr"><b>'+(me?me.tests||0:0)+'</b><span>Testes</span></div>'+
+ '<div class="attr"><b>'+MODS.filter(function(m){return m.sender===ME&&m.s==="ok"}).length+'</b><span>Meus confirmados</span></div>'+
+ '<div class="attr"><b>'+likesRec+'</b><span>Likes recebidos</span></div>'+
+ '<div class="attr"><b>'+(me?me.tickets:0)+'</b><span>Tickets do bot</span></div></div>'+
+ '<div class="actions"><button class="btnGold" onclick="go(\'missoes\')">🎯 MISSÕES</button>'+
+ '<button class="btnGhost" onclick="go(\'ligas\')">🐉 LIGAS E TEMPORADA</button></div>';
+}
+function jmgRenderHomeStrip(){
+ var box=$("homeStrip");if(!box)return;
+ var defs=dailyDefs(),slot=jmgMissionSlot("daily");
+ var done=defs.filter(function(d){return slot.claimed[d.id]}).length;
+ var wait=MODS.filter(function(m){return m.s==="wait"&&!m.removedAdm&&!m.hiddenAdm}).length;
+ box.innerHTML='<button class="stripCard" onclick="go(\'missoes\')"><span class="xpTag">+15 XP cada</span><b>🎯 Missões de hoje</b>'+
+  "<small>"+done+"/3 completas — "+defs.map(function(d){return (slot.claimed[d.id]?"✓ ":"")+esc(d.label)}).join(" · ")+"</small></button>"+
+  '<button class="stripCard" onclick="go(\'comunidade\')"><span class="xpTag">'+wait+' na fila</span><b>◐ Aguardando teste</b>'+
+  "<small>Teste um mod, confirme pra comunidade e ganhe +20 XP (mod antigo vale dobrado).</small></button>";
+}
+/* ---------- insígnias com progresso "quase lá" ---------- */
+function badgeProgress(i){
+ var me=memberOf(ME)||{tests:0,testedCats:{}};
+ var maxLikes=MODS.filter(function(m){return m.sender===ME}).reduce(function(a,m){return Math.max(a,m.likes||0)},0);
+ var ownConf=MODS.filter(function(m){return m.sender===ME&&m.s==="ok"}).length;
+ var map={0:[maxLikes,10],1:[maxLikes,25],2:[maxLikes,50],3:[maxLikes,100],4:[maxLikes,250],
+  5:[me.tests||0,1],6:[ownConf,1],13:[Object.keys(me.testedCats||{}).length,3],18:[me.tests||0,100],
+  10:[me.sent||0,1],16:[maxLikes,250]};
+ return map[i]||null;
+}
+var _renderBadges26=renderBadges;
+renderBadges=function(){
+ _renderBadges26();
+ var order=[16,18,17,0,1,2,3,4,5,6,13,7,8,11,10,9,12,14,15];
+ var rows=document.querySelectorAll("#badgeCats .badgeRow, #badgeCats .specialCard");
+ rows.forEach(function(row,idx){
+  var i=order[idx];if(i==null||BADGES[i].on)return;
+  var p=badgeProgress(i);if(!p||p[0]<=0)return;
+  var info=row.querySelector(".info")||row;
+  var s=document.createElement("span");s.className="quase";
+  s.textContent="⏳ quase lá: "+Math.min(p[0],p[1])+"/"+p[1];
+  info.appendChild(s);
+ });
+};
+var _openBadge26=openBadge;
+openBadge=function(i){
+ _openBadge26(i);
+ var p=badgeProgress(i),el=$("bdLevels");
+ if(el&&p&&!BADGES[i].on)el.innerHTML='<p class="quase" style="text-align:center;font-size:13px">⏳ Seu progresso: '+Math.min(p[0],p[1])+"/"+p[1]+"</p>"+el.innerHTML;
+};
+/* ---------- catálogo: skeleton, cache, tentar de novo ---------- */
+function jmgSkeleton(){
+ var card='<div class="skel"><div class="skImg"></div><div class="skLine" style="width:55%"></div><div class="skLine" style="width:80%"></div></div>';
+ return card.repeat(6);
+}
+catalogLoading=function(){
+ if(MODS.length)return; /* já tem cache na tela: não apaga */
+ ["gridDestaques","gridUltimos","gridCat"].forEach(function(id){if($(id))$(id).innerHTML=jmgSkeleton()});
+ if($("count"))$("count").textContent="Carregando os mods reais…";
+};
+catalogError=function(){
+ var h='<div class="emptyCTA" style="margin:0"><b>Não consegui carregar o catálogo</b>A conexão com o site oficial falhou e não há cópia salva neste aparelho.<br><button class="btnGold" onclick="loadRealCatalog()">TENTAR DE NOVO</button></div>';
+ ["gridDestaques","gridUltimos","gridCat"].forEach(function(id){if($(id))$(id).innerHTML=h});
+ if($("count"))$("count").textContent="Erro ao carregar";
+ jmgCacheBar("sem conexão");
+};
+function jmgCacheCatalog(){
+ if(!MODS.length||_catalogFromCache)return;
+ try{
+  var slim=MODS.map(function(m){return {id:m.id,n:m.n,c:m.c,cats:m.cats,img:m.img,galeria:m.galeria,p:m.p,d:m.d,
+   autor:m.autor,data:m.data,versao:m.versao,sender:m.sender,rep:m.rep,req:m.req,origem:m.origem}});
+  localStorage.setItem(JMG_CACHE_KEY,JSON.stringify({at:Date.now(),mods:slim}));
+  S.catalogAt=Date.now();jmgCacheBar();
+ }catch(e){}
+}
+function jmgLoadCache(){
+ try{var raw=localStorage.getItem(JMG_CACHE_KEY);if(!raw)return false;
+  var c=JSON.parse(raw);if(!c.mods||!c.mods.length)return false;
+  S.catalogAt=c.at||0;
+  MODS=c.mods.map(function(m){m.s="wait";m.likes=0;m.r=0;m.rv=0;return m});
+  CATALOG_LOADED=true;_catalogFromCache=true;_lastModsRef=MODS;
+  jmgApplyToCatalog();rebuildCats();renderStatic();renderAdmin();syncProfile();
+  return true;
+ }catch(e){return false}
+}
+function jmgAgo(ts){
+ if(!ts)return "agora";
+ var s=Math.floor((Date.now()-ts)/1000);
+ if(s<60)return "agora há pouco";if(s<3600)return "há "+Math.floor(s/60)+" min";
+ if(s<86400)return "há "+Math.floor(s/3600)+" h";return "há "+Math.floor(s/86400)+" dia(s)";
+}
+function jmgCacheBar(msg){
+ var bar=$("cacheBar");if(!bar)return;
+ bar.innerHTML="<span>Catálogo real · atualizado "+jmgAgo(S.catalogAt)+(msg?" · "+esc(msg):"")+"</span>"+
+  '<button class="btnGhost" onclick="loadRealCatalog()">↻ ATUALIZAR</button>';
+}
+loadRealCatalog=function(){
+ catalogLoading();
+ var apiP=fetch("https://jogosmodsglobal.pages.dev/api/mods").then(function(r){if(!r.ok)throw new Error(r.status);return r.json()});
+ var statP=fetch("https://jogosmodsglobal.pages.dev/mods.js").then(function(r){if(!r.ok)throw new Error(r.status);return r.text()})
+  .then(function(t){return new Function(t+";return mods;")()});
+ Promise.all([apiP,statP]).then(function(res){
+  var seen={},all=[];
+  (res[0].items||[]).forEach(function(x){var m=realMod(x,"comunidade");var k=norm(m.n);if(!seen[k]){seen[k]=1;all.push(m)}});
+  (res[1]||[]).forEach(function(x){var m=realMod(x,"catalogo");var k=norm(m.n);if(!seen[k]){seen[k]=1;all.push(m)}});
+  if(!all.length)throw new Error("vazio");
+  all.sort(function(a,b){return parseData(b.data)-parseData(a.data)});
+  _catalogFromCache=false;MODS=all;CATALOG_LOADED=true;
+  jmgCheckCatalogRef();rebuildCats();renderStatic();renderAdmin();syncProfile();
+  toast("Catálogo real carregado: "+MODS.length+" mods.");
+ }).catch(function(){
+  try{ /* oficial bloqueia outra origem no teste: foto real embutida, como na v25 */
+   var seen2={},all2=[];
+   REAL_SNAPSHOT.forEach(function(x){var m=realMod(x,"real");var k=norm(m.n);if(!seen2[k]){seen2[k]=1;all2.push(m)}});
+   if(!all2.length)throw new Error("vazio");
+   all2.sort(function(a,b){return parseData(b.data)-parseData(a.data)});
+   _catalogFromCache=false;MODS=all2;CATALOG_LOADED=true;
+   jmgCheckCatalogRef();rebuildCats();renderStatic();renderAdmin();syncProfile();
+   jmgCacheBar("cópia real embutida");
+  }catch(e){if(MODS.length)jmgCacheBar("sem conexão, mostrando cópia salva");else catalogError()}
+ });
+};
+/* ---------- hash por tela + link direto do mod ---------- */
+var _hashGuard=false,_pendingMod=null;
+var JMG_SCREENS=["inicio","catalogo","categorias","comunidade","ranking","detalhe","perfil","enviar","insignias","bot","apoiar","admin","entrada","config","missoes","ligas"];
+function jmgSetHash(h){
+ if(location.hash===h)return;
+ _hashGuard=true;
+ try{history.pushState(null,"",h)}catch(e){location.hash=h}
+ setTimeout(function(){_hashGuard=false},0);
+}
+var _go26=go;
+go=function(id,fromHash){
+ _go26(id);
+ if(id==="comunidade"){missionEvent("queue",1);renderWaitAdmin()}
+ if(id==="missoes")jmgRenderMissions();
+ if(id==="ligas")jmgRenderLeague();
+ if(id==="ranking"){jmgMyPosition(_rankKey26);jmgCountdown()}
+ if(id==="config")jmgRenderConfig();
+ if(id==="bot")jmgRenderBot();
+ if(!fromHash&&id!=="detalhe")jmgSetHash("#"+id);
+};
+var _openMod26=openMod;
+openMod=function(i,fromHash){
+ if(!MODS[i])return;
+ _openMod26(i);jmgRenderDetailExtras();
+ missionEvent("view",1);
+ if(!fromHash)jmgSetHash("#mod/"+encodeURIComponent(MODS[i].id!=null&&MODS[i].id!==""?MODS[i].id:i));
+};
+function jmgParseHash(){
+ if(_hashGuard)return;
+ var h=(location.hash||"").replace(/^#/,"");
+ if(!h){go(S.profile.entered?"inicio":"entrada",true);return}
+ if(h.indexOf("mod/")===0){
+  var id=decodeURIComponent(h.slice(4));
+  var i=MODS.findIndex(function(m){return String(m.id)===id});
+  if(i<0&&/^\d+$/.test(id)&&MODS[+id])i=+id;
+  if(i>=0)openMod(i,true);else _pendingMod=id;
+  return;
+ }
+ if(JMG_SCREENS.indexOf(h)>-1)go(h,true);
+}
+window.addEventListener("popstate",jmgParseHash);
+window.addEventListener("hashchange",jmgParseHash);
+function jmgApplyPendingHash(){
+ if(_pendingMod!=null&&MODS.length){var id=_pendingMod;_pendingMod=null;
+  var i=MODS.findIndex(function(m){return String(m.id)===id});
+  if(i>=0){openMod(i,true);return}}
+}
+/* ---------- ações com XP/missão/notificação (zero XP por consumo) ---------- */
+var _confirmMod26=confirmMod;
+confirmMod=function(i,byAdmin){
+ var m=MODS[i],wasOk=m&&m.s==="ok",rew=m?queueReward(m):20;
+ var ok=_confirmMod26(i,byAdmin);
+ if(ok&&m&&!wasOk){
+  if(!m.firstBy){m.firstBy=byAdmin?"Admin":ME;m.firstAt=new Date().toLocaleDateString("pt-BR")}
+  var own=(m.sender||"catalogo")===ME;
+  if(!byAdmin&&!own){
+   var k=modKey(m);
+   if(!S.xp.tested[k]){S.xp.tested[k]=Date.now();
+    var got=creditXP("test_other",rew)+creditXP("first_confirm",10);
+    S.stats.tests++;jmgNotify("✅ Mod confirmado","Você confirmou “"+m.n+"” e ganhou +"+got+" XP.");
+    toast("✅ Confirmado! +"+got+" XP"+(rew>20?" (recompensa "+(rew>=60?"triplicada":"dobrada")+" de mod antigo)":"")+" · likes e nota liberados.");}
+   missionEvent("test",1);missionEvent("testcat",1,m.c);
+  }
+  if(own){
+   S.stats.ownConfirmed++;missionEvent("ownconfirmed",1);
+   jmgNotify("🎉 Seu mod foi confirmado","“"+m.n+"” agora recebe likes e nota."+(byAdmin?" (confirmação de admin no teste: sem XP de mod próprio)":""));
+   if(!byAdmin)creditXP("own_confirmed",50);
+  }else if(byAdmin){
+   jmgNotify("🛡 Confirmado pelo admin","“"+m.n+"” liberado pra likes e nota.");
+  }
+  jmgRenderDetailExtras();jmgSave();
+ }
+ return ok;
+};
+var _like26=like;
+like=function(b){var before=likedMods[cur];_like26(b);
+ if(!before&&likedMods[cur]){missionEvent("like",1);
+  var m=MODS[cur];if(m&&(m.sender||"catalogo")===ME)gainLikeReceivedXP();}
+ jmgRenderDetailExtras();jmgSaveSoon()};
+var _rate26=rate;
+rate=function(n){var before=myRate[cur];_rate26(n);
+ if(myRate[cur]===n&&before!==n){missionEvent("rate",1);
+  var m=MODS[cur];if(m&&(m.sender||"catalogo")===ME)gainRatingReceivedXP(n);}
+ jmgSaveSoon()};
+var _toggleFav26=toggleFav;
+toggleFav=function(i,btn){var before=favs[i];_toggleFav26(i,btn);
+ if(!before&&favs[i])missionEvent("fav",1);jmgSaveSoon()};
+var _submitMod26=submitMod;
+submitMod=function(){var before=weekSent;_submitMod26();
+ if(weekSent>before){S.stats.submits++;
+  if(ADM.pending[0])ADM.pending[0].by=ME;
+  jmgNotify("📤 Mod enviado","Entrou pra aprovação. Depois de aprovado, outra pessoa testa e confirma.");
+  jmgSave()}};
+var _awardPrize26=awardPrize;
+awardPrize=function(who,tickets,what,key){
+ var ok=_awardPrize26(who,tickets,what,key);
+ if(ok&&who===ME){jmgNotify("🎟 Ticket ganho!","+"+tickets+" ticket(s) do bot — "+what+".");
+  celebrate("🎟","+"+tickets+" ticket"+(tickets>1?"s":"")+"!",what+" — creditado automático na sua conta.");
+  jmgRenderFicha();jmgRenderLeague()}
+ if(ok)jmgSaveSoon();
+ return ok;
+};
+var _earnBadge26=earnBadge;
+earnBadge=function(idx,who){
+ var was=who===ME&&BADGES[idx].on;_earnBadge26(idx,who);
+ if(who===ME&&!was&&BADGES[idx].on){jmgNotify("🏅 Insígnia conquistada",BADGES[idx].n+" — "+BADGES[idx].rew+".");
+  celebrate("🏅","Insígnia nova!",BADGES[idx].n+" conquistada.");jmgSaveSoon()}
+};
+var _admResolveReport26=typeof admResolveReport==="function"?admResolveReport:null;
+if(_admResolveReport26)admResolveReport=function(i){
+ var was=ADM.reports[i]&&ADM.reports[i].open;_admResolveReport26(i);
+ if(was){S.stats.reportsValid++;creditXP("report_valid",10);jmgSaveSoon()}};
+var _syncProfile26=syncProfile;
+syncProfile=function(){_syncProfile26();jmgRenderFicha();jmgRenderLeague();jmgProfileUI()};
+var _refreshCards26=refreshCards;
+refreshCards=function(){jmgCheckCatalogRef();_refreshCards26();jmgRenderHomeStrip();jmgSaveSoon()};
+var _renderStatic26=renderStatic;
+renderStatic=function(){jmgCheckCatalogRefSilent();_renderStatic26();jmgRenderHomeStrip();jmgApplyPendingHash()};
+var _filter26=filter;
+filter=function(){
+ jmgCheckCatalogRefSilent();_filter26();
+ var e=$("catEmpty"),q=$("q")?$("q").value.trim():"";
+ if(e&&e.style.display!=="none"&&q&&MODS.length){
+  var nq=norm(q);
+  var sug=MODS.filter(function(m){return norm(m.n).indexOf(nq.slice(0,4))>-1||norm(m.autor||"").indexOf(nq)>-1})
+   .slice(0,4);
+  if(sug.length)e.innerHTML+='<p style="margin:14px 0 8px">Quis dizer…?</p><div class="actions" style="justify-content:center">'+
+   sug.map(function(m){return '<button class="btnGhost" onclick="document.getElementById(\'q\').value=\''+
+    esc(m.n).replace(/'/g,"\\'")+'\';filter()">'+esc(m.n)+"</button>"}).join("")+"</div>";
+ }
+};
+/* ---------- entrada, configurações, sair, Pix, bot ---------- */
+function jmgSlug(name){return norm(name).replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"")||"jogador_global"}
+function jmgProfileUI(){
+ var name=S.profile.name||"Jogador Global";
+ var h2=document.querySelector(".profileInfo h2");
+ if(h2&&h2.firstChild)h2.firstChild.textContent=name+" ";
+ var handle=document.querySelector(".profileHandle");
+ if(handle)handle.textContent="@"+ME+" · "+(S.settings.plat||"Todas as plataformas");
+}
+function entryPick(btn){
+ document.querySelectorAll("#entryPlat .platCard").forEach(function(x){x.classList.toggle("on",x===btn)});
+}
+function enterSite(){
+ var name=($("entryName").value||"").trim();
+ if(!name){toast("Escreve seu nome de aventureiro pra entrar.");$("entryName").focus();return}
+ var platBtn=document.querySelector("#entryPlat .platCard.on");
+ var plat=platBtn?platBtn.dataset.p:"PS3";
+ var oldME=ME;ME=jmgSlug(name);
+ var mem=memberOf(oldME)||ADM.members[0];
+ if(mem){mem.name=ME;if(isAdmin)mem.role="admin"}
+ S.profile={name:name,plat:plat,entered:true};
+ S.settings.plat=plat;
+ jmgApplySettings();syncProfile();rebuildRanks();jmgSave();
+ jmgNotify("🐉 Bem-vindo, "+name,"Teste mods na fila, suba de nível e dispute o ranking.");
+ go("inicio");
+ toast("Bem-vindo, "+name+"! Plataforma: "+plat+".");
+}
+function logoutSite(){
+ S.profile.entered=false;jmgSave();
+ if($("entryName"))$("entryName").value=S.profile.name||"";
+ go("entrada");
+ toast("Você saiu. Seu progresso continua salvo neste aparelho.");
+}
+function jmgApplySettings(){
+ document.body.dataset.accent=S.settings.accent||"dourado";
+ if(S.settings.plat)syncPlat(S.settings.plat);
+ jmgNotifDot();jmgProfileUI();
+}
+function jmgRenderConfig(){
+ if($("cfgName"))$("cfgName").value=S.profile.name||"";
+ if($("cfgPlat"))$("cfgPlat").value=S.settings.plat||"";
+ if($("cfgAccent"))$("cfgAccent").value=S.settings.accent||"dourado";
+ if($("cfgNotif"))$("cfgNotif").classList.toggle("on",!!S.settings.notif);
+ var seg=$("cfgAccountSeg");
+ if(seg)seg.querySelectorAll("button").forEach(function(b,i){b.classList.toggle("on",isAdmin?i===0:i===1)});
+ if($("cfgAccountRule"))$("cfgAccountRule").textContent=isAdmin?
+  "Você está como admin (teste): confirma mod direto e abre o Painel Admin.":
+  "Você está como membro comum (teste): sem botão de admin, vale o teste de outra conta.";
+}
+function cfgSaveName(inp){
+ var name=inp.value.trim();if(!name){inp.value=S.profile.name;return}
+ var oldME=ME;ME=jmgSlug(name);var mem=memberOf(oldME);if(mem)mem.name=ME;
+ S.profile.name=name;jmgProfileUI();rebuildRanks();jmgSave();toast("Nome salvo: "+name+".");
+}
+function cfgSavePlat(sel){S.settings.plat=sel.value;S.profile.plat=sel.value||S.profile.plat;
+ if(sel.value)syncPlat(sel.value);jmgProfileUI();jmgSave();toast("Plataforma padrão: "+(sel.value||"Todas")+".")}
+function cfgSaveAccent(sel){S.settings.accent=sel.value;document.body.dataset.accent=sel.value;jmgSave();
+ toast("Tema de destaque: "+sel.options[sel.selectedIndex].text+".")}
+function cfgToggleNotif(btn){S.settings.notif=!S.settings.notif;btn.classList.toggle("on",S.settings.notif);
+ jmgNotifDot();jmgSave();toast("Notificações no site "+(S.settings.notif?"ligadas":"desligadas")+". Nunca anúncio.")}
+function cfgReset(){
+ if(!confirm("Apagar todo o progresso salvo neste aparelho? Isso não apaga nada no site oficial."))return;
+ try{localStorage.removeItem(JMG_KEY);localStorage.removeItem(JMG_CACHE_KEY)}catch(e){}
+ location.hash="";location.reload();
+}
+var _setAccount26=setAccount;
+setAccount=function(admin,btn){_setAccount26(admin,btn);jmgRenderConfig();jmgSaveSoon()};
+function jmgCopy(text,okMsg){
+ function done(){toast(okMsg)}
+ if(navigator.clipboard&&navigator.clipboard.writeText)
+  navigator.clipboard.writeText(text).then(done,function(){jmgCopyFallback(text,done)});
+ else jmgCopyFallback(text,done);
+}
+function jmgCopyFallback(text,done){
+ var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+ document.body.appendChild(ta);ta.select();
+ try{document.execCommand("copy");done()}catch(e){toast("Copie manualmente: "+text)}
+ ta.remove();
+}
+function copyPix(){jmgCopy(PIX_LINK,"Link de apoio copiado! A chave Pix real fica nessa página oficial.")}
+function jmgBotCode(){
+ if(!S.botCode){S.botCode="JMG-"+Math.random().toString(36).slice(2,8).toUpperCase();jmgSaveSoon()}
+ return S.botCode;
+}
+function jmgRenderBot(){
+ var box=$("botPanel");if(!box)return;
+ var me=memberOf(ME);
+ box.innerHTML='<h3>Seus tickets e vínculo</h3>'+
+ '<div class="row"><span>Tickets do bot</span><b>🎟 '+(me?me.tickets:0)+'</b></div>'+
+ '<p class="muted" style="margin-bottom:0">Código de vínculo de uso único (sem senha): informe no bot pra ligar as contas. <span class="honestTag">CRÉDITO NO BOT QUANDO O BACKEND LIGAR</span></p>'+
+ '<div class="codeBox">'+esc(jmgBotCode())+'</div>'+
+ '<div class="actions"><button class="btnGold" onclick="jmgCopy(\''+esc(jmgBotCode())+'\',\'Código de vínculo copiado!\')">COPIAR CÓDIGO</button>'+
+ '<button class="btnGhost" onclick="S.botCode=\'\';jmgRenderBot();toast(\'Código novo gerado. O antigo para de valer.\')">GERAR NOVO</button></div>'+
+ '<h3 style="margin-top:20px">Pedir conversão</h3>'+
+ '<p class="muted" style="margin-top:0">Cole o link do mod de PC. O pedido fica registrado neste aparelho; o envio de verdade entra quando o Katsuo definir link e status do bot — sem inventar dado.</p>'+
+ '<label class="fieldLabel" for="botLink">Link do mod de PC</label>'+
+ '<input class="fieldInput" id="botLink" type="text" placeholder="https://…">'+
+ '<div class="actions"><button class="btnGold big" onclick="jmgBotOrder()">REGISTRAR PEDIDO DE CONVERSÃO</button></div>'+
+ (S.botOrders.length?'<h3 style="margin-top:18px">Pedidos registrados</h3>'+S.botOrders.map(function(o){
+   return '<div class="row"><span style="word-break:break-all">'+esc(o.link)+'</span><b>'+esc(o.plat)+'</b></div>'}).join(""):"");
+}
+function jmgBotFocus(){jmgRenderBot();var el=$('botLink');if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.focus()}}
+function jmgBotOrder(){
+ var link=($("botLink").value||"").trim();
+ if(!link){toast("Cola o link do mod de PC primeiro.");return}
+ S.botOrders.unshift({link:link,plat:plat||S.settings.plat||"PS3",at:Date.now()});
+ S.botOrders=S.botOrders.slice(0,20);jmgSave();jmgRenderBot();
+ jmgNotify("🤖 Pedido de conversão registrado","Link salvo neste aparelho, aguardando o bot ligar.");
+ toast("Pedido registrado neste aparelho. Conversão de verdade quando o bot ligar.");
+}
+/* ---------- montagem da v26 na página ---------- */
+function jmgInject(){
+ var main=$("main"),app=$("app");
+ /* modais novos */
+ if(app&&!$("notifModal")){
+  var d=document.createElement("div");
+  d.innerHTML='<div class="modal" id="notifModal"><div class="sheet"><h2>Notificações</h2>'+
+   '<p class="muted" style="margin-top:0">Só aviso do site: confirmação, ticket, missão e level-up. Nunca anúncio.</p>'+
+   '<div id="notifList"></div><div class="actions"><button class="btnGold" onclick="closeNotifs()">FECHAR</button></div></div></div>'+
+   '<div id="lightbox"><div class="lbTop"><b id="lbTitle"></b><span id="lbCount" class="muted"></span>'+
+   '<button class="iconBtn" aria-label="Fechar" onclick="closeLightbox()">✕</button></div>'+
+   '<img id="lbImg" alt=""><div class="lbNav"><button aria-label="Foto anterior" onclick="lbStep(-1)">‹</button>'+
+   '<button aria-label="Próxima foto" onclick="lbStep(1)">›</button></div></div>'+
+   '<div id="celebrate" onclick="closeCelebrate()"><div class="celCard"><div class="celIco" id="celIco">🎉</div>'+
+   '<h2 id="celTitle"></h2><p id="celText"></p><button class="btnGold">CONTINUAR</button></div></div>';
+  while(d.firstChild)app.appendChild(d.firstChild);
+  $("notifModal").addEventListener("click",function(e){if(e.target===this)closeNotifs()});
+ }
+ /* faixa da home: missões + fila */
+ var hero=document.querySelector("#inicio .hero");
+ if(hero&&!$("homeStrip"))hero.insertAdjacentHTML("afterend",'<div class="homeStrip" id="homeStrip"></div>');
+ /* contador na aba da comunidade + barra da fila */
+ var tabs=document.querySelectorAll("#comunidade .tabs button");
+ if(tabs[0]&&!tabs[0].querySelector(".tabCount"))tabs[0].insertAdjacentHTML("beforeend",'<span class="tabCount">0</span>');
+ if($("waitList")&&!$("queueBar"))$("waitList").insertAdjacentHTML("beforebegin",'<div class="queueBar" id="queueBar"></div>');
+ /* recentes vazios com chamada pra ação */
+ var rl=$("recentList");
+ if(rl&&!rl.innerHTML)rl.innerHTML=rankEmptyHTML();
+ /* catálogo: barra de cache/atualizar */
+ var catSec=document.querySelector("#catalogo section");
+ if(catSec&&!$("cacheBar"))catSec.insertAdjacentHTML("beforebegin",'<div class="cacheBar" id="cacheBar"></div>');
+ /* detalhe: galeria, marco, primeiro a confirmar, raridade */
+ var det=$("detalhe");
+ if(det&&!$("galBox")){
+  var dHero=det.querySelector(".hero");
+  if(dHero)dHero.insertAdjacentHTML("afterend",'<div id="galBox"></div><div class="panel" id="milestoneBox"></div>');
+  var testerRow=$("dTester")?$("dTester").closest(".row"):null;
+  if(testerRow){
+   testerRow.insertAdjacentHTML("afterend",
+    '<div class="row" id="firstRow" style="display:none"><span>Primeiro a confirmar</span><b id="firstBy">—</b></div>'+
+    '<div class="row" id="rarRow"><span>Raridade</span><b id="dRarity">Comum</b></div>');
+  }
+  if($("dImg")){$("dImg").style.cursor="zoom-in";$("dImg").onclick=function(){openLightbox(0)};
+   $("dImg").onerror=function(){jmgImgFallback(this)}}
+  det.querySelectorAll("button").forEach(function(b){
+   if(b.textContent.trim()==="VOLTAR")b.onclick=function(){
+    if(location.hash.indexOf("#mod/")===0&&history.length>1)history.back();else go(backTo)};});
+ }
+ /* perfil: ficha + esconder seletor admin (vai pra Configurações > teste) */
+ var prof=$("perfil");
+ if(prof&&!$("fichaBox")){
+  var card=prof.querySelector(".profileCard");
+  if(card)card.insertAdjacentHTML("afterend",'<div class="ficha" id="fichaBox"></div>');
+ }
+ var accSeg=$("accountSeg");
+ if(accSeg){var p=accSeg.closest(".panel");if(p)p.style.display="none"}
+ /* ranking: contagem, sua posição, ligas */
+ var rank=$("ranking");
+ if(rank&&!$("rankCountdown")){
+  var seg=$("rankSeg");
+  if(seg)seg.insertAdjacentHTML("afterend",'<p class="countdown" id="rankCountdown"></p>');
+  var list=$("rankList");
+  if(list)list.insertAdjacentHTML("afterend",'<div class="myPos" id="myPos"></div>'+
+   '<div style="padding:14px 18px 0"><button class="btnGold big" onclick="go(\'ligas\')">🐉 LIGAS E TEMPORADA</button></div>');
+ }
+ /* bot: painel de tickets/vínculo/pedido */
+ var bot=$("bot");
+ if(bot&&!$("botPanel"))bot.insertAdjacentHTML("beforeend",'<div class="panel" id="botPanel"></div>');
+ /* botões que eram só toast viram função */
+ document.querySelectorAll("button").forEach(function(b){
+  var t=b.textContent.trim();
+  if(b.getAttribute("aria-label")==="Configurações")b.onclick=function(){go("config")};
+  else if(t.indexOf("Configurações")===0)b.onclick=function(){go("config")};
+  else if(t==="Sair")b.onclick=function(){logoutSite()};
+  else if(t==="COPIAR CHAVE PIX"){b.textContent="COPIAR LINK DE APOIO (PIX)";b.onclick=function(){copyPix()}}
+  else if(t==="ENVIAR MOD PRA CONVERTER")b.onclick=function(){
+   jmgRenderBot();var el=$("botLink");if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.focus()}};
+ });
+ var apoiar=$("apoiar");
+ if(apoiar){var ps=apoiar.querySelectorAll("p.muted");
+  ps.forEach(function(p){if(/decorativ/.test(p.textContent))
+   p.textContent="O botão copia o link da página oficial de apoio, onde fica a chave Pix real (nome katsuo). Aqui na prévia não inventamos chave."});}
+ var entryLogo=$("entryLogo"),logo=document.querySelector(".logoImg");
+ if(entryLogo&&logo)entryLogo.src=logo.src;
+ if($("entryName"))$("entryName").value=S.profile.name||"";
+ document.querySelectorAll("#entryPlat .platCard").forEach(function(x){
+  x.classList.toggle("on",x.dataset.p===(S.profile.plat||"PS3"))});
+}
+function jmgRenderAll(){
+ jmgRenderFicha();jmgRenderMissions();jmgRenderLeague();jmgRenderHomeStrip();
+ jmgNotifDot();jmgCountdown();jmgMyPosition(_rankKey26);jmgCacheBar();
+ if(cur!=null&&MODS[cur])jmgRenderDetailExtras();
+}
+/* ---------- restaurar e ligar ---------- */
+(function jmgInit(){
+ /* estado salvo por cima do zerado da v25 */
+ if(S.adm){ADM.members=S.adm.members||ADM.members;ADM.prizes=S.adm.prizes||[];
+  ADM.msgs=S.adm.msgs||[];ADM.reports=S.adm.reports||[];ADM.manual=S.adm.manual||[];
+  ADM.catsExtra=S.adm.catsExtra||[];ADM.pending=S.adm.pending||[];ADM.decided=S.adm.decided||[]}
+ awardedKeys=S.awardedKeys||{};rankClosed=S.rankClosed||{};
+ weekSent=S.weekSent||0;weekLimit=S.weekLimit||10;weekAds=S.weekAds==null?3:S.weekAds;
+ dlWaitSec=S.dlWaitSec==null?7:S.dlWaitSec;isAdmin=S.isAdmin!==false;
+ (S.badgesOn||[]).forEach(function(on,i){if(BADGES[i])BADGES[i].on=!!on});
+ if(S.profile.name)ME=jmgSlug(S.profile.name);
+ var mem=memberOf(ME)||ADM.members[0];
+ if(mem&&mem.name!==ME)mem.name=ME;
+ jmgInject();
+ if($("weekCount"))$("weekCount").textContent=weekSent;
+ if($("weekLimit"))$("weekLimit").textContent=weekLimit;
+ if($("weekAds"))$("weekAds").textContent=weekAds;
+ if($("enviarLimit"))$("enviarLimit").textContent=weekLimit;
+ if($("enviarAds"))$("enviarAds").textContent=weekAds;
+ var admTag=$("adminTag");if(admTag)admTag.style.display=isAdmin?"":"none";
+ var admRow=$("adminMenuRow");if(admRow)admRow.style.display=isAdmin?"":"none";
+ jmgApplySettings();
+ /* cache do catálogo entra na tela já; a busca real da v25 atualiza por cima */
+ var hadCache=jmgLoadCache();
+ if(!hadCache&&!MODS.length)catalogLoading();
+ renderBadges();rebuildRanks();syncProfile();renderAdmin();renderWaitAdmin();
+ jmgRenderAll();jmgRenderBot();
+ /* tela inicial: link direto > entrada (1ª vez) > início */
+ if(location.hash&&location.hash!=="#inicio")jmgParseHash();
+ else go(S.profile.entered?"inicio":"entrada",true);
+ setInterval(jmgSave,3000);
+ setInterval(jmgCountdown,60000);
+ window.addEventListener("beforeunload",jmgSave);
+ document.addEventListener("visibilitychange",function(){if(document.hidden)jmgSave()});
+})();
 </script></body></html>
