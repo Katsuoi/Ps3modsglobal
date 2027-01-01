@@ -13705,13 +13705,13 @@ gridify57();
 </style>
 <script>
 /* ================= v58: classes de RPG, escolha uma vez só =================
-   Nomes de jogo, função no subtítulo. Escolhe uma vez, pra sempre:
-   sem trocar depois (só admin corrige erro). Seção pode esconder.
+   Nomes de jogo, função no subtítulo. Trocar de classe só a cada 30 dias.
+   Depois de selecionar, a aba fecha sozinha e só abre se tocar.
    Classe não dá vantagem de XP nem ticket: mesma quantidade de
    missões e mesmo espólio, só muda o tema. */
 (function(){
 "use strict";
-/* v58: sem espera de troca — escolha é uma vez só */
+/* troca de classe a cada 30 dias (v61/v62) */
 var CLASSES57=[
  {id:"aventureiro",nome:"Aventureiro Errante",spec:"Um pouco de tudo",
   desc:"Pega missão de todo tipo, sem ficar preso numa especialidade.",ev:[]},
@@ -13739,7 +13739,7 @@ function state57(){
  if(typeof S==="undefined")return{id:"aventureiro",progress:{}};
  if(!S.classe57)S.classe57={id:"aventureiro",chosenAt:0,lastChangeAt:0,progress:{},history:[]};
  if(!S.classe57.progress)S.classe57.progress={};
- /* quem já escolheu na v57 já gastou a escolha: trava pra sempre */
+ /* quem já escolheu entra com a aba fechada; troca a cada 30 dias */
  if(S.classe57.chosenAt&&S.classe57.locked===undefined)S.classe57.locked=true;
  return S.classe57}
 function classOf57(id){
@@ -13764,10 +13764,10 @@ function choose57(id,now,opts){
  var c=classOf57(id),st=state57();
  if(st.locked){
   if(typeof toast==="function")
-   toast("Sua classe já foi escolhida pra sempre: "+current57().nome+". Só admin corrige se foi erro.");
+   toast("Troca de classe só a cada 30 dias. Sua classe: "+current57().nome+".");
   return false}
  if(!opts.confirmed){
-  var msg="Escolher "+c.nome+" ("+c.spec+") pra sempre?\n\nÉ uma vez só: depois não dá pra trocar de classe. Só admin corrige se foi erro.";
+  var msg="Escolher "+c.nome+" ("+c.spec+")?\n\nDepois, trocar de classe só a cada 30 dias.";
   var okc=(typeof confirm==="function")?confirm(msg):false;
   if(!okc)return false}
  st.history=st.history||[];
@@ -13775,7 +13775,7 @@ function choose57(id,now,opts){
  st.id=c.id;st.chosenAt=now;st.lastChangeAt=now;st.locked=true;
  if(typeof jmgSave==="function")jmgSave();
  if(typeof toast==="function")
-  toast("Classe pra sempre: "+c.nome+" · "+c.spec+". Missões desse tipo vão aparecer mais, sem vantagem de XP/ticket.");
+  toast("Classe: "+c.nome+" · "+c.spec+". Trocar de novo só daqui a 30 dias, sem vantagem de XP/ticket.");
  render57();
  if(typeof jmgRenderMissions==="function")jmgRenderMissions();
  if(typeof jmgRenderFicha==="function")jmgRenderFicha();
@@ -13937,8 +13937,8 @@ function render57(){
   +' · '+pts+' ponto(s) da especialidade'
   +(next?' · próximo nível em '+next:' · nível máximo')+'<br>'
   +(locked
-    ?'Escolha feita <b>pra sempre</b> — sem trocar depois. Só admin corrige se foi erro. '
-    :'Escolhe com calma: é <b>uma vez só, pra sempre</b>. Depois não dá pra trocar (só admin corrige erro). ')
+    ?'Trocar de classe só a cada 30 dias, com progresso antigo guardado. '
+    :'Trocar de classe só a cada 30 dias, com progresso antigo guardado. ')
   +'Missões da sua classe aparecem mais na taverna. Sem vantagem de XP nem ticket: '
   +'todo mundo joga com a mesma quantidade de missões e o mesmo espólio.</p>'
   +'<div class="classe57Bar"><i style="width:'+pct+'%"></i></div>'
@@ -15004,7 +15004,7 @@ function migrate61(now){
   st.history.unshift({from:from,to:to,at:now,migrated61:true});
   st.id=to;st.migrated61=from;
   /* migração não pune nem reinicia o relógio dos 30 dias */}
- if(st.locked!==undefined){ /* regra antiga pra sempre sai */
+ if(st.locked!==undefined){ /* regra antiga sai: troca a cada 30 dias */
   if(!st.lastChangeAt)st.lastChangeAt=st.chosenAt||0;
   st.locked=false}
  return st}
@@ -15061,8 +15061,8 @@ function renderClasses61(){
    :(can.ok?"Troca de classe liberada agora. Depois de trocar, nova troca só daqui a 30 dias. "
      :"Troca de classe libera em "+can.waitDays+" dia(s). Progresso antigo fica guardado. ");
   p.innerHTML=p.innerHTML
-   .replace(/Escolha feita <b>pra sempre<\/b> — sem trocar depois\. Só admin corrige se foi erro\. /g,txt)
-   .replace(/Escolhe com calma: é <b>uma vez só, pra sempre<\/b>\. Depois não dá pra trocar \(só admin corrige erro\)\. /g,txt)}
+   .replace(/Trocar de classe só a cada 30 dias, com progresso antigo guardado\. /g,txt)
+   .replace(/Trocar de classe só a cada 30 dias, com progresso antigo guardado\. /g,txt)}
  var nota=document.getElementById("classe59Nota");
  if(nota)nota.innerHTML="<b style=\"color:var(--gold2)\">Classe não tranca ninguém:</b> qualquer classe pode confirmar mod e relatar problema. <b>Olho do Dragão</b> confirma com prova; <b>Caçador de Glitches</b> investiga bug confirmado. Fotógrafo e Colecionador viraram insígnias. Trocar de classe só a cada 30 dias.";
  return true}
@@ -15371,6 +15371,66 @@ window.prova62={validate:validate62,inject:inject62,render:render62,
  hasProof:function(){return !!proof62},
  proof:function(){return proof62},
  relatoTopo:relatoTopo62};
+})();
+</script>
+<script>
+/* v62 (cont.): depois que seleciona/troca a classe, a aba fecha sozinha.
+   Fechada mostra só "Sua classe" + Mostrar/trocar quando liberar;
+   abre só se a pessoa tocar. Troca de classe a cada 30 dias. */
+(function(){
+"use strict";
+function st62(){
+ if(typeof S==="undefined")return null;
+ if(!S.classe57)S.classe57={id:"aventureiro",chosenAt:0,lastChangeAt:0,progress:{},history:[]};
+ return S.classe57;
+}
+function fechar62(){
+ var st=st62();if(!st)return false;
+ st.hidden=true;
+ if(typeof jmgSave==="function")jmgSave();
+ if(window.classes61&&typeof window.classes61.render==="function")window.classes61.render();
+ else if(window.classes57&&typeof window.classes57.render==="function")window.classes57.render();
+ return true;
+}
+function notaFechada62(){
+ var box=document.getElementById&&document.getElementById("classe57Box");
+ var st=st62();if(!box||!st||!st.hidden||!st.chosenAt)return false;
+ var can=(window.classes61&&typeof window.classes61.canChange==="function")
+  ?window.classes61.canChange():{ok:false,waitDays:0};
+ var btn=box.querySelector("[data-classe57-toggle]");
+ if(btn)btn.textContent=can.ok?"Mostrar / trocar":"Mostrar";
+ if(!box.querySelector(".classe62Nota")){
+  var p=document.createElement("p");
+  p.className="classe62Nota";
+  p.style.cssText="margin:6px 0 0;font-size:12.5px;color:var(--muted)";
+  p.textContent=can.ok
+   ?"Troca de classe liberada. Toca em Mostrar / trocar se quiser trocar — depois, nova troca só daqui a 30 dias."
+   :"Trocar de classe libera em "+can.waitDays+" dia(s) (troca a cada 30 dias). Toca em Mostrar pra ver as classes.";
+  box.appendChild(p);
+ }
+ return true;
+}
+if(window.classes61&&typeof window.classes61.render==="function"){
+ var _render61_62=window.classes61.render;
+ window.classes61.render=function(){var r=_render61_62.apply(this,arguments);notaFechada62();return r};
+ if(window.classes57)window.classes57.render=window.classes61.render;
+}
+["choose","adminChoose"].forEach(function(fn){
+ if(window.classes61&&typeof window.classes61[fn]==="function"){
+  var orig=window.classes61[fn];
+  window.classes61[fn]=function(){
+   var r=orig.apply(this,arguments);
+   if(r)fechar62();
+   return r;
+  };
+  if(window.classes57)window.classes57[fn]=window.classes61[fn];
+ }
+});
+/* quem já selecionou entra com a aba fechada; sem escolha, aberta */
+var st0=st62();
+if(st0&&st0.chosenAt&&st0.hidden===undefined)st0.hidden=true;
+if(window.classes61&&typeof window.classes61.render==="function")window.classes61.render();
+window.classe62={fechar:fechar62,nota:notaFechada62};
 })();
 </script>
 
