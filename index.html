@@ -14289,4 +14289,398 @@ setTimeout(renderBusca57,0);
 })();
 </script>
 
+<style id="v59-nome">
+/* v59: nome de aventureiro moderado (print do Zyrt 01/01/2027 14:24).
+   Agente lê o nome sem ponto/símbolo/leet, barra ofensa e impostor,
+   suspensão temporária na 1ª, permanente na 2ª, troca só a cada 30 dias. */
+.nome59Hint{margin:8px 2px 2px;font-size:12.5px;line-height:1.45;color:var(--muted)}
+.nome59Hint b{color:#f2d488}
+.nome59Box{margin:14px 0 0;padding:16px;border-radius:20px;
+ border:1px solid #ff5a5a55;background:linear-gradient(165deg,#2a141c,#160d14 65%)}
+.nome59Box h3{margin:0 0 6px;font-size:17px}
+.nome59Box p{margin:0 0 10px;color:var(--muted);font-size:13.5px;line-height:1.5}
+.nome59Box button{border:1px solid #d9b45b66;background:#d9b45b1c;color:#f2d488;
+ border-radius:999px;padding:10px 16px;font-weight:800;cursor:pointer;touch-action:manipulation}
+.nome59Panel{margin:14px 0;padding:16px;border-radius:20px;
+ border:1px solid #d9b45b40;background:linear-gradient(165deg,#1d1830,#100d18 65%)}
+.nome59Panel h3{margin:0 0 6px;font-size:17px}
+.nome59Panel p{margin:0 0 10px;color:var(--muted);font-size:13.5px;line-height:1.5}
+.nome59Item{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;
+ padding:10px 12px;margin-top:8px;border-radius:14px;background:#ffffff08;font-size:13.5px}
+.nome59Item small{display:block;color:var(--muted);margin-top:2px}
+.nome59Item button{border:1px solid #d9b45b66;background:#d9b45b1c;color:#f2d488;
+ border-radius:999px;padding:8px 13px;font-weight:800;cursor:pointer;touch-action:manipulation}
+</style>
+<script>
+/* ================= v59: moderação do nome de aventureiro =================
+   O agente normaliza antes de julgar: acento some, ponto/espaço/símbolo
+   somem, leet vira letra (@=o 0=o 1=i 3=e 4=a 5=s 7=t...), letra repetida
+   encolhe, letra trocada de lugar é comparada, nome ao contrário também.
+   Ofensa ou impostor (admin/moderador/Penélope/Katsuo/Zyrt) não salva:
+   1ª vez suspensão de 7 dias, 2ª ban permanente, recurso só admin resolve.
+   Caso duvidoso o agente só sinaliza pro painel, sem punir. Troca de nome
+   só a cada 30 dias. No servidor de verdade isso tem que valer no backend. */
+(function(){
+"use strict";
+var DIA=864e5,SUSP_DIAS=7,TROCA_DIAS=30;
+function $(id){return document.getElementById(id)}
+function esc59(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+ return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function papel59(){try{return typeof panelRole32==="function"?panelRole32():"membro"}catch(e){return"membro"}}
+function st59(){
+ if(!S.profile)S.profile={};
+ if(!S.profile.nome59)S.profile.nome59={lastChange:0,strikes:0,suspUntil:0,
+  permBan:false,appeal:null,flagged:[],history:[]};
+ var st=S.profile.nome59;
+ if(!Array.isArray(st.flagged))st.flagged=[];
+ if(!Array.isArray(st.history))st.history=[];
+ return st;
+}
+/* ---------- normalização anti-burla ---------- */
+var CONF={"@":"o","0":"o","1":"i","3":"e","4":"a","5":"s","7":"t","8":"b",
+ "6":"g","9":"g","2":"z","$":"s","€":"e","£":"l","¥":"y","!":"i","|":"i",
+ "+":"t","©":"c","®":"r","ß":"ss","æ":"ae","ø":"o","đ":"d","ł":"l","þ":"th",
+ "а":"a","е":"e","о":"o","р":"p","с":"c","х":"x","у":"y","і":"i","ј":"j",
+ "ѕ":"s","һ":"h","к":"k","м":"m","н":"h","т":"t","в":"b","α":"a","ε":"e",
+ "ι":"i","κ":"k","ν":"v","ο":"o","ρ":"p","τ":"t","υ":"u","χ":"x","ω":"w"};
+function norm59(name){
+ var s=String(name||"").toLowerCase();
+ try{s=s.normalize("NFKD").replace(/[\u0300-\u036f]/g,"")}catch(e){}
+ var out="";
+ for(var i=0;i<s.length;i++){var c=s[i];out+=CONF[c]||c}
+ return out;
+}
+function compact59(name){return norm59(name).replace(/[^a-z0-9]/g,"")}
+function collapse59(s){return s.replace(/(.)\1+/g,"$1")}
+function tokens59(name){return norm59(name).split(/[^a-z0-9]+/).filter(Boolean)}
+/* palavras inocentes que contêm pedaço proibido (computador tem "puta") */
+var SAFE59=["computador","computacao","disputa","disputar","reputacao","deputado",
+ "deputada","amputado","amputada","badminton","cuidado","cuidador","escultura",
+ "cultura","cultural","documento","documentacao","executa","executar","recruta",
+ "mercado","mercadinho","fodao"]; /* fodao sai: é ofensa, tratado abaixo */
+SAFE59.pop();
+var OFENSA59=["puta","putaria","puto","caralho","porra","merda","bosta","foda",
+ "foder","fodase","cuzao","buceta","xoxota","piroca","pica","rola","viado",
+ "bicha","baitola","arrombado","arrombada","corno","vagabunda","vadia",
+ "retardado","retardada","nigger","nigga","faggot","nazi","hitler","estupro",
+ "pedofilo","pedofilia","safada","safado","gostosa","tesao","punheta","siririca",
+ "boquete","chupetao","corrupto"]; /* corrupto sai abaixo: não é ofensa de nome */
+OFENSA59.pop();
+var OFENSA_TOKEN59=["cu","pau","puta","puto","foda","merda","porra","bicha","viado"];
+var RESERVADO59=["admin","administrador","administradora","moderador","moderadora",
+ "suporte","oficial","jogosmodsglobal","penelope","katsuo","zyrt","sistema",
+ "staff","dono","dona","equipejmg"];
+var RESERVADO_TOKEN59=["mod","adm","gm","staff","dono","dona","suporte","oficial"];
+function dist59(a,b){
+ var m=a.length,n=b.length;if(Math.abs(m-n)>2)return 9;
+ var d=[],i,j;
+ for(i=0;i<=m;i++){d[i]=[i]}
+ for(j=0;j<=n;j++)d[0][j]=j;
+ for(i=1;i<=m;i++)for(j=1;j<=n;j++){
+  d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,
+   d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])
+   d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1);
+ }
+ return d[m][n];
+}
+function limpaSeguras59(compact){
+ var s=compact;
+ SAFE59.forEach(function(w){s=s.split(w).join("")});
+ return s;
+}
+function check59(name,role){
+ role=role||papel59();
+ var raw=String(name||"").trim();
+ if(raw.length<3)return{ok:false,level:"curto",reason:"Nome muito curto: pelo menos 3 letras."};
+ if(raw.length>30)return{ok:false,level:"longo",reason:"Nome muito comprido: no máximo 30 caracteres."};
+ var compact=compact59(raw),col=collapse59(compact),tokens=tokens59(raw);
+ var compactAlt=compact59(raw.replace(/@/g,"a"));
+ var variantes=[compact,compactAlt];
+ var limpo=limpaSeguras59(compact),limpoCol=collapse59(limpo);
+ var limpoAlt=limpaSeguras59(compactAlt),limpoAltCol=collapse59(limpoAlt);
+ var rev=compact.split("").reverse().join("");
+ function block(reason){return{ok:false,level:"bloqueado",reason:reason,norm:compact}}
+ /* impostor: nome reservado dentro do nome, mesmo disfarçado */
+ for(var i=0;i<RESERVADO59.length;i++){var r=RESERVADO59[i];
+  var seguro=limpaSeguras59(compact),seguroAlt=limpaSeguras59(compactAlt);
+  if(seguro.indexOf(r)>-1||collapse59(seguro).indexOf(r)>-1||
+     seguroAlt.indexOf(r)>-1||collapse59(seguroAlt).indexOf(r)>-1||rev===r){
+   var pode=(role==="admin")||(r.indexOf("moderador")===0&&role==="moderador");
+   if(!pode)return block("Esse nome passa impressão de ser da equipe ("+r+"). Escolhe outro nome de aventureiro.");
+  }}
+ for(var t=0;t<tokens.length;t++)
+  if(RESERVADO_TOKEN59.indexOf(tokens[t])>-1&&role==="membro")
+   return block("Esse nome passa impressão de ser da equipe. Escolhe outro nome de aventureiro.");
+ /* ofensa: pedaço proibido em qualquer lugar, letra repetida ou ao contrário */
+ for(var j=0;j<OFENSA59.length;j++){var w=OFENSA59[j];
+  if(limpo.indexOf(w)>-1||limpoCol.indexOf(w)>-1||
+     limpoAlt.indexOf(w)>-1||limpoAltCol.indexOf(w)>-1||rev===w)
+   return block("Esse nome tem palavra ofensiva. Escolhe outro nome de aventureiro.")}
+ for(var k=0;k<tokens.length;k++)
+  if(OFENSA_TOKEN59.indexOf(tokens[k])>-1)
+   return block("Esse nome tem palavra ofensiva. Escolhe outro nome de aventureiro.");
+ /* letra trocada/faltando: distância 1 do proibido/reservado, mesma inicial */
+ var alvos=OFENSA59.concat(RESERVADO59),duvidoso=null;
+ for(var a=0;a<alvos.length;a++){var alvo=alvos[a];
+  if(alvo.length<4)continue;
+  if(RESERVADO59.indexOf(alvo)>-1&&(role==="admin"||
+     (alvo.indexOf("moderador")===0&&role==="moderador")))continue;
+  [compact,col,compactAlt,collapse59(compactAlt)].forEach(function(cand){
+   if(cand.length<4||cand[0]!==alvo[0])return;
+   var d=dist59(cand,alvo);
+   if(d===1)duvidoso={block:true,alvo:alvo};
+   else if(d===2&&cand.length>=6&&!duvidoso)duvidoso={block:false,alvo:alvo};
+  });
+  if(duvidoso&&duvidoso.block)
+   return block("Esse nome parece disfarce de palavra proibida ou da equipe. Escolhe outro nome de aventureiro.");
+ }
+ /* símbolo demais / quase sem letra: agente sinaliza, não pune */
+ var letras=(raw.match(/[a-zà-ÿ]/gi)||[]).length;
+ if(letras<3||(raw.length>=6&&letras/raw.length<0.4))
+  return{ok:true,level:"duvidoso",reason:"Nome com símbolo demais: o agente sinalizou pro moderador conferir.",norm:compact};
+ if(duvidoso)
+  return{ok:true,level:"duvidoso",reason:"Nome parecido com palavra proibida: o agente sinalizou pro moderador conferir.",norm:compact};
+ return{ok:true,level:"ok",reason:"",norm:compact};
+}
+/* ---------- suspensão / ban por nome ---------- */
+function suspenso59(){var st=st59();return st.permBan||(st.suspUntil&&st.suspUntil>Date.now())}
+function diasRestantes59(){var st=st59();
+ return st.suspUntil?Math.max(0,Math.ceil((st.suspUntil-Date.now())/DIA)):0}
+function toastSusp59(action){
+ var st=st59();
+ toast(st.permBan
+  ?"Conta banida por nome proibido repetido: não dá pra "+(action||"usar a conta")+". Ver os mods continua livre. Recurso no perfil."
+  :"Conta suspensa por nome proibido ("+diasRestantes59()+" dia(s)): não dá pra "+(action||"usar a conta")+". Ver os mods continua livre.");
+ return false;
+}
+function punir59(name,reason){
+ var st=st59();if(papel59()==="admin")return st;
+ st.strikes=(st.strikes||0)+1;
+ st.history.unshift({at:Date.now(),name:String(name||""),reason:reason,strike:st.strikes});
+ if(st.strikes>=2){st.permBan=true;st.suspUntil=0}
+ else st.suspUntil=Date.now()+SUSP_DIAS*DIA;
+ st.appeal=null;
+ if(typeof jmgSave==="function")jmgSave();
+ renderNome59();
+ return st;
+}
+function sinalizar59(name,reason){
+ var st=st59();
+ st.flagged.unshift({at:Date.now(),name:String(name||""),reason:reason,who:S.profile.name||""});
+ st.flagged=st.flagged.slice(0,30);
+ if(typeof jmgSave==="function")jmgSave();
+}
+/* ---------- troca a cada 30 dias ---------- */
+function diasPraTrocar59(){var st=st59();if(!st.lastChange)return 0;
+ return Math.max(0,Math.ceil((st.lastChange+TROCA_DIAS*DIA-Date.now())/DIA))}
+function validarTroca59(newName){
+ var atual=(S.profile&&S.profile.name)||"";
+ if(newName.trim()===atual)return{ok:true,same:true};
+ var chk=check59(newName);
+ if(!chk.ok){
+  if(chk.level==="bloqueado"){
+   var st=punir59(newName,chk.reason);
+   toast(chk.reason+(papel59()==="admin"?""
+    :st.permBan?" Nome proibido de novo: conta banida permanentemente. Recurso no perfil."
+    :" Conta suspensa por "+SUSP_DIAS+" dias. Repetir vira ban permanente."));
+  }else toast(chk.reason);
+  return{ok:false,chk:chk};
+ }
+ var falta=diasPraTrocar59();
+ if(falta>0&&atual&&papel59()!=="admin"){
+  toast("Nome só troca de "+TROCA_DIAS+" em "+TROCA_DIAS+" dias. Faltam "+falta+" dia(s) pra trocar de novo.");
+  return{ok:false,wait:falta};
+ }
+ if(chk.level==="duvidoso"){sinalizar59(newName,chk.reason);
+  toast("Nome salvo. O agente sinalizou ele pro moderador conferir.");}
+ return{ok:true,chk:chk};
+}
+function registrarTroca59(newName){
+ var st=st59();
+ if(newName.trim()!==((S.profile&&S.profile._nome59antes)||""))st.lastChange=Date.now();
+ if(typeof jmgSave==="function")jmgSave();
+ renderNome59();
+}
+/* ---------- envolve os caminhos de salvar nome ---------- */
+if(typeof cfgSaveName==="function"){
+ var _cfgSaveName59=cfgSaveName;
+ cfgSaveName=function(inp){
+  var name=(inp.value||"").trim();
+  if(!name){inp.value=S.profile.name||"";return}
+  S.profile._nome59antes=S.profile.name||"";
+  var v=validarTroca59(name);
+  if(!v.ok){inp.value=S.profile.name||"";renderNome59();return}
+  if(v.same)return;
+  _cfgSaveName59(inp);registrarTroca59(name);
+ };
+}
+if(typeof saveProfile35==="function"){
+ var _saveProfile59=saveProfile35;
+ saveProfile35=function(){
+  var el=$("profileName35"),name=el?(el.value||"").trim():"";
+  if(name&&name!==((S.profile&&S.profile.name)||"")){
+   S.profile._nome59antes=S.profile.name||"";
+   var v=validarTroca59(name);
+   if(!v.ok){if(el)el.value=S.profile.name||"";return false}
+   var r=_saveProfile59();registrarTroca59(name);return r;
+  }
+  return _saveProfile59();
+ };
+}
+if(typeof enterSite==="function"){
+ var _enter59=enterSite;
+ enterSite=function(){
+  var el=$("entryName"),name=el?(el.value||"").trim():"";
+  var atual=(S.profile&&S.profile.name)||"";
+  if(name&&name!==atual){
+   S.profile._nome59antes=atual;
+   var v=validarTroca59(name);
+   if(!v.ok){if(el)el.value=atual;return false}
+   var r=_enter59();registrarTroca59(name);return r;
+  }
+  return _enter59();
+ };
+}
+if(typeof doAuth==="function"){
+ var _doAuth59=doAuth;
+ doAuth=function(){
+  var el=$("authName"),name=el?(el.value||"").trim():"";
+  if(name){var chk=check59(name);
+   if(!chk.ok){if(typeof authError==="function")authError(chk.reason);
+    if(chk.level==="bloqueado")punir59(name,chk.reason);return false}
+   if(chk.level==="duvidoso")sinalizar59(name,chk.reason);}
+  return _doAuth59();
+ };
+}
+/* ---------- travas: suspenso não baixa/converte/comunidade ---------- */
+function guard59(action){return suspenso59()?toastSusp59(action):true}
+if(typeof requireVerified==="function"){
+ var _req59=requireVerified;
+ requireVerified=function(action){
+  if(suspenso59())return toastSusp59(action);
+  return _req59(action)};
+}
+[["openDownload","baixar mods"],["goOfficialDownload","baixar mods"],
+ ["recordDownload","baixar mods"],["like","curtir mods"],["rate","dar nota"],
+ ["toggleFav","favoritar mods"],["submitMod","enviar mods"],
+ ["testResult","testar mods"],["jmgBotOrder","converter mods"]
+].forEach(function(pair){
+ if(typeof window[pair[0]]==="function"){
+  var orig=window[pair[0]];
+  window[pair[0]]=function(){
+   if(suspenso59())return toastSusp59(pair[1]);
+   return orig.apply(this,arguments)};
+ }
+});
+if(window.bot57&&typeof window.bot57.send==="function"){
+ var _botSend59=window.bot57.send;
+ window.bot57.send=function(){
+  if(suspenso59())return toastSusp59("converter mods");
+  return _botSend59.apply(this,arguments)};
+}
+if(window.guildas53&&typeof window.guildas53.send==="function"){
+ var _guildSend59=window.guildas53.send;
+ window.guildas53.send=function(){
+  if(suspenso59())return toastSusp59("falar na guilda");
+  return _guildSend59.apply(this,arguments)};
+}
+/* ---------- recurso e painel ---------- */
+window.recursoNome59=function(){
+ var st=st59();
+ if(!suspenso59()){toast("Sua conta não está suspensa por nome.");return false}
+ if(st.appeal&&st.appeal.status==="pendente"){
+  toast("Recurso já enviado. Espera o admin conferir.");return false}
+ st.appeal={at:Date.now(),status:"pendente",
+  name:(st.history[0]&&st.history[0].name)||""};
+ if(typeof jmgSave==="function")jmgSave();
+ toast("Recurso enviado pro admin. Ver os mods continua livre enquanto espera.");
+ renderNome59();return true;
+};
+window.adminNome59=function(action){
+ if(papel59()!=="admin"){toast("Só admin resolve recurso de nome.");return false}
+ var st=st59();
+ if(action==="aceitar"){
+  st.permBan=false;st.suspUntil=0;st.strikes=0;
+  if(st.appeal)st.appeal.status="aceito";
+  toast("Recurso aceito: suspensão/ban de nome retirado, contador zerado.");
+ }else if(action==="manter"){
+  if(st.appeal)st.appeal.status="negado";
+  toast("Recurso negado: punição de nome mantida.");
+ }else if(action==="limparSinalizados"){
+  st.flagged=[];toast("Nomes sinalizados limpos.");
+ }else if(action==="liberarTroca"){
+  st.lastChange=0;toast("Troca de nome liberada pelo admin.");
+ }
+ if(typeof jmgSave==="function")jmgSave();
+ renderNome59();return true;
+};
+function renderNome59(){
+ var st=st59(),falta=diasPraTrocar59();
+ var cfg=$("cfgName");
+ if(cfg){
+  var row=cfg.closest?cfg.closest(".setRow"):null;
+  var hint=$("nome59Hint");
+  if(!hint&&row&&row.parentNode){
+   hint=document.createElement("p");hint.id="nome59Hint";hint.className="nome59Hint";
+   row.parentNode.insertBefore(hint,row.nextSibling);
+  }
+  if(hint)hint.innerHTML="O agente confere o nome mesmo com ponto, símbolo ou letra trocada. "+
+   "Nome ofensivo ou fingindo ser da equipe: <b>suspensão de "+SUSP_DIAS+" dias</b>, repetir é <b>ban permanente</b>. "+
+   (falta>0?"Troca de nome liberada em <b>"+falta+" dia(s)</b>."
+           :"Troca de nome <b>liberada</b> (depois, só daqui a "+TROCA_DIAS+" dias).");
+ }
+ var perfil=$("perfil");
+ if(perfil){
+  var old=$("nome59Box");if(old)old.remove();
+  if(suspenso59()){
+   var b=document.createElement("div");b.id="nome59Box";b.className="nome59Box";
+   b.innerHTML="<h3>"+(st.permBan?"Conta banida por nome proibido"
+      :"Conta suspensa por nome proibido")+"</h3><p>"+
+     (st.permBan?"Nome proibido repetido. Não baixa, não converte e não participa da comunidade. Ver os mods continua livre."
+      :"Faltam "+diasRestantes59()+" dia(s). Não baixa, não converte e não participa da comunidade. Ver os mods continua livre. Repetir vira ban permanente.")+
+     "</p>"+(st.appeal&&st.appeal.status==="pendente"
+      ?"<p>Recurso enviado, esperando o admin.</p>"
+      :'<button type="button" onclick="recursoNome59()">PEDIR RECURSO AO ADMIN</button>');
+   perfil.insertBefore(b,perfil.firstChild);
+  }
+ }
+ var admin=$("admin");
+ if(admin&&papel59()!=="membro"){
+  var oldP=$("nome59Panel");if(oldP)oldP.remove();
+  var p=document.createElement("div");p.id="nome59Panel";p.className="nome59Panel";
+  var itens="";
+  if(st.appeal&&st.appeal.status==="pendente")
+   itens+='<div class="nome59Item"><div><b>Recurso de nome pendente</b><small>Nome tentado: '+
+    esc59(st.appeal.name||"—")+" · punições: "+(st.strikes||0)+
+    (st.permBan?" · ban permanente":" · suspensão "+diasRestantes59()+" dia(s)")+'</small></div>'+
+    '<span><button type="button" onclick="adminNome59(\'aceitar\')">Aceitar recurso</button> '+
+    '<button type="button" onclick="adminNome59(\'manter\')">Manter punição</button></span></div>';
+  st.flagged.slice(0,10).forEach(function(f){
+   itens+='<div class="nome59Item"><div><b>'+esc59(f.name)+'</b><small>'+
+    esc59(f.reason)+'</small></div></div>'});
+  p.innerHTML="<h3>Agente de nomes</h3><p>Nome ofensivo ou impostor é barrado na hora, mesmo disfarçado. "+
+   "Aqui ficam só os duvidosos que o agente sinalizou e os recursos. Só admin aceita recurso.</p>"+
+   (itens||"<p>Nenhum nome sinalizado nem recurso pendente.</p>")+
+   '<div class="nome59Item"><div><b>Troca de nome</b><small>'+
+   (falta>0?"Liberada em "+falta+" dia(s).":"Liberada agora.")+'</small></div>'+
+   '<button type="button" onclick="adminNome59(\'liberarTroca\')">Liberar troca</button></div>'+
+   (st.flagged.length?'<div class="nome59Item"><div><b>Sinalizados</b><small>'+
+    st.flagged.length+' nome(s) pra conferir.</small></div>'+
+    '<button type="button" onclick="adminNome59(\'limparSinalizados\')">Limpar</button></div>':"");
+  admin.insertBefore(p,admin.firstChild);
+ }
+}
+if(typeof go==="function"){
+ var _go59=go;
+ go=function(id){var r=_go59(id);setTimeout(renderNome59,0);return r};
+}
+window.NOME59={check:check59,normalize:compact59,state:st59,suspenso:suspenso59,
+ diasPraTrocar:diasPraTrocar59,diasRestantes:diasRestantes59,
+ validar:validarTroca59,recurso:window.recursoNome59,admin:window.adminNome59,
+ render:renderNome59};
+setTimeout(renderNome59,0);
+})();
+</script>
+
 </body></html>
