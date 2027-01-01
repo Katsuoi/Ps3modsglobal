@@ -46,7 +46,7 @@ window.__jmg41Teto=setTimeout(function(){
    teto de 4s revelava no meio do parse em celular lento; a foto do hero
    ainda era trocada no fim do arquivo. Agora: hero já nasce com a foto
    final, revelação só no fim de tudo e guarda de versão contra cache. */
-window.JMG60={versao:"20270101-v64",
+window.JMG60={versao:"20270101-v65",
  decide:function(atual,remota,urlV){
   if(!remota||remota===atual)return null;
   if(remota<atual)return null;
@@ -16152,6 +16152,336 @@ window.paineis64={abrirBot:abrirBot64,fecharBot:fecharBot64,
  abrirClasse:abrirClasse64,fecharClasse:fecharClasse64,resumo:resumo64,
  botAberto:function(){return botAberto64},
  classeAberta:function(){return classeAberta64}};
+})();
+</script>
+
+<style id="v65-ponte-entrada-guilda">
+.ponte65Status{margin:10px 0;padding:10px 12px;border-radius:14px;border:1px solid #d9b45b55;background:#d9b45b12;color:#f2d488;font-size:12.5px;line-height:1.5}
+.ponte65Auth{display:flex;gap:9px;align-items:flex-start;margin:10px 0;padding:10px 12px;border-radius:14px;border:1px solid #ffffff22;background:#ffffff06;color:#e8def8;font-size:12.5px;line-height:1.45;cursor:pointer}
+.ponte65Auth input{width:20px;height:20px;flex:none;margin-top:1px}
+.bot65Status{display:block;margin-top:6px;color:#f2d488;font-weight:800}
+</style>
+<script>
+/* v65: nosso lado da ponte entrada/guilda (versão deles
+   2027-01-01-guilda-entrada1), só no teste.
+   Ponte fechada (flag+secret não configurados): status honesto
+   "aguardando secret", nenhuma rota real é chamada, Bot abre a
+   interface real da Penélope e guilda não gasta ticket nem finge
+   sucesso. Ponte ligada: Bot chama o proxy /api/ponte/entrada e
+   abre a url retornada; guilda config/pedido vão pelo proxy com
+   teto, pausa e autorização explícita; falha = ticket devolvido.
+   Token/secret nunca aparecem na tela, no log ou no código. */
+(function(){
+"use strict";
+var BOT65_URL="https://penelope-shcgksa4.maru62638.workers.dev/chat";
+var BOT65_HOST="penelope-shcgksa4.maru62638.workers.dev";
+var ligada65=null,status65=null;
+function toast65(m){
+ if(typeof toast53==="function")return toast53(m);
+ if(typeof toast==="function")return toast(m);
+}
+function idem65(op){
+ return "jmg65-"+Date.now()+"-"+op+"-"+Math.random().toString(36).slice(2,10);
+}
+function auth65(){
+ var h={"Content-Type":"application/json"};
+ try{
+  if(typeof AUTH!=="undefined"&&AUTH&&AUTH.token)
+   h.Authorization="Bearer "+AUTH.token;
+  else{
+   var adm=sessionStorage.getItem("ps3adm")||localStorage.getItem("ps3adm")||"";
+   if(adm)h.Authorization="Bearer "+adm;
+  }
+ }catch(e){}
+ return h;
+}
+function conta65(){
+ try{
+  var s=(typeof S!=="undefined"&&S)||{};
+  var id=s.botAccountId||s.accountId||(s.account&&s.account.accountId)||"";
+  return /^code:[0-9a-f]{16}$/.test(id)?id:"";
+ }catch(e){return ""}
+}
+function erro65(codigo){
+ var e=new Error(codigo);e.codigo=codigo;return e;
+}
+function statusPonte65(){
+ return fetch("/api/ponte/status",{headers:{"Content-Type":"application/json"}})
+  .then(function(r){return r.json().catch(function(){return{}})})
+  .then(function(d){
+   status65=d||{};ligada65=!!(d&&d.ligada);
+   if(typeof PONTE48!=="undefined")PONTE48.ligada=ligada65;
+   return status65;
+  })
+  .catch(function(){
+   status65={ligada:false,faltando:["secret da ponte fora do chat"]};
+   ligada65=false;return status65;
+  });
+}
+function chamar65(path,body){
+ /* fail-closed: sem ponte ligada confirmada, nenhuma rota real sai */
+ return statusPonte65().then(function(st){
+  if(!st||!st.ligada)throw erro65("ponte-aguardando-secret");
+  return fetch(path,{method:"POST",headers:auth65(),body:JSON.stringify(body)});
+ }).then(function(res){
+  return res.json().catch(function(){return{}}).then(function(d){
+   if(!res.ok||(d&&d.ok===false))
+    throw erro65((d&&d.error)||("ponte-http-"+res.status));
+   return d;
+  });
+ });
+}
+function urlSegura65(url){
+ try{
+  var u=new URL(String(url||""));
+  return u.protocol==="https:"&&u.hostname===BOT65_HOST?u.href:"";
+ }catch(e){return ""}
+}
+function entrada65(){
+ var body={idem:idem65("entrada")};
+ var ac=conta65();if(ac)body.accountId=ac;
+ return chamar65("/api/ponte/entrada",body).then(function(d){
+  var url=urlSegura65(d&&(d.url||d.entradaUrl||d.chatUrl));
+  if(!url)throw erro65("entrada-url-invalida");
+  return{ok:true,url:url,conectada:true};
+ });
+}
+function caps65(v){
+ v=v||{};
+ var dia=parseInt(v.perPersonDay,10),sem=parseInt(v.perWeek,10),
+  teto=parseInt(v.totalCap,10);
+ if(!(dia>=1&&dia<=5)||!(sem>=dia&&sem<=20)||!(teto>=1&&teto<=100))
+  throw erro65("teto-invalido");
+ return{perPersonDay:dia,perWeek:sem,totalCap:teto};
+}
+function guildaAtual65(){
+ return (typeof myGuild53==="function")?myGuild53():null;
+}
+function configGuilda65(cfg){
+ cfg=cfg||{};
+ if(cfg.autorizacao!==true)return Promise.reject(erro65("autorizacao-obrigatoria"));
+ var g=guildaAtual65();
+ var guildId=String(cfg.guildId||(g&&g.id)||"");
+ if(!/^[a-z0-9][a-z0-9-]{2,63}$/.test(guildId))
+  return Promise.reject(erro65("guilda-invalida"));
+ var payer=String(cfg.payerAccountId||conta65()||"");
+ if(!/^code:[0-9a-f]{16}$/.test(payer))
+  return Promise.reject(erro65("aguardando-vinculo-pagador"));
+ var caps;
+ try{caps=caps65(cfg)}catch(e){return Promise.reject(e)}
+ return chamar65("/api/ponte/guilda/config",{
+  idem:cfg.idem||idem65("guilda-config"),guildId:guildId,
+  payerAccountId:payer,active:cfg.active!==false,
+  paused:cfg.paused===true,perPersonDay:caps.perPersonDay,
+  perWeek:caps.perWeek,totalCap:caps.totalCap,autorizacao:true
+ });
+}
+function pedidoGuilda65(p){
+ p=p||{};
+ if(p.autorizacao!==true)return Promise.reject(erro65("autorizacao-obrigatoria"));
+ var g=guildaAtual65();
+ var guildId=String(p.guildId||(g&&g.id)||"");
+ if(!/^[a-z0-9][a-z0-9-]{2,63}$/.test(guildId))
+  return Promise.reject(erro65("guilda-invalida"));
+ var member=String(p.memberAccountId||conta65()||"");
+ var payer=String(p.payerAccountId||
+  (g&&g.benefit&&g.benefit.payerAccountId)||"");
+ if(!/^code:[0-9a-f]{16}$/.test(member))
+  return Promise.reject(erro65("aguardando-vinculo-membro"));
+ if(payer&&!/^code:[0-9a-f]{16}$/.test(payer))
+  return Promise.reject(erro65("aguardando-vinculo-pagador"));
+ var link=String(p.link||"").trim().slice(0,500);
+ if(link.length<4)return Promise.reject(erro65("link-obrigatorio"));
+ var plat=(p.platform==="Xbox 360"||p.plat==="Xbox 360")?"Xbox 360":"PS3";
+ var body={idem:p.idem||idem65("guilda-pedido"),guildId:guildId,
+  memberAccountId:member,link:link,platform:plat,autorizacao:true};
+ if(payer)body.payerAccountId=payer;
+ return chamar65("/api/ponte/guilda/pedido",body);
+}
+function msgErro65(e,contexto){
+ var c=(e&&(e.codigo||e.message))||"ponte-sem-resposta";
+ if(c==="ponte-aguardando-secret"||c==="ponte-aguardando-ligacao")
+  return "Ponte aguardando secret: "+contexto+" ainda não ligou. Nada foi cobrado.";
+ if(c==="autorizacao-obrigatoria")
+  return "Marca a autorização explícita antes de continuar. Nada foi cobrado.";
+ if(c.indexOf("aguardando-vinculo")===0)
+  return "Conta ainda sem vínculo opaco com o bot. Nada foi cobrado.";
+ return "A ponte recusou ("+c+"). Ticket devolvido, nada foi cobrado.";
+}
+/* ---------- Bot: entrada assinada ou interface real ---------- */
+function avisoBot65(texto){
+ var box=document.querySelector("#bot64Miolo .bot64Aviso span");
+ if(box)box.innerHTML="Interface real do bot da Penélope/Katsuo."
+  +'<span class="bot65Status">'+texto+"</span>";
+}
+var _abrirBot64=(window.paineis64&&typeof window.paineis64.abrirBot==="function")
+ ?window.paineis64.abrirBot:null;
+function abrirBot65(){
+ if(_abrirBot64)_abrirBot64();
+ avisoBot65("Conferindo a ponte…");
+ return statusPonte65().then(function(st){
+  if(!st||!st.ligada){
+   avisoBot65("Ponte aguardando secret — abrindo a interface real, "
+    +"entrada ainda é a de lá.");
+   return{ok:true,fallback:true,url:BOT65_URL};
+  }
+  return entrada65().then(function(r){
+   var frame=document.querySelector("#bot64Miolo .bot64Frame");
+   if(frame)frame.src=r.url;
+   var direto=document.querySelector("#bot64Miolo .bot64Aviso a");
+   if(direto)direto.href=r.url;
+   avisoBot65("Conta conectada pela ponte.");
+   return r;
+  }).catch(function(e){
+   avisoBot65(msgErro65(e,"a entrada conectada")
+    +" Abrindo a interface real.");
+   return{ok:true,fallback:true,url:BOT65_URL,erro:e.codigo||e.message};
+  });
+ });
+}
+if(typeof go==="function"){
+ var _go65=go;
+ go=function(id){
+  if(id==="bot"){abrirBot65();return true}
+  return _go65.apply(this,arguments);
+ };
+}
+if(window.paineis64)window.paineis64.abrirBot=abrirBot65;
+/* ---------- guilda: status + autorização explícita ---------- */
+function injetarGuilda65(){
+ var box=document.getElementById("guildas");if(!box)return false;
+ var ben=box.querySelector(".g53Benefit");
+ if(ben&&!ben.querySelector(".ponte65Status")){
+  var st=document.createElement("div");
+  st.className="ponte65Status";
+  st.textContent=ligada65===true
+   ?"Ponte ligada: config e pedido passam pelo servidor, com teto do pagador."
+   :"Ponte aguardando secret: marcar a Penélope e pedir conversão "
+    +"ainda não ligam de verdade e nenhum ticket é gasto.";
+  ben.appendChild(st);
+  var lab=document.createElement("label");
+  lab.className="ponte65Auth";
+  lab.innerHTML='<input type="checkbox" id="g65AuthConfig">'
+   +"<span>Autorizo explicitamente usar meus tickets dentro dos tetos "
+   +"acima. Posso pausar ou desmarcar quando quiser.</span>";
+  ben.appendChild(lab);
+ }
+ var form=document.getElementById("g53PenForm");
+ if(form&&!form.querySelector(".ponte65Auth")){
+  var lab2=document.createElement("label");
+  lab2.className="ponte65Auth";
+  lab2.style.flexBasis="100%";
+  lab2.innerHTML='<input type="checkbox" id="g65AuthPedido">'
+   +"<span>Autorizo explicitamente este pedido. Se falhar, "
+   +"o ticket é devolvido.</span>";
+  form.appendChild(lab2);
+ }
+ return true;
+}
+function authMarcada65(id){
+ var el=document.getElementById(id);
+ return !el||el.checked===true;
+}
+if(typeof render53==="function"){
+ var _render65=render53;
+ render53=function(scrollChat){
+  var r=_render65.apply(this,arguments);
+  injetarGuilda65();
+  return r;
+ };
+}
+if(typeof activateBenefit53==="function"){
+ var _activate65=activateBenefit53;
+ activateBenefit53=function(limits){
+  if(!authMarcada65("g65AuthConfig")){
+   toast65(msgErro65(erro65("autorizacao-obrigatoria"),"a guilda"));
+   return false;
+  }
+  limits=limits||{};
+  var g=guildaAtual65();
+  return configGuilda65({
+   guildId:g&&g.id,active:true,paused:false,
+   perPersonDay:limits.perPersonDay,perWeek:limits.perWeek,
+   totalCap:limits.totalCap,autorizacao:true
+  }).then(function(){
+   var ok=_activate65(limits);
+   if(ok)toast65("Penélope marcada na guilda pela ponte, dentro dos tetos.");
+   return ok;
+  }).catch(function(e){
+   toast65(msgErro65(e,"a configuração da guilda"));
+   return false;
+  });
+ };
+}
+if(typeof pauseBenefit53==="function"){
+ var _pause65=pauseBenefit53;
+ pauseBenefit53=function(){
+  var g=guildaAtual65();if(!g||!g.benefit)return false;
+  if(!authMarcada65("g65AuthConfig")){
+   toast65(msgErro65(erro65("autorizacao-obrigatoria"),"a guilda"));
+   return false;
+  }
+  return configGuilda65({
+   guildId:g.id,active:g.benefit.active!==false,
+   paused:!g.benefit.paused,
+   perPersonDay:g.benefit.perPersonDay,perWeek:g.benefit.perWeek,
+   totalCap:g.benefit.totalCap,autorizacao:true
+  }).then(function(){return _pause65()})
+   .catch(function(e){
+    toast65(msgErro65(e,"a pausa da guilda"));return false;
+   });
+ };
+}
+if(typeof deactivateBenefit53==="function"){
+ var _deactivate65=deactivateBenefit53;
+ deactivateBenefit53=function(){
+  var g=guildaAtual65();if(!g||!g.benefit)return false;
+  if(!authMarcada65("g65AuthConfig")){
+   toast65(msgErro65(erro65("autorizacao-obrigatoria"),"a guilda"));
+   return false;
+  }
+  return configGuilda65({
+   guildId:g.id,active:false,paused:true,
+   perPersonDay:g.benefit.perPersonDay,perWeek:g.benefit.perWeek,
+   totalCap:g.benefit.totalCap,autorizacao:true
+  }).then(function(){return _deactivate65()})
+   .catch(function(e){
+    toast65(msgErro65(e,"desmarcar a Penélope"));return false;
+   });
+ };
+}
+if(typeof useBenefit53==="function"){
+ useBenefit53=function(){
+  toast65("Ticket da guilda só gasta junto de um pedido de conversão "
+   +"autorizado. Nada foi cobrado.");
+  return false;
+ };
+}
+if(typeof sendToPenelope53==="function"){
+ var _send65=sendToPenelope53;
+ sendToPenelope53=function(link,plat){
+  if(!authMarcada65("g65AuthPedido")){
+   toast65(msgErro65(erro65("autorizacao-obrigatoria"),"o pedido"));
+   return false;
+  }
+  var g=guildaAtual65();
+  return pedidoGuilda65({
+   guildId:g&&g.id,link:link,platform:plat,autorizacao:true
+  }).then(function(){
+   return _send65(link,plat);
+  }).catch(function(e){
+   toast65(msgErro65(e,"o pedido da guilda"));
+   return false;
+  });
+ };
+}
+statusPonte65().then(function(){injetarGuilda65()});
+window.ponte65={
+ status:statusPonte65,entrada:entrada65,abrirBot:abrirBot65,
+ configGuilda:configGuilda65,pedidoGuilda:pedidoGuilda65,
+ ligada:function(){return ligada65===true},
+ versaoDeles:"2027-01-01-guilda-entrada1"
+};
 })();
 </script>
 
