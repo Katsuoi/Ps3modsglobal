@@ -9193,4 +9193,408 @@ setInterval(tick47,INTERVAL47);
  }else{revela();}
 })();
 </script>
+<style id="v48-ponte-fila-textura">
+/* v48: fila limpa, aviso de ban, prova de textura no console */
+.banWarn48{margin:12px 16px 0;padding:12px 14px;border-radius:14px;
+ border:1px solid #ff6b6b88;background:linear-gradient(160deg,#3a1212,#1d0a0a);
+ color:#ffd9d9;font-size:13px;line-height:1.5}
+.banWarn48 b{color:#ff9a9a}
+#waitList{gap:10px;padding-top:12px}
+#waitList .waitCover{height:92px}
+#waitList .waitAge,#waitList .senderRow,#waitList .guardNote,
+#waitList .waitLikes{display:none!important}
+#waitList .doubleTag,#waitList .rewardTag{margin:8px 10px 0;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#waitList .testBtns{grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:7px;padding:9px 10px 11px}
+#waitList .testBtns button{min-height:44px;font-size:12px!important;padding:6px 4px}
+.prova48{margin:12px 0;padding:12px 14px;border-radius:14px;
+ border:1px solid #f0c75e66;background:#f0c75e12;font-size:13px;line-height:1.55}
+.prova48 b{color:#f2d488}
+.ag48Box{margin:0 16px 14px;padding:12px 14px;border:1px solid var(--line);
+ border-radius:15px;background:#ffffff06}
+.ag48Box h4{margin:0 0 8px;font-size:13px}
+.ag48Grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.ag48Box label{font-size:11.5px;color:var(--muted);font-weight:800}
+.ag48Box .admInput{width:100%;margin-top:4px}
+.ag48Btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}
+.ag48Btns button{min-height:44px;border-radius:12px;border:1px solid var(--line);
+ background:#ffffff08;color:var(--text);font:inherit;font-size:12.5px;font-weight:850;cursor:pointer}
+@media(min-width:700px){.ag48Btns{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+<script>
+/* ================= v48: ponte complementar + fila limpa + textura ====
+   Ponte: navegador chama só /api/ponte/*; secret fica no servidor,
+   sem secret o proxy falha fechado e nada finge sucesso. Erro da
+   ponte aparece exato. accountId só opaco code:<16 hex> da ponte.
+   Textura/gráficos: foto tem que ser prova do mod rodando no
+   console (PS3/Xbox 360), não PC/Nexus. Entra aguardando conferência
+   da prova; moderador/admin confirma no painel, agente só sinaliza
+   suspeita pra revisão humana, nunca aprova sozinho. Sem prova
+   confirmada não aprova nem libera likes. */
+var PONTE48={
+ base:"/api/ponte",
+ rotas:{
+  "eventos":["GET","/agente/eventos"],"resumo":["GET","/agente/resumo"],
+  "links":["GET","/agente/links"],"visto":["POST","/agente/visto"],
+  "conferir-links":["POST","/agente/conferir-links"],
+  "perguntar":["POST","/agente/perguntar"],"evento":["POST","/agente/evento"],
+  "link":["POST","/agente/link"],"assistente":["POST","/agente/assistente"],
+  "membros":["GET","/painel/membros"],"fila":["GET","/painel/fila"],
+  "status":["GET","/painel/status"],"historico":["GET","/painel/historico"],
+  "liberar":["POST","/painel/liberar"],"site":["POST","/painel/site"],
+  "abrir-site":["POST","/painel/site"],"fechar-site":["POST","/painel/site"],
+  "premio":["POST","/premio"],"tickets":["POST","/premio"],
+  "plano":["POST","/painel/plano"],"ban":["POST","/ban"],
+  "banir":["POST","/ban"],"desbanir":["POST","/ban"],
+  "priorizar":["POST","/painel/fila/priorizar"],
+  "cancelar":["POST","/painel/fila/cancelar"],
+  "reabrir":["POST","/painel/fila/reabrir"]
+ },
+ ligada:null,
+ idem:function(op){return "ag48-"+Date.now()+"-"+op+"-"
+  +Math.random().toString(36).slice(2,10)},
+ contaSel:function(dados){
+  if(dados&&/^code:[0-9a-f]{16}$/.test(dados.accountId||""))return dados.accountId;
+  try{var sel=document.getElementById("ag42Member");
+   var m=(typeof ADM!=="undefined"&&sel)?ADM.members[parseInt(sel.value,10)]:null;
+   if(m&&/^code:[0-9a-f]{16}$/.test(m.accountId||""))return m.accountId;}catch(e){}
+  return null;
+ },
+ chamar:function(op,dados){
+  dados=dados||{};
+  var path,method,body=null;
+  if(op==="conta"||op==="conta-mods"||op==="job"){
+   var id=op==="job"?(dados.jobId||""):(dados.accountId||this.contaSel(dados)||"");
+   if(op==="job"&&!/^job-[0-9a-f]{12}$/.test(id))
+    return Promise.reject(new Error("jobId_invalido"));
+   if(op!=="job"&&!/^code:[0-9a-f]{16}$/.test(id))
+    return Promise.reject(new Error("aguardando-accountId"));
+   method="GET";
+   path=this.base+(op==="job"?"/painel/job/"+id
+     :"/conta/"+id+(op==="conta-mods"?"/mods":""));
+  }else{
+   var rota=this.rotas[op];
+   if(!rota)return Promise.reject(new Error("rota-nao-documentada"));
+   method=rota[0];path=this.base+rota[1];
+   if(op==="eventos"&&dados.filtro)path+="?filtro="+encodeURIComponent(dados.filtro);
+   if(op==="historico"){
+    var ac=this.contaSel(dados);
+    if(!ac)return Promise.reject(new Error("aguardando-accountId"));
+    path+="?accountId="+encodeURIComponent(ac)
+     +"&limit="+(dados.limit||20);
+   }
+   if(method==="POST"){
+    body={idem:dados.idem||dados.idempotencyKey||this.idem(op)};
+    ["ids","pergunta","lang","tipo","titulo","gravidade","quem","prova",
+     "rotulo","url","reservaUrl"].forEach(function(k){
+      if(dados[k]!==undefined)body[k]=dados[k]});
+    var precisaConta=["liberar","premio","tickets","plano","ban","banir","desbanir"]
+     .indexOf(op)>=0;
+    if(precisaConta){
+     body.accountId=this.contaSel(dados);
+     if(!body.accountId)return Promise.reject(new Error("aguardando-accountId"));
+    }
+    if(op==="liberar")body.liberar=dados.liberar!==false;
+    if(op==="banir")body.banned=true;
+    if(op==="desbanir")body.banned=false;
+    if(op==="ban")body.banned=!!dados.banned;
+    if(op==="premio"||op==="tickets"){
+     body.delta=Number.isInteger(dados.delta)?dados.delta
+       :parseInt(String(dados.extra||"").replace(/[^0-9-]/g,""),10);
+     if(!body.delta||body.delta<-10||body.delta>10)
+      return Promise.reject(new Error("delta_invalido"));
+    }
+    if(op==="plano"){
+     var k=document.getElementById("ag48Kind"),
+      t=document.getElementById("ag48Total"),
+      dd=document.getElementById("ag48Daily");
+     body.kind=dados.kind||(k?k.value:"gratis");
+     body.total=Number.isInteger(dados.total)?dados.total
+       :parseInt(t?t.value:"",10);
+     body.daily=Number.isInteger(dados.daily)?dados.daily
+       :parseInt(dd?dd.value:"",10);
+     if(["gratis","pacote10","pacote25","livre"].indexOf(body.kind)<0
+       ||!Number.isInteger(body.total)||!Number.isInteger(body.daily))
+      return Promise.reject(new Error("plano_invalido"));
+    }
+    if(["priorizar","cancelar","reabrir"].indexOf(op)>=0){
+     var j=document.getElementById("ag48Job");
+     body.jobId=dados.jobId||(j?j.value.trim():"");
+     if(!/^job-[0-9a-f]{12}$/.test(body.jobId))
+      return Promise.reject(new Error("jobId_invalido"));
+    }
+    if(op==="abrir-site")body.aberto=true;
+    if(op==="fechar-site")body.aberto=false;
+    if(op==="site")body.aberto=!!dados.aberto;
+    if(["premio","tickets","plano","ban","banir","desbanir"].indexOf(op)>=0){
+     body.reason=String(dados.reason||"").trim();
+     if(body.reason.length<3)
+      return Promise.reject(new Error("motivo_obrigatorio"));
+    }
+   }
+  }
+  var headers={"Content-Type":"application/json"};
+  try{var adm=sessionStorage.getItem("ps3adm")
+    ||localStorage.getItem("ps3adm")||"";
+   if(adm)headers.Authorization="Bearer "+adm;}catch(e){}
+  return fetch(path,{method:method,headers:headers,
+   body:body?JSON.stringify(body):undefined}).then(function(res){
+    return res.json().catch(function(){return{}}).then(function(d){
+     if(!res.ok||(d&&d.ok===false)){
+      var err=new Error((d&&d.error)||("ponte-http-"+res.status));
+      err.state=d&&d.state;err.dados=d;throw err;
+     }
+     return d;
+    });
+   });
+ },
+ status:function(){
+  var self=this;
+  return fetch(this.base+"/status").then(function(r){return r.json()})
+   .then(function(d){self.ligada=!!(d&&d.ligada);return d})
+   .catch(function(){self.ligada=false;return{ligada:false}});
+ }
+};
+PONTE42.base=PONTE48.base;PONTE42.rotas=PONTE48.rotas;
+PONTE42.ligada=function(){return PONTE48.ligada===true};
+PONTE42.chamar=function(op,dados){return PONTE48.chamar(op,dados)};
+if(typeof PONTE43!=="undefined"){
+ PONTE43.rotas=PONTE48.rotas;PONTE43.semRota=[];
+ PONTE43.chamar=function(op,dados){return PONTE48.chamar(op,dados)};
+}
+/* ação do painel com erro exato, sem fingir sucesso */
+var _ag42Action48=ag42Action;
+ag42Action=function(op){
+ if(typeof admAdminGuard==="function"&&!admAdminGuard())return false;
+ var label=(typeof AG42_LABELS!=="undefined"&&AG42_LABELS[op])||op;
+ var member=null,extra="";
+ if(["liberar","banir","desbanir","tickets","plano"].indexOf(op)>=0){
+  var sel=document.getElementById("ag42Member");
+  member=(typeof ADM!=="undefined"&&sel)?ADM.members[parseInt(sel.value,10)]:null;
+  if(!member){toast("Escolhe a pessoa primeiro.");return false}
+ }
+ if(op==="tickets"){
+  var d=parseInt((document.getElementById("ag42Tickets")||{}).value,10);
+  if(!d||d<-10||d>10){toast("Tickets: de -10 a +10, sem ser zero.");return false}
+  extra=(d>0?"+":"")+d+" tickets";
+ }
+ if(op==="plano"){
+  var k=document.getElementById("ag48Kind");
+  extra="plano "+(k?k.value:"gratis");
+ }
+ admAsk(label+"?",
+  (member?"Pessoa: "+member.name+" ("+ag42Mask(member.name)+"). ":"")
+  +(extra?extra+". ":"")
+  +(PONTE42.ligada()?"A ação vai pela ponte e fica registrada com teu nome."
+    :"A ponte ainda está aguardando ligação: nada muda no bot até ligar."),
+  function(reason){
+   if(String(reason||"").trim().length<3){
+    toast("Escreve o motivo pra registrar a ação.");return}
+   var dados={op:op,member:member?member.name:null,extra:extra,
+    accountId:member?member.accountId:undefined,
+    reason:reason,by:(typeof ME!=="undefined"?ME:"admin"),
+    idempotencyKey:"ag48-"+Date.now()+"-"+op};
+   PONTE48.chamar(op,dados).then(function(r){
+    var saldo=r&&(r.saldo!==undefined?r.saldo:r.balance);
+    ag42Log(label,(member?member.name:"")+" · "+reason,
+     "feito pela ponte"+(saldo!==undefined?" · saldo "+saldo:"")
+     +(r&&r.already?" · já estava feito":""));
+    renderAgente42();toast("✅ "+label+" feito e registrado.");
+   }).catch(function(e){
+    var msg=(e&&e.message)||"ponte-aguardando-ligacao";
+    ag42Log(label,(member?member.name:"")+" · "+reason,"erro: "+msg
+     +(e&&e.state?" · estado "+e.state:""));
+    renderAgente42();
+    toast(msg==="ponte-aguardando-ligacao"
+     ?"🔌 Ponte aguardando ligação: ainda não mudou no bot."
+     :"⚠️ Ponte recusou: "+msg);
+   });
+  },true);
+ return true;
+};
+function ag48QueueAction(op){
+ if(typeof admAdminGuard==="function"&&!admAdminGuard())return false;
+ var labels={"priorizar":"Priorizar","cancelar":"Cancelar","reabrir":"Reabrir",
+  "historico":"Histórico","status":"Status do bot","conta":"Conta",
+  "conta-mods":"Mods da conta","job":"Job"};
+ PONTE48.chamar(op,{}).then(function(r){
+  ag42Log(labels[op]||op,JSON.stringify(r).slice(0,140),"feito pela ponte");
+  renderAgente42();toast("✅ "+(labels[op]||op)+" recebido da ponte.");
+ }).catch(function(e){
+  var msg=(e&&e.message)||"ponte-aguardando-ligacao";
+  ag42Log(labels[op]||op,"","erro: "+msg+(e&&e.state?" · estado "+e.state:""));
+  renderAgente42();toast("⚠️ Ponte: "+msg);
+ });
+ return true;
+}
+/* caixa complementar no painel: plano, fila, histórico, status, conta */
+var _renderAgente4248=renderAgente42;
+renderAgente42=function(){
+ _renderAgente4248();
+ var box=document.getElementById("ag42Box");
+ if(!box||document.getElementById("ag48Box"))return;
+ var d=document.createElement("div");
+ d.id="ag48Box";d.className="ag48Box";
+ d.innerHTML='<h4>Ponte complementar</h4>'
+  +'<div class="ag48Grid">'
+  +'<div><label for="ag48Kind">Plano</label><select class="admInput" id="ag48Kind">'
+  +'<option value="gratis">Grátis</option><option value="pacote10">Pacote 10</option>'
+  +'<option value="pacote25">Pacote 25</option><option value="livre">Livre · Mods Infinitos</option></select></div>'
+  +'<div><label for="ag48Total">Total do pacote</label>'
+  +'<input class="admInput" id="ag48Total" type="number" min="0" value="10"></div>'
+  +'<div><label for="ag48Daily">Por dia</label>'
+  +'<input class="admInput" id="ag48Daily" type="number" min="0" value="10"></div>'
+  +'<div><label for="ag48Job">Job da fila (job-…)</label>'
+  +'<input class="admInput" id="ag48Job" type="text" placeholder="job-0123456789ab"></div>'
+  +'</div><div class="ag48Btns">'
+  +'<button onclick="ag48QueueAction(\'priorizar\')">Priorizar</button>'
+  +'<button onclick="ag48QueueAction(\'cancelar\')">Cancelar job</button>'
+  +'<button onclick="ag48QueueAction(\'reabrir\')">Reabrir job</button>'
+  +'<button onclick="ag48QueueAction(\'job\')">Ver job</button>'
+  +'<button onclick="ag48QueueAction(\'historico\')">Histórico</button>'
+  +'<button onclick="ag48QueueAction(\'status\')">Status do bot</button>'
+  +'<button onclick="ag48QueueAction(\'conta\')">Conta</button>'
+  +'<button onclick="ag48QueueAction(\'conta-mods\')">Mods da conta</button>'
+  +'</div>';
+ box.appendChild(d);
+};
+/* ---------- fila limpa + aviso de ban bem claro ---------- */
+var BAN48="⚠️ <b>Teste de verdade no console.</b> Confirmar sem testar "
+ +"pode dar <b>selo de penalidade</b>. Com <b>2 selos a conta é banida</b>, "
+ +"sem baixar nem converter mods.";
+function banWarn48(){
+ var list=document.getElementById("waitList");
+ if(list&&!document.getElementById("banWarn48")){
+  var d=document.createElement("div");
+  d.id="banWarn48";d.className="banWarn48";d.innerHTML=BAN48;
+  list.parentNode.insertBefore(d,list);
+ }
+}
+var _renderWaitAdmin48=typeof renderWaitAdmin==="function"?renderWaitAdmin:null;
+if(_renderWaitAdmin48){
+ renderWaitAdmin=function(){var r=_renderWaitAdmin48();banWarn48();return r};
+}
+/* ---------- textura/gráficos: prova no console obrigatória ---------- */
+function categoriaTextura48(cat){
+ return /textura|gr[aá]fico|visual|ilumina/i.test(String(cat||""));
+}
+function provaTextura48(){
+ var cat=(document.getElementById("envCat")||{}).value||"";
+ var plat=(document.getElementById("envPlat")||{}).value||"PS3";
+ var cover=((document.getElementById("envCover39")||{}).value||"").trim();
+ var gal=((document.getElementById("envGal39")||{}).value||"")
+  .split(/\s+/).filter(function(x){return /^https?:\/\//.test(x)});
+ var uniq={};gal.forEach(function(x){uniq[x]=1});
+ gal=Object.keys(uniq);
+ return {textura:categoriaTextura48(cat),plat:plat,cover:cover,gal:gal,
+  ok:!!cover&&gal.length>=1};
+}
+function agenteSinalizaProva48(cover,gal){
+ /* agente só sinaliza pra revisão humana; nunca aprova sozinho */
+ var motivos=[];
+ var todas=[cover].concat(gal||[]);
+ if(todas.some(function(u){return /nexusmods|steam|pcgaming/i.test(u)}))
+  motivos.push("foto com cara de PC/Nexus");
+ if(new Set(todas).size!==todas.length)motivos.push("foto repetida");
+ return motivos;
+}
+function provaBox48(){
+ var form=document.querySelector("#enviar .panel");
+ if(!form||document.getElementById("prova48"))return;
+ var d=document.createElement("div");
+ d.id="prova48";d.className="prova48";
+ d.innerHTML="<b>📸 Mod de textura/gráficos precisa de prova no console.</b> "
+  +"Coloca capa e galeria com foto/screenshot do mod rodando no "
+  +"<b>PS3</b> (ou Xbox 360, conforme a plataforma) — foto de PC ou do "
+  +"Nexus não vale. O mod entra <b>aguardando conferência da prova</b>: "
+  +"moderador/admin confirma no painel e o agente sinaliza foto suspeita "
+  +"pra revisão. Sem prova confirmada, não aprova nem libera likes.";
+ var cover=document.getElementById("envCover39");
+ if(cover&&cover.parentNode===form)form.insertBefore(d,cover.previousSibling);
+ else form.appendChild(d);
+ var cat=document.getElementById("envCat");
+ if(cat)cat.addEventListener("change",function(){
+  d.style.display=categoriaTextura48(cat.value)?"block":"none";
+ });
+ d.style.display=categoriaTextura48(cat?cat.value:"")?"block":"none";
+}
+var _submitMod48=submitMod;
+submitMod=function(){
+ var p=provaTextura48();
+ if(p.textura&&!p.ok){
+  toast("📸 Textura/gráficos precisa de capa e galeria com prova do mod "
+   +"rodando no "+p.plat+". Sem foto do console não envia.");
+  var box=document.getElementById("prova48");
+  if(box)box.scrollIntoView({behavior:"smooth",block:"center"});
+  return false;
+ }
+ var before=(typeof ADM!=="undefined"&&ADM.pending)?ADM.pending.length:0;
+ var r=_submitMod48();
+ if(p.textura&&typeof ADM!=="undefined"&&ADM.pending
+   &&ADM.pending.length>before){
+  var item=ADM.pending[ADM.pending.length-1];
+  item.provaConsole={estado:"aguardando conferência da prova",
+   plataforma:p.plat,capa:p.cover,galeria:p.gal,
+   sinaisAgente:agenteSinalizaProva48(p.cover,p.gal)};
+  item.status="aguardando conferência da prova";
+  toast("📸 Enviado: aguardando conferência da prova no "+p.plat+".");
+  if(typeof renderAdmin==="function")renderAdmin();
+ }
+ return r;
+};
+/* painel: moderador/admin aprova ou recusa a prova, com motivo */
+function provaDecide48(i,aprovar){
+ if(typeof admAdminGuard==="function"&&!admAdminGuard())return false;
+ var item=(typeof ADM!=="undefined"&&ADM.pending)?ADM.pending[i]:null;
+ if(!item||!item.provaConsole)return false;
+ admAsk(aprovar?"Confirmar prova no console?":"Recusar prova?",
+  "Confira se a foto é do mod rodando no "+item.provaConsole.plataforma
+  +", não de PC/Nexus."
+  +(item.provaConsole.sinaisAgente.length
+    ?" Agente sinalizou: "+item.provaConsole.sinaisAgente.join(", ")+".":""),
+  function(reason){
+   if(String(reason||"").trim().length<3){
+    toast("Escreve o motivo da decisão.");return}
+   item.provaConsole.estado=aprovar?"prova confirmada":"prova recusada";
+   item.provaConsole.motivo=reason;
+   item.provaConsole.por=(typeof ME!=="undefined"?ME:"admin");
+   item.status=aprovar?"pendente de aprovação":"prova recusada";
+   ag42Log(aprovar?"Prova confirmada":"Prova recusada",
+    (item.name||item.nome||"mod")+" · "+reason,"painel");
+   if(typeof renderAdmin==="function")renderAdmin();
+   toast(aprovar?"✅ Prova confirmada. Agora pode aprovar o mod."
+    :"⛔ Prova recusada com motivo registrado.");
+  },true);
+ return true;
+}
+var _renderAdmin48=renderAdmin;
+renderAdmin=function(){
+ _renderAdmin48();renderAgente42();
+ /* pendentes com prova ganham estado e botões de conferência */
+ try{
+  (ADM.pending||[]).forEach(function(item,i){
+   if(!item.provaConsole)return;
+   var rows=document.querySelectorAll("#admSec-mods .admRow, #admSec-mods .row");
+   rows.forEach(function(row){
+    if(row.textContent.indexOf(item.name||item.nome||"")<0
+      ||row.querySelector(".prova48Btns"))return;
+    var d=document.createElement("div");
+    d.className="prova48Btns";
+    d.innerHTML="<small>📸 "+esc(item.provaConsole.estado)
+     +(item.provaConsole.sinaisAgente.length
+       ?" · agente sinalizou: "+esc(item.provaConsole.sinaisAgente.join(", ")):"")
+     +"</small>"
+     +(item.provaConsole.estado==="aguardando conferência da prova"
+       ?' <button onclick="provaDecide48('+i+',true)">Confirmar prova</button>'
+        +' <button onclick="provaDecide48('+i+',false)">Recusar prova</button>'
+       :"");
+    row.appendChild(d);
+   });
+  });
+ }catch(e){}
+};
+banWarn48();provaBox48();
+PONTE48.status().then(function(){renderAgente42()});
+</script>
 </body></html>
