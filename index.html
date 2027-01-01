@@ -9766,4 +9766,387 @@ if(curGame49!=="skyrim")showBreve49("");
 })();
 </script>
 
+<!-- v50: anexos/versões do mod na página, painel, postar e Meus mods -->
+<style>
+.ver50{margin:14px 16px;padding:16px;border:1px solid rgba(212,175,55,.28);border-radius:20px;background:linear-gradient(160deg,rgba(88,60,160,.16),rgba(18,16,26,.96));color:#f5efe2}
+.ver50 h3{margin:0;font-size:19px;color:#fff}.ver50 .sub50{color:#bdb4a4;font-size:13px;line-height:1.45;margin:5px 0 12px}
+.verHead50{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.verBtn50{border:0;border-radius:999px;padding:11px 16px;background:linear-gradient(90deg,#e8c766,#c79a2e);color:#1a1405;font-weight:850;cursor:pointer;min-height:44px}
+.verGhost50{border:1px solid rgba(212,175,55,.5);background:transparent;color:#f3d27a;border-radius:999px;padding:10px 14px;font-weight:750;cursor:pointer;min-height:44px}
+.verTools50{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.verTools50 input,.verTools50 select{flex:1;min-width:150px;background:#100e18;color:#fff;border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:11px}
+.attList50{display:grid;gap:10px}@media(min-width:760px){.attList50{grid-template-columns:1fr 1fr}}
+.att50{display:flex;gap:12px;padding:13px;border:1px solid rgba(255,255,255,.11);border-radius:16px;background:rgba(255,255,255,.035);min-width:0}
+.att50.current{border-color:#d4af37;background:linear-gradient(150deg,rgba(212,175,55,.16),rgba(88,60,160,.12))}
+.att50.pending{border-color:rgba(167,139,250,.65)}.att50.rejected{opacity:.72;border-color:rgba(248,113,113,.5)}
+.attProof50{width:72px;height:92px;object-fit:cover;border-radius:12px;flex:none;background:#222}
+.attMain50{min-width:0;flex:1}.attMain50 b{color:#fff;overflow-wrap:anywhere}.attMeta50{color:#c9c0ae;font-size:12.5px;line-height:1.5;margin-top:3px;overflow-wrap:anywhere}
+.attChange50{color:#e8e0cf;font-size:13px;line-height:1.45;margin:7px 0;overflow-wrap:anywhere}
+.tag50{display:inline-block;border-radius:999px;padding:3px 8px;font-size:10.5px;font-weight:850;letter-spacing:.03em;margin:0 4px 5px 0}
+.tagCur50{background:#d4af37;color:#1a1405}.tagOld50{background:rgba(255,255,255,.13);color:#ddd}.tagPend50{background:#7c5cd6;color:#fff}.tagRej50{background:#7f1d1d;color:#fecaca}.tagRec50{background:#14532d;color:#bbf7d0}
+.attActions50{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.attActions50 button{min-height:40px}
+.verForm50{display:none;margin-top:13px;padding:14px;border:1px dashed rgba(212,175,55,.45);border-radius:16px;background:rgba(0,0,0,.24)}
+.verForm50.open{display:block}.verForm50 label{display:block;color:#d8cfba;font-size:12.5px;font-weight:800;margin:10px 0 5px}
+.verForm50 input,.verForm50 textarea,.verForm50 select{width:100%;box-sizing:border-box;background:#100e18;color:#fff;border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:11px}
+.verGrid50{display:grid;gap:10px}@media(min-width:700px){.verGrid50{grid-template-columns:1fr 1fr}}
+.warn50{border:1px solid rgba(251,191,36,.5);background:rgba(120,80,0,.2);color:#fde68a;border-radius:13px;padding:11px 13px;font-size:13px;line-height:1.45;margin:10px 0}
+.myMod50{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid rgba(255,255,255,.11);border-radius:16px;margin-top:10px;background:rgba(255,255,255,.03)}
+.myMod50 img{width:58px;height:72px;object-fit:cover;border-radius:11px}.myMod50 .grow{flex:1;min-width:0}
+.postAtt50{border:1px solid rgba(212,175,55,.3);border-radius:16px;padding:13px;margin-top:12px;background:rgba(255,255,255,.03)}
+.admAtt50{margin-top:12px;border-top:1px solid rgba(255,255,255,.12);padding-top:12px}
+.smallBtn50{padding:8px 11px;min-height:38px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;cursor:pointer;font-weight:700}
+</style>
+<script>
+(function(){
+"use strict";
+var KEY50="jmg-anexos-v50",FKEY50="jmg-fotos-v50";
+function esc50(x){return typeof esc==="function"?esc(x):String(x==null?"":x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function load50(k){try{return JSON.parse(localStorage.getItem(k)||"{}")}catch(e){return{}}}
+var STORE50=load50(KEY50),PHOTOS50=load50(FKEY50);
+function save50(){try{localStorage.setItem(KEY50,JSON.stringify(STORE50));localStorage.setItem(FKEY50,JSON.stringify(PHOTOS50))}catch(e){}
+ if(typeof jmgSaveSoon==="function")jmgSaveSoon()}
+function key50(m){return typeof modKey==="function"?modKey(m):(m&&m.id!=null?"id:"+m.id:"n:"+String(m&&m.n||"").toLowerCase())}
+function slug50(s){return String(s||"mod").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"mod"}
+function today50(){return new Date().toLocaleDateString("pt-BR")}
+function uid50(){return "att"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function sender50(m){return m.sender||"catalogo"}
+function baseAtt50(m){return{id:"base-"+key50(m),file:slug50(m.n)+"-v"+(m.versao||"1.0")+"-"+slug50(m.p||"PS3")+".zip",
+ version:String(m.versao||"1.0"),platform:m.p||"PS3",size:"",date:m.data||"",by:sender50(m),
+ change:"Versão que já estava no catálogo.",state:"current",link:"",proof:m.img||"",gallery:m.galeria||[],
+ recommended:true,order:0,base:true}}
+function atts50(m){if(!m)return[];var k=key50(m),list=(STORE50[k]||[]).slice();
+ if(!list.some(function(a){return a.state==="current"}))list.unshift(baseAtt50(m));
+ return list}
+function setAtts50(m,list){STORE50[key50(m)]=list;save50()}
+function panel50(){return typeof panelRole32==="function"&&(panelRole32()==="admin"||panelRole32()==="moderador")}
+function owner50(m){return !!m&&sender50(m)===(typeof ME!=="undefined"?ME:"")}
+function canPost50(m){return typeof isVerified==="function"&&isVerified()&&(owner50(m)||panel50())}
+function stateLabel50(a){return a.state==="current"?"ATUAL":a.state==="pending"?"AGUARDANDO CONFERÊNCIA":a.state==="rejected"?"RECUSADA":"ANTERIOR"}
+function stateClass50(a){return a.state==="current"?"tagCur50":a.state==="pending"?"tagPend50":a.state==="rejected"?"tagRej50":"tagOld50"}
+function visible50(a,m){return a.state==="current"||a.state==="previous"||owner50(m)||panel50()}
+var query50="",sort50="atual";
+function sorted50(list){var rank={current:0,pending:1,previous:2,rejected:3};
+ return list.slice().sort(function(a,b){
+  if(sort50==="antiga")return String(a.date).localeCompare(String(b.date))||a.order-b.order;
+  if(sort50==="versao")return String(b.version).localeCompare(String(a.version),undefined,{numeric:true});
+  if(sort50==="nova")return (b.created||0)-(a.created||0)||a.order-b.order;
+  return rank[a.state]-rank[b.state]||(a.order||0)-(b.order||0)})}
+function attCard50(a,m,admin){
+ var dl=a.state==="pending"||a.state==="rejected"
+  ?'<button class="verGhost50" disabled>'+(a.state==="pending"?"Download libera após aprovar":"Download recusado")+'</button>'
+  :'<button class="verBtn50" onclick="downloadAtt50(\''+a.id+'\')">⬇ Baixar esta versão</button>';
+ var adm=admin?'<div class="attActions50">'
+  +(a.state==="pending"?'<button class="smallBtn50" onclick="approveAtt50(\''+a.id+'\')">✓ Aprovar anexo</button><button class="smallBtn50" onclick="rejectAtt50(\''+a.id+'\')">✗ Recusar</button>':"")
+  +(a.state!=="current"&&a.state!=="pending"?'<button class="smallBtn50" onclick="markCurrent50(\''+a.id+'\')">Marcar atual</button>':"")
+  +'<button class="smallBtn50" onclick="markRecommended50(\''+a.id+'\')">'+(a.recommended?"★ Recomendada":"☆ Recomendar")+'</button>'
+  +'<button class="smallBtn50" onclick="moveAtt50(\''+a.id+'\',-1)">↑</button><button class="smallBtn50" onclick="moveAtt50(\''+a.id+'\',1)">↓</button>'
+  +'<button class="smallBtn50" onclick="removeAtt50(\''+a.id+'\')">Remover</button></div>':"";
+ return '<article class="att50 '+a.state+'">'
+  +(a.proof?'<img class="attProof50" loading="lazy" src="'+esc50(a.proof)+'" alt="Foto de prova no console">':'<div class="attProof50"></div>')
+  +'<div class="attMain50"><span class="tag50 '+stateClass50(a)+'">'+stateLabel50(a)+'</span>'
+  +(a.recommended?'<span class="tag50 tagRec50">★ RECOMENDADA</span>':"")
+  +(a.needsTest?'<span class="tag50 tagPend50">PRECISA TESTAR DE NOVO</span>':"")
+  +'<br><b>📎 '+esc50(a.file||"arquivo do mod")+'</b>'
+  +'<div class="attMeta50">Versão <b>'+esc50(a.version)+'</b> · '+esc50(a.platform||m.p||"PS3")
+  +(a.size?' · '+esc50(a.size):' · tamanho não informado')
+  +(a.date?' · '+esc50(a.date):"")+'<br>enviado por <b>'+esc50(a.by||"")+'</b>'
+  +(a.reason?'<br>motivo: '+esc50(a.reason):"")+'</div>'
+  +'<p class="attChange50">'+esc50(a.change||"Sem descrição da mudança.")+'</p>'
+  +'<div class="attActions50">'+dl+'</div>'+adm+'</div></article>'}
+function formHTML50(prefix,plat){
+ return '<div class="verGrid50"><div><label>Número da versão *</label><input id="'+prefix+'Version" placeholder="Ex.: 1.1"></div>'
+ +'<div><label>Plataforma</label><select id="'+prefix+'Plat"><option'+(plat==="PS3"?" selected":"")+'>PS3</option><option'+(plat==="Xbox 360"?" selected":"")+'>Xbox 360</option></select></div>'
+ +'<div><label>Nome do arquivo</label><input id="'+prefix+'File" placeholder="Ex.: MeuMod-v1.1-PS3.zip"></div>'
+ +'<div><label>Tamanho</label><input id="'+prefix+'Size" placeholder="Ex.: 84 MB"></div></div>'
+ +'<label>Arquivo no aparelho (opcional, só preenche nome/tamanho)</label><input id="'+prefix+'Pick" type="file" onchange="pickFile50(this,\''+prefix+'\')">'
+ +'<label>Link do arquivo (MediaFire/Drive) *</label><input id="'+prefix+'Link" placeholder="https://…">'
+ +'<label>O que mudou *</label><textarea id="'+prefix+'Change" rows="3" placeholder="Ex.: corrigiu textura preta e melhorou desempenho"></textarea>'
+ +'<label>Foto de prova rodando no console *</label><input id="'+prefix+'Proof" placeholder="https://…/prova-no-ps3.jpg">'
+ +'<p class="sub50">📸 Prova obrigatória como qualquer mod: foto/screenshot desta versão rodando no PS3 ou Xbox 360. Foto de PC/Nexus não vale. Entra aguardando conferência e não troca a versão atual antes de aprovar.</p>'}
+window.pickFile50=function(input,prefix){var f=input.files&&input.files[0];if(!f)return;
+ var n=document.getElementById(prefix+"File"),s=document.getElementById(prefix+"Size");
+ if(n)n.value=f.name;if(s)s.value=f.size>1048576?(f.size/1048576).toFixed(1).replace(".",",")+" MB":Math.max(1,Math.round(f.size/1024))+" KB"};
+function readForm50(prefix,m){
+ function v(id){var e=document.getElementById(prefix+id);return e?e.value.trim():""}
+ var a={id:uid50(),version:v("Version"),platform:v("Plat")||m.p||"PS3",file:v("File"),size:v("Size"),
+  link:v("Link"),change:v("Change"),proof:v("Proof"),date:today50(),created:Date.now(),
+  by:typeof ME!=="undefined"?ME:"",state:"pending",recommended:false,order:Date.now(),gallery:[]};
+ if(!a.file)a.file=slug50(m.n)+"-v"+(a.version||"nova")+"-"+slug50(a.platform)+".zip";
+ return a}
+function validateAtt50(a){
+ if(!a.version)return"Coloca o número da versão.";
+ if(!/^https:\/\/(www\.)?(mediafire\.com|drive\.google\.com|docs\.google\.com)\//i.test(a.link))
+  return"Coloca o link do arquivo no MediaFire ou Drive.";
+ if(!a.change)return"Conta o que mudou nesta versão.";
+ if(!/^https?:\/\//i.test(a.proof))return"Coloca a foto de prova rodando no console.";
+ if(/nexusmods|steam|pcgaming/i.test(a.proof))return"Foto de PC/Nexus não vale: precisa prova rodando no console.";
+ return""}
+function findAtt50(id){for(var k in STORE50){var a=(STORE50[k]||[]).filter(function(x){return x.id===id})[0];
+ if(a)return{key:k,att:a}}return null}
+function modByKey50(k){return (typeof MODS!=="undefined"?MODS:[]).filter(function(m){return key50(m)===k})[0]||null}
+function sync50(){save50();renderDetail50();renderProfile50();if(typeof renderAdmin==="function"&&document.getElementById("admin")&&document.getElementById("admin").classList.contains("active"))renderAdmin()}
+function submitAtt50(m,a){
+ var err=validateAtt50(a);if(err){if(typeof toast==="function")toast(err);return false}
+ var list=atts50(m);
+ if(list.some(function(x){return x.version===a.version&&x.state!=="rejected"})){
+  if(typeof toast==="function")toast("Já existe anexo da versão "+a.version+" neste mod.");return false}
+ if(!STORE50[key50(m)])STORE50[key50(m)]=[baseAtt50(m)];
+ STORE50[key50(m)].push(a);
+ if(typeof ADM!=="undefined")ADM.pending.unshift({kind50:"versao",n:m.n+" — versão "+a.version,
+  c:m.c,p:a.platform,by:a.by,note:"Anexo/versão aguardando conferência: "+a.file+" · "+a.change,
+  modKey50:key50(m),attId50:a.id,provaConsole:{estado:"aguardando conferência da prova",plataforma:a.platform,
+  capa:a.proof,galeria:[],sinaisAgente:[]}});
+ sync50();
+ if(typeof toast==="function")toast("📎 Versão "+a.version+" enviada: aguardando conferência. A atual continua no ar.");
+ return true}
+window.toggleVersionForm50=function(){
+ var m=MODS[cur];if(!m)return false;
+ if(typeof requireVerified==="function"&&!requireVerified("postar nova versão"))return false;
+ if(!canPost50(m)){toast("Só o dono do mod, admin ou moderador pode postar nova versão dele.");return false}
+ var f=document.getElementById("verForm50");if(f)f.classList.toggle("open");return true};
+window.submitVersion50=function(){var m=MODS[cur];if(!m||!canPost50(m))return toggleVersionForm50();
+ return submitAtt50(m,readForm50("ver50",m))};
+var selectedAtt50=null;
+window.downloadAtt50=function(id){
+ if(typeof requireVerified==="function"&&!requireVerified("baixar esta versão"))return false;
+ var f=findAtt50(id),m=f?modByKey50(f.key):MODS[cur],a=f?f.att:baseAtt50(m);
+ if(a.state==="pending"||a.state==="rejected"){toast("Esta versão ainda não foi aprovada.");return false}
+ selectedAtt50=a.link?a:null;
+ if(m&&typeof MODS!=="undefined")cur=MODS.indexOf(m);
+ if(typeof openDownload==="function")openDownload();
+ return true};
+if(typeof goOfficialDownload==="function"){var _goDl50=goOfficialDownload;
+ goOfficialDownload=function(){if(selectedAtt50&&selectedAtt50.link){
+  var url=selectedAtt50.link;selectedAtt50=null;
+  if(typeof closeDownload==="function")closeDownload();
+  toast("Abrindo o arquivo desta versão.");window.open(url,"_blank");return}
+  _goDl50()}}
+function approveAtt50(id){
+ if(!panel50()){toast("Só admin ou moderador aprova anexo.");return false}
+ var f=findAtt50(id);if(!f)return false;var m=modByKey50(f.key),list=STORE50[f.key]||[];
+ list.forEach(function(a){if(a.state==="current"){a.state="previous";a.recommended=false}});
+ f.att.state="current";f.att.recommended=true;f.att.needsTest=true;delete f.att.reason;
+ if(m){m.versao=f.att.version;m.versionNeedsTest50=true}
+ if(typeof ADM!=="undefined")ADM.pending=ADM.pending.filter(function(x){return x.attId50!==id});
+ sync50();toast("✅ Versão "+f.att.version+" aprovada e virou atual. Likes, nota e confirmações foram mantidos; precisa testar de novo.");
+ return true}
+window.approveAtt50=approveAtt50;
+window.rejectAtt50=function(id){
+ if(!panel50()){toast("Só admin ou moderador recusa anexo.");return false}
+ var f=findAtt50(id);if(!f)return false;
+ function done(reason){if(String(reason||"").trim().length<3){toast("Escreve o motivo da recusa.");return}
+  f.att.state="rejected";f.att.reason=reason;
+  if(typeof ADM!=="undefined")ADM.pending=ADM.pending.filter(function(x){return x.attId50!==id});
+  sync50();toast("⛔ Anexo recusado com motivo registrado.")}
+ if(typeof admAsk==="function")admAsk("Recusar anexo/versão?","A versão atual continua no ar. Escreve o motivo.",done,true);
+ else done(prompt("Motivo da recusa:"));
+ return true};
+window.markCurrent50=function(id){if(!panel50())return false;var f=findAtt50(id);if(!f)return false;
+ (STORE50[f.key]||[]).forEach(function(a){if(a.state==="current")a.state="previous"});
+ f.att.state="current";var m=modByKey50(f.key);if(m)m.versao=f.att.version;sync50();return true};
+window.markRecommended50=function(id){if(!panel50())return false;var f=findAtt50(id);if(!f)return false;
+ (STORE50[f.key]||[]).forEach(function(a){a.recommended=a.id===id});sync50();return true};
+window.moveAtt50=function(id,dir){if(!panel50())return false;var f=findAtt50(id);if(!f)return false;
+ var list=STORE50[f.key],i=list.indexOf(f.att),j=i+dir;if(j<0||j>=list.length)return false;
+ list.splice(i,1);list.splice(j,0,f.att);list.forEach(function(a,n){a.order=n});sync50();return true};
+window.removeAtt50=function(id){if(!panel50())return false;var f=findAtt50(id);if(!f)return false;
+ STORE50[f.key]=STORE50[f.key].filter(function(a){return a.id!==id});
+ if(f.att.state==="current"){var next=STORE50[f.key].filter(function(a){return a.state==="previous"})[0];
+  if(next){next.state="current";next.recommended=true}}
+ if(typeof ADM!=="undefined")ADM.pending=ADM.pending.filter(function(x){return x.attId50!==id});
+ sync50();toast("Anexo removido.");return true};
+window.adminAddAtt50=function(i){var m=MODS[i];if(!m||!panel50())return false;
+ var a=readForm50("admVer50-"+i+"-",m),err=validateAtt50(a);
+ if(err){toast(err);return false}
+ a.state="current";a.recommended=true;a.by=ME;
+ if(!STORE50[key50(m)])STORE50[key50(m)]=[baseAtt50(m)];
+ STORE50[key50(m)].forEach(function(x){if(x.state==="current"){x.state="previous";x.recommended=false}});
+ STORE50[key50(m)].push(a);m.versao=a.version;sync50();toast("📎 Anexo adicionado e marcado como atual.");return true};
+function renderDetail50(){
+ var det=document.getElementById("detalhe");if(!det||typeof MODS==="undefined"||!MODS[cur])return;
+ var m=MODS[cur],box=document.getElementById("versoes50");
+ if(!box){box=document.createElement("section");box.id="versoes50";det.appendChild(box)}
+ var all=atts50(m).filter(function(a){return visible50(a,m)});
+ var q=query50.toLowerCase();
+ var list=sorted50(all.filter(function(a){return !q||(a.file+" "+a.version+" "+a.change+" "+a.by).toLowerCase().indexOf(q)>-1}));
+ box.className="ver50";
+ box.innerHTML='<div class="verHead50"><div><h3>📎 Versões e anexos</h3>'
+  +'<p class="sub50">Cada versão é um anexo do mod. A atual/recomendada fica destacada e as antigas continuam aqui.</p></div>'
+  +'<button class="verBtn50" onclick="toggleVersionForm50()">＋ Postar nova versão</button></div>'
+  +(m.versionNeedsTest50?'<div class="warn50">⚠ Saiu versão nova: ela precisa ser testada de novo no console. Likes, nota e confirmações do mod foram mantidos.</div>':"")
+  +(all.length>3?'<div class="verTools50"><input placeholder="Buscar anexo, versão ou mudança…" value="'+esc50(query50)+'" oninput="queryAtt50(this.value)">'
+   +'<select onchange="sortAtt50(this.value)"><option value="atual">Atual primeiro</option><option value="nova">Mais nova</option><option value="antiga">Mais antiga</option><option value="versao">Número da versão</option></select></div>':"")
+  +'<div class="attList50">'+(list.length?list.map(function(a){return attCard50(a,m,false)}).join(""):'<p class="sub50">Nenhum anexo encontrado.</p>')+'</div>'
+  +'<div class="verForm50" id="verForm50"><h3>Postar nova versão</h3>'+formHTML50("ver50",m.p)
+  +'<div class="attActions50"><button class="verBtn50" onclick="submitVersion50()">Enviar pra conferência</button></div></div>';
+ var sel=box.querySelector("select");if(sel)sel.value=sort50;
+}
+window.queryAtt50=function(v){query50=v;var pos=document.activeElement;renderDetail50();
+ var inp=document.querySelector("#versoes50 .verTools50 input");if(inp){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)}};
+window.sortAtt50=function(v){sort50=v;renderDetail50()};
+if(typeof openMod==="function"){var _openMod50=openMod;openMod=function(i){var r=_openMod50(i);renderDetail50();return r}}
+/* ---- Postar mod: anexos desde o cadastro ---- */
+var postRows50=0;
+function postRowHTML50(n){
+ return '<div class="postAtt50" data-post-att50="'+n+'"><div class="verHead50"><b>Anexo '+(n+1)+'</b>'
+ +'<button type="button" class="smallBtn50" onclick="this.parentNode.parentNode.remove()">Remover anexo</button></div>'
+ +formHTML50("post50-"+n+"-", (document.getElementById("envPlat")||{}).value||"PS3")+'</div>'}
+window.addPostAtt50=function(){var box=document.getElementById("postAttList50");if(!box)return;
+ var d=document.createElement("div");d.innerHTML=postRowHTML50(postRows50++);box.appendChild(d.firstChild)};
+function injectPostar50(){
+ var form=document.querySelector("#enviar .panel");if(!form||document.getElementById("postAtt50"))return;
+ var sec=document.createElement("section");sec.id="postAtt50";sec.className="ver50";sec.style.margin="14px 0";
+ sec.innerHTML='<h3>📎 Anexos / versões</h3><p class="sub50">Já cadastra o mod com os anexos organizados: versão, arquivo, o que mudou e foto de prova no console. Dá pra adicionar vários.</p>'
+  +'<div id="postAttList50"></div><div class="attActions50"><button type="button" class="verGhost50" onclick="addPostAtt50()">＋ Adicionar outro anexo</button></div>';
+ var actions=form.querySelector(".actions");
+ if(actions)form.insertBefore(sec,actions);else form.appendChild(sec);
+ addPostAtt50();
+}
+function collectPostAtt50(){
+ var rows=document.querySelectorAll("[data-post-att50]"),out=[],fake={n:(document.getElementById("envName")||{}).value||"mod",p:(document.getElementById("envPlat")||{}).value||"PS3"};
+ rows.forEach(function(row){var n=row.getAttribute("data-post-att50");
+  var a=readForm50("post50-"+n+"-",fake);
+  if(a.version||a.link||a.change||a.proof)out.push(a)});
+ return out}
+if(typeof submitMod==="function"){var _submit50=submitMod;
+ submitMod=function(){
+  injectPostar50();
+  var atts=collectPostAtt50();
+  for(var i=0;i<atts.length;i++){var err=validateAtt50(atts[i]);
+   if(err){toast("Anexo "+(i+1)+": "+err);return false}}
+  var before=(typeof ADM!=="undefined"?ADM.pending.slice():[]);
+  var r=_submit50.apply(this,arguments);
+  if(typeof ADM!=="undefined"){
+   var item=ADM.pending.filter(function(x){return before.indexOf(x)<0})[0];
+   if(item&&atts.length){item.anexos50=atts;
+    toast("📎 Mod enviado com "+atts.length+" anexo(s)/versão(ões) pra conferência.")}
+  }
+  return r}}
+/* aprovar mod novo leva os anexos junto; anexo pendente não vira mod novo */
+if(typeof admApprove==="function"){var _admApprove50=admApprove;
+ admApprove=function(i){var item=typeof ADM!=="undefined"?ADM.pending[i]:null;
+  if(item&&item.kind50==="versao")return approveAtt50(item.attId50);
+  if(item&&item.kind50==="foto")return approvePhoto50(item.photoId50);
+  var r=_admApprove50(i);
+  if(item&&item.anexos50&&ADM.decided[0]&&ADM.decided[0].modRef){
+   var m=ADM.decided[0].modRef;
+   item.anexos50.forEach(function(a,n){a.state=n===0?"current":"previous";a.recommended=n===0;a.by=item.by});
+   STORE50[key50(m)]=item.anexos50;m.versao=item.anexos50[0].version;save50()}
+  return r}}
+if(typeof admReject==="function"){var _admReject50=admReject;
+ admReject=function(i){var item=typeof ADM!=="undefined"?ADM.pending[i]:null;
+  if(item&&item.kind50==="versao")return rejectAtt50(item.attId50);
+  if(item&&item.kind50==="foto")return rejectPhoto50(item.photoId50);
+  return _admReject50(i)}}
+/* ---- Perfil: Meus mods, só nova versão e foto em espera ---- */
+function myMods50(){return (typeof MODS!=="undefined"?MODS:[]).map(function(m,i){return{m:m,i:i}})
+ .filter(function(x){return owner50(x.m)})}
+function renderProfile50(){
+ var prof=document.getElementById("perfil");if(!prof)return;
+ var box=document.getElementById("meusMods50");
+ if(!box){box=document.createElement("section");box.id="meusMods50";box.className="ver50";prof.appendChild(box)}
+ if(typeof isLogged==="function"&&!isLogged()){box.innerHTML='<h3>📦 Meus mods</h3><p class="sub50">Entra com sua conta pra ver os mods que você postou.</p>';return}
+ var mine=myMods50();
+ box.innerHTML='<h3>📦 Meus mods</h3><p class="sub50">Você pode editar só pra <b>adicionar nova versão/anexo</b> ou trocar a foto. Nome, categoria, descrição e download antigo não mudam por aqui; versão e foto novas ficam aguardando o admin confirmar.</p>'
+ +(mine.length?mine.map(function(x){var m=x.m,curAtt=atts50(m).filter(function(a){return a.state==="current"})[0];
+   var pend=(PHOTOS50[key50(m)]||[]).filter(function(p){return p.state==="pending"})[0];
+   return '<div class="myMod50"><img src="'+esc50(m.img)+'" alt=""><div class="grow"><b>'+esc50(m.n)+'</b>'
+   +'<div class="attMeta50">'+esc50(m.c)+' · '+esc50(m.p)+' · versão atual '+(curAtt?esc50(curAtt.version):"—")
+   +(pend?'<br>📸 Foto nova aguardando conferência do admin. A atual continua no ar.':"")+'</div>'
+   +'<div class="attActions50"><button class="verBtn50" onclick="myAddVersion50('+x.i+')">＋ Nova versão</button>'
+   +'<button class="verGhost50" onclick="togglePhotoForm50('+x.i+')">📸 Trocar foto</button>'
+   +'<button class="verGhost50" onclick="openMod('+x.i+')">Ver mod</button></div>'
+   +'<div class="verForm50" id="photoForm50-'+x.i+'"><label>Nova capa — foto de prova no console *</label>'
+   +'<input id="photoCover50-'+x.i+'" placeholder="https://…/nova-capa-no-ps3.jpg">'
+   +'<label>Galeria nova (um link por linha, até 3)</label><textarea id="photoGal50-'+x.i+'" rows="3"></textarea>'
+   +'<p class="sub50">A foto atual continua no ar. A nova fica em espera pro admin confirmar, com prova no console como qualquer foto de mod.</p>'
+   +'<button class="verBtn50" onclick="submitPhoto50('+x.i+')">Enviar foto pra conferência</button></div>'
+   +'</div></div>'}).join("")
+  :'<p class="sub50">Nenhum mod seu no catálogo ainda. Quando postar um mod, ele aparece aqui.</p>');
+}
+window.myAddVersion50=function(i){openMod(i);setTimeout(function(){
+ if(toggleVersionForm50()){var f=document.getElementById("verForm50");
+  if(f)f.scrollIntoView({behavior:"smooth",block:"center"})}},60);return true};
+window.togglePhotoForm50=function(i){var m=MODS[i];
+ if(typeof requireVerified==="function"&&!requireVerified("trocar a foto do seu mod"))return false;
+ if(!owner50(m)){toast("Só o dono pode trocar a foto deste mod.");return false}
+ var f=document.getElementById("photoForm50-"+i);if(f)f.classList.toggle("open");return true};
+function submitPhoto50(i){var m=MODS[i];if(!m||!owner50(m))return false;
+ if(typeof requireVerified==="function"&&!requireVerified("trocar a foto do seu mod"))return false;
+ var cover=(document.getElementById("photoCover50-"+i)||{}).value||"";
+ var gal=((document.getElementById("photoGal50-"+i)||{}).value||"").split(/\s+/).filter(function(x){return /^https?:\/\//.test(x)}).slice(0,3);
+ cover=cover.trim();
+ if(!/^https?:\/\//.test(cover)){toast("Coloca a nova capa com prova rodando no console.");return false}
+ if(/nexusmods|steam|pcgaming/i.test(cover)){toast("Foto de PC/Nexus não vale: precisa prova no console.");return false}
+ var p={id:uid50(),cover:cover,gallery:gal,state:"pending",by:ME,date:today50(),platform:m.p,
+  sinais:(typeof agenteSinalizaProva48==="function")?agenteSinalizaProva48(cover,gal):[]};
+ PHOTOS50[key50(m)]=PHOTOS50[key50(m)]||[];PHOTOS50[key50(m)].push(p);
+ if(typeof ADM!=="undefined")ADM.pending.unshift({kind50:"foto",n:m.n+" — foto nova",c:m.c,p:m.p,by:ME,
+  note:"Troca de capa/galeria aguardando conferência. Foto atual continua no ar.",
+  modKey50:key50(m),photoId50:p.id,provaConsole:{estado:"aguardando conferência da prova",plataforma:m.p,capa:cover,galeria:gal,sinaisAgente:p.sinais}});
+ sync50();toast("📸 Foto enviada: fica em espera pro admin confirmar. A atual continua no ar.");return true}
+window.submitPhoto50=submitPhoto50;
+function findPhoto50(id){for(var k in PHOTOS50){var p=(PHOTOS50[k]||[]).filter(function(x){return x.id===id})[0];
+ if(p)return{key:k,photo:p}}return null}
+function approvePhoto50(id){if(!panel50()){toast("Só admin ou moderador confirma foto.");return false}
+ var f=findPhoto50(id);if(!f)return false;var m=modByKey50(f.key);
+ f.photo.state="approved";
+ if(m){m.img=f.photo.cover;if(f.photo.gallery.length)m.galeria=f.photo.gallery}
+ if(typeof ADM!=="undefined")ADM.pending=ADM.pending.filter(function(x){return x.photoId50!==id});
+ sync50();if(typeof refreshCards==="function")refreshCards();
+ toast("✅ Foto nova confirmada e trocada no mod.");return true}
+window.approvePhoto50=approvePhoto50;
+function rejectPhoto50(id){if(!panel50())return false;var f=findPhoto50(id);if(!f)return false;
+ function done(reason){if(String(reason||"").trim().length<3){toast("Escreve o motivo da recusa.");return}
+  f.photo.state="rejected";f.photo.reason=reason;
+  if(typeof ADM!=="undefined")ADM.pending=ADM.pending.filter(function(x){return x.photoId50!==id});
+  sync50();toast("⛔ Foto recusada com motivo. A atual continua no ar.")}
+ if(typeof admAsk==="function")admAsk("Recusar foto nova?","A foto atual continua no ar. Escreve o motivo.",done,true);
+ else done(prompt("Motivo da recusa:"));
+ return true}
+window.rejectPhoto50=rejectPhoto50;
+/* ---- Painel: pendentes + edição de anexos ---- */
+function renderAdmin50(){
+ var sec=document.getElementById("admSec-mods");if(!sec||!panel50())return;
+ var old=document.getElementById("admAnexos50");if(old)old.remove();
+ var pend=[];
+ Object.keys(STORE50).forEach(function(k){(STORE50[k]||[]).forEach(function(a){
+  if(a.state==="pending")pend.push({m:modByKey50(k),a:a})})});
+ var photos=[];
+ Object.keys(PHOTOS50).forEach(function(k){(PHOTOS50[k]||[]).forEach(function(p){
+  if(p.state==="pending")photos.push({m:modByKey50(k),p:p})})});
+ var panel=document.createElement("div");panel.className="panel";panel.id="admAnexos50";
+ panel.innerHTML='<div class="admPanelHead"><h3>📎 Anexos, versões e fotos aguardando conferência</h3>'
+  +'<span class="count">'+(pend.length+photos.length)+'</span></div>'
+  +(pend.length?pend.map(function(x){return x.m?attCard50(x.a,x.m,true):""}).join(""):'<p class="admEmpty">Nenhum anexo pendente.</p>')
+  +photos.map(function(x){return '<article class="att50 pending"><img class="attProof50" src="'+esc50(x.p.cover)+'" alt="">'
+   +'<div class="attMain50"><span class="tag50 tagPend50">FOTO AGUARDANDO CONFERÊNCIA</span><br><b>'+esc50(x.m?x.m.n:"mod")+'</b>'
+   +'<div class="attMeta50">por '+esc50(x.p.by)+' · '+esc50(x.p.date)+' · prova no '+esc50(x.p.platform)
+   +(x.p.sinais&&x.p.sinais.length?'<br>⚠ Agente sinalizou: '+esc50(x.p.sinais.join(", ")):"")+'</div>'
+   +'<div class="attActions50"><button class="smallBtn50" onclick="approvePhoto50(\''+x.p.id+'\')">✓ Confirmar foto</button>'
+   +'<button class="smallBtn50" onclick="rejectPhoto50(\''+x.p.id+'\')">✗ Recusar</button></div></div></article>'}).join("");
+ sec.insertBefore(panel,sec.firstChild);
+ /* edição do mod no painel ganha o mesmo gerenciador de anexos */
+ (typeof MODS!=="undefined"?MODS:[]).forEach(function(m,i){
+  var edit=document.getElementById("admEdit-"+i);if(!edit||edit.querySelector(".admAtt50"))return;
+  var d=document.createElement("div");d.className="admAtt50";
+  d.innerHTML='<h3>📎 Anexos / versões deste mod</h3><p class="sub50">Adicionar, remover, reordenar, marcar atual/recomendada e decidir pendentes. Mesma lista da página do mod.</p>'
+   +'<div class="attList50">'+atts50(m).map(function(a){return attCard50(a,m,true)}).join("")+'</div>'
+   +'<div class="verForm50 open"><h3>Adicionar anexo</h3>'+formHTML50("admVer50-"+i+"-",m.p)
+   +'<div class="attActions50"><button class="verBtn50" onclick="adminAddAtt50('+i+')">Adicionar como atual</button></div></div>';
+  edit.appendChild(d)});
+}
+if(typeof renderAdmin==="function"){var _renderAdmin50=renderAdmin;
+ renderAdmin=function(){var r=_renderAdmin50.apply(this,arguments);renderAdmin50();return r}}
+if(typeof go==="function"){var _go50=go;go=function(id){
+ var r=_go50.apply(this,arguments);
+ if(id==="perfil")renderProfile50();
+ if(id==="enviar")injectPostar50();
+ if(id==="detalhe")renderDetail50();
+ return r}}
+window.versoes50={atts:atts50,canPost:canPost50,submit:submitAtt50,approve:approveAtt50,
+ validate:validateAtt50,collectPostar:collectPostAtt50,myMods:myMods50,
+ renderDetail:renderDetail50,renderProfile:renderProfile50,renderAdmin:renderAdmin50};
+injectPostar50();renderProfile50();
+})();
+</script>
 </body></html>
