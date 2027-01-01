@@ -1018,7 +1018,7 @@ body[data-accent="azul"]{--accent:#4fa8d9;--accent2:#a6d8f2;--gold:#4fa8d9;--gol
   <button class="on" onclick="commTab(this)">Aguardando teste</button>
   <button onclick="commTab(this)">Recentes</button>
  </div>
- <p class="muted" style="padding:13px 18px 0;margin:0">Testou no seu console? Um teste de outra conta verificada confirma o mod e libera os likes. Likes viram badge e ticket do bot pra quem enviou.</p>
+ <p class="muted" style="padding:13px 18px 0;margin:0">Testou no seu console? Um teste de outra conta liberada confirma o mod e libera os likes. Likes viram badge e ticket do bot pra quem enviou.</p>
  <div id="waitList"></div>
  <div class="panel" id="recentPanel" style="display:none;margin-top:16px"><h3 style="margin-top:0">Confirmados recentemente</h3><div id="recentList"></div></div>
  <div style="padding:16px 18px 0"><button class="btnGold big" onclick="go('enviar')">＋ ENVIAR MOD</button></div>
@@ -1081,14 +1081,14 @@ body[data-accent="azul"]{--accent:#4fa8d9;--accent2:#a6d8f2;--gold:#4fa8d9;--gol
   <p class="rateRule" id="rateRule"></p>
  </div>
  <div class="panel" id="testPanel"><h3 id="testPanelTitle">Você testou este mod?</h3>
-  <p class="muted" id="testRuleText" style="margin:0">Um teste de outra conta verificada confirma o mod e libera likes e nota. Admin pode confirmar direto, de vez.</p>
+  <p class="muted" id="testRuleText" style="margin:0">Um teste de outra conta liberada confirma o mod e libera likes e nota. Admin pode confirmar direto, de vez.</p>
   <div class="testBtns" style="padding:13px 0 0">
    <button class="btnOk" onclick="testResult(true)">✓ Funcionou</button>
    <button class="btnNo" onclick="document.getElementById('failBox').style.display='block'">✗ Não funcionou</button>
   </div>
   <div class="adminConfirmBox" id="adminConfirmBox" style="display:none">
    <button class="btnAdmin" id="adminConfirmBtn" onclick="confirmAsAdmin(cur)">🛡 Confirmar como admin</button>
-   <p>Conta de admin libera na hora, sem esperar teste de outra conta: likes e nota abrem de vez. Membro comum continua precisando do teste de outra conta verificada.</p>
+   <p>Conta de admin libera na hora, sem esperar teste de outra conta: likes e nota abrem de vez. Membro comum continua precisando do teste de outra conta liberada.</p>
   </div>
   <div id="failBox" style="display:none">
    <label for="failReason">Qual foi o problema?</label>
@@ -1129,11 +1129,11 @@ body[data-accent="azul"]{--accent:#4fa8d9;--accent2:#a6d8f2;--gold:#4fa8d9;--gol
     <button class="on" onclick="setAccount(true,this)">Admin</button>
     <button onclick="setAccount(false,this)">Membro comum</button>
    </div>
-   <p class="muted" style="margin-bottom:0" id="accountRule">Você está como <b style="color:var(--gold2)">admin</b> : pode confirmar mod aguardando teste direto, de vez. Como membro comum, o botão some e vale o teste de outra conta verificada.</p>
+   <p class="muted" style="margin-bottom:0" id="accountRule">Você está como <b style="color:var(--gold2)">admin</b> : pode confirmar mod aguardando teste direto, de vez. Como membro comum, o botão some e vale o teste de outra conta liberada.</p>
   </div>
  <div class="panel"><p class="muted" style="margin:0">Meus envios: <b style="color:var(--text)" id="profSent">0</b> · Mods desta semana: <span id="weekCount">0</span> de <span id="weekLimit">10</span> (até <span id="weekAds">3</span> de anúncio)</p>
   <div class="progress"><div class="bar" style="width:0%"></div></div>
-  <p class="muted" style="margin-bottom:0">Uma conta só pro site e pro bot. Ver mods é livre; baixar e converter só com a conta verificada.</p>
+  <p class="muted" style="margin-bottom:0">Uma conta só pro site e pro bot. Ver mods é livre; baixar e converter só com a conta liberada.</p>
  </div>
  <section><div class="secHead"><h2>Minhas insígnias</h2><a onclick="go('insignias')">Ver tudo ›</a></div>
   <div class="insignias">
@@ -1191,7 +1191,7 @@ body[data-accent="azul"]{--accent:#4fa8d9;--accent2:#a6d8f2;--gold:#4fa8d9;--gol
   <label class="fieldLabel" for="envLink">Link de download (MediaFire/Drive)</label>
   <input class="fieldInput" id="envLink" type="text" placeholder="https://…">
   <p class="muted">Capa e galeria: até 3 fotos in-game de Skyrim além da capa, conferidas uma a uma. Aqui, o upload entra com o envio.</p>
-  <div class="actions"><button class="btnGold big" onclick="submitMod()">ENVIAR PRA APROVAÇÃO</button></div>
+  <div class="actions"><button class="btnGold big" onclick="submitMod()">ENVIAR MOD</button></div>
  </div>
 </div>
 
@@ -1203,7 +1203,7 @@ body[data-accent="azul"]{--accent:#4fa8d9;--accent2:#a6d8f2;--gold:#4fa8d9;--gol
  <div class="progress"><div class="bar" id="badgeBar" style="width:0%"></div></div></div>
  <div id="badgeCats"></div>
  <div class="panel"><h3>Como funciona</h3>
-  <p class="muted" style="margin:0">Um teste de outra conta verificada confirma o mod e libera os likes. Marcos de likes dão insígnia e ticket do bot pra quem enviou, entregue automático quando bate o marco: 25 likes +1, 50 +1, 100 +2, 250 +3. Ranking semanal: 1º 5, 2º 3, 3º 1 ticket, creditado automático no fechamento. Mensal: só o 1º sobe vídeos por ticket e depois a insígnia, até 12 níveis.</p></div>
+  <p class="muted" style="margin:0">Um teste de outra conta liberada confirma o mod e libera os likes. Marcos de likes dão insígnia e ticket do bot pra quem enviou, entregue automático quando bate o marco: 25 likes +1, 50 +1, 100 +2, 250 +3. Ranking semanal: 1º 5, 2º 3, 3º 1 ticket, creditado automático no fechamento. Mensal: só o 1º sobe vídeos por ticket e depois a insígnia, até 12 níveis.</p></div>
 </div>
 
 <!-- BOT -->
@@ -1276,7 +1276,7 @@ body[data-accent="azul"]{--accent:#4fa8d9;--accent2:#a6d8f2;--gold:#4fa8d9;--gol
 
  <!-- MODS -->
  <div class="admSec" id="admSec-mods">
-  <div class="panel"><div class="admPanelHead"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><h3>Pendentes de aprovação</h3><span class="count" id="admCntPending">–</span></div>
+  <div class="panel"><div class="admPanelHead"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><h3>Mods esperando o OK</h3><span class="count" id="admCntPending">–</span></div>
    <div id="admPending"></div>
   </div>
   <div class="panel"><div class="admPanelHead"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></span><h3>Aguardando teste</h3><span class="count" id="admCntWait">–</span></div>
@@ -1451,7 +1451,7 @@ body[data-accent="azul"]{--accent:#4fa8d9;--accent2:#a6d8f2;--gold:#4fa8d9;--gol
   <div class="actions" id="cfgProgActions"></div>
  </div>
  <details class="panel"><summary style="cursor:pointer;font-weight:850;color:var(--muted)">Modo de teste (escondido)</summary>
-  <p class="muted">Só pra testar a prévia: trocar entre admin e membro comum. No oficial, cargo vem da conta verificada.</p>
+  <p class="muted">Só pra testar a prévia: trocar entre admin e membro comum. No oficial, cargo vem da conta liberada.</p>
   <div class="seg" style="margin:10px 0 0" id="cfgAccountSeg">
    <button onclick="setAccount(true,this)">Admin</button>
    <button onclick="setAccount(false,this)">Membro comum</button>
@@ -1482,7 +1482,7 @@ body[data-accent="azul"]{--accent:#4fa8d9;--accent2:#a6d8f2;--gold:#4fa8d9;--gol
 <!-- v26: ligas e temporada (regra pronta, multiusuário depende do backend) -->
 <div class="screen" id="ligas">
  <div class="titleRow"><button class="backBtn" onclick="go('ranking')">‹ Ranking</button><h1 class="title">Ligas e Temporada</h1></div>
- <div class="panel"><span class="honestTag">VALE ENTRE CONTAS QUANDO O BACKEND LIGAR</span>
+ <div class="panel"><span class="honestTag">VALE ENTRE CONTAS QUANDO LIGAR DE VERDADE</span>
   <h3 style="margin-top:10px" id="seasonName">Temporada do Dragão</h3>
   <p class="muted" id="seasonText" style="margin-top:0"></p>
   <div class="row"><span>Top 3 da temporada</span><b>Título exclusivo + moldura</b></div>
@@ -1525,7 +1525,7 @@ body[data-accent="azul"]{--accent:#4fa8d9;--accent2:#a6d8f2;--gold:#4fa8d9;--gol
  <h2 id="bdName" style="text-align:center;margin:0"></h2>
  <p class="muted" id="bdStatus" style="text-align:center"></p>
  <div class="row"><span>Como ganha</span><b id="bdReq" style="text-align:right;max-width:62%"></b></div>
- <div class="row"><span>Recompensa</span><b id="bdReward" style="text-align:right;max-width:62%"></b></div>
+ <div class="row"><span>Espólio</span><b id="bdReward" style="text-align:right;max-width:62%"></b></div>
  <div id="bdLevels"></div>
  <div class="actions" style="justify-content:center"><button class="btnGold" onclick="closeBadge()">FECHAR</button>
  <button class="btnGhost" onclick="closeBadge();go('insignias')">VER TODAS</button></div>
@@ -1698,8 +1698,8 @@ function renderRate(){
  $("rateStars").innerHTML=h;
  $("rateMine").textContent=ok?(mine?"Sua nota: "+mine+" ★ — toque em outra estrela pra trocar.":"Toque nas estrelas pra dar sua nota."):"";
   $("rateRule").textContent=ok?
-   (m.byAdmin?"Liberado pelo admin. ":"")+"Só conta verificada, uma nota por pessoa por mod, e ninguém avalia o próprio mod. Dê a nota depois de testar no seu console.":
-   "🔒 A nota libera depois da confirmação — teste de outra conta verificada ou liberação direta do admin — igual aos likes.";
+   (m.byAdmin?"Liberado pelo admin. ":"")+"Só conta liberada, uma nota por pessoa por mod, e ninguém avalia o próprio mod. Dê a nota depois de testar no seu console.":
+   "🔒 A nota libera depois da confirmação — teste de outra conta liberada ou liberação direta do admin — igual aos likes.";
 }
 function rate(n){
  var m=MODS[cur];
@@ -1785,7 +1785,7 @@ function renderWaitAdmin(){
 function confirmMod(i,byAdmin){
  var m=MODS[i];
  if(!m||m.s==="ok")return false;
- if(byAdmin&&!isAdmin){toast("Só conta de admin confirma direto. Membro comum precisa do teste de outra conta verificada.");return false}
+ if(byAdmin&&!isAdmin){toast("Só conta de admin confirma direto. Membro comum precisa do teste de outra conta liberada.");return false}
  if(!byAdmin&&(m.sender||"catalogo")===ME){toast("Você não confirma o próprio mod — precisa do teste de outra conta.");return false}
  m.s="ok";m.confirmedSession=true;m.byAdmin=!!byAdmin;m.confirmedBy=byAdmin?"Admin":ME;
  if(!byAdmin){var tm=memberOf(ME);if(tm){tm.tests=(tm.tests||0)+1;tm.tester=true;tm.testedCats=tm.testedCats||{};tm.testedCats[m.c]=true;
@@ -1806,8 +1806,8 @@ function setAccount(admin,btn){
  $("adminTag").style.display=isAdmin?"":"none";
  $("adminMenuRow").style.display=isAdmin?"":"none";
  $("accountRule").innerHTML=isAdmin?
-  'Você está como <b style="color:var(--gold2)">admin</b> : pode confirmar mod aguardando teste direto, de vez. Como membro comum, o botão some e vale o teste de outra conta verificada.':
-  'Você está como <b style="color:var(--gold2)">membro comum</b> : sem botão de admin — mod só confirma com teste de outra conta verificada.';
+  'Você está como <b style="color:var(--gold2)">admin</b> : pode confirmar mod aguardando teste direto, de vez. Como membro comum, o botão some e vale o teste de outra conta liberada.':
+  'Você está como <b style="color:var(--gold2)">membro comum</b> : sem botão de admin — mod só confirma com teste de outra conta liberada.';
  renderWaitAdmin();
  if(!isAdmin)closeMemberSheet();
  if(cur!==null)renderDetailState();
@@ -1937,14 +1937,14 @@ function renderDetailState(){
   $("dTester").innerHTML=m.byAdmin?'Admin<span class="adminTag inline">ADMIN</span>':esc(m.confirmedBy||"jogador_global")+" "+testerSeal()+' <span class="testerTag">Testador</span>';
   lb.disabled=false;lb.textContent=likedMods[i]?"♥ CURTIU":"♥ CURTIR";
   $("testPanelTitle").textContent="Mod confirmado ✓";
-  $("testRuleText").textContent=m.byAdmin?"O admin confirmou direto, de vez. Likes e nota já estão liberados pra todo mundo.":"Outra conta verificada testou e confirmou. Likes e nota já estão liberados pra todo mundo.";
+  $("testRuleText").textContent=m.byAdmin?"O admin confirmou direto, de vez. Likes e nota já estão liberados pra todo mundo.":"Outra conta liberada testou e confirmou. Likes e nota já estão liberados pra todo mundo.";
   $("adminConfirmBox").style.display="none";
  }else{
   $("dStatus").textContent="◐ Aguardando teste — likes e nota liberam quando outra pessoa confirmar, ou o admin liberar direto.";
   $("dTest").textContent="Aguardando";$("dLikes").textContent="—";$("dTester").textContent="—";
   lb.disabled=true;lb.textContent="♥ APÓS O TESTE";
   $("testPanelTitle").textContent="Você testou este mod?";
-  $("testRuleText").textContent="Um teste de outra conta verificada confirma o mod e libera likes e nota. Admin pode confirmar direto, de vez.";
+  $("testRuleText").textContent="Um teste de outra conta liberada confirma o mod e libera likes e nota. Admin pode confirmar direto, de vez.";
   $("adminConfirmBox").style.display=isAdmin?"block":"none";
  }
  $("favBtn").textContent=favs[i]?"★ FAVORITADO":"☆ FAVORITAR";
@@ -2230,7 +2230,7 @@ function admReopenPending(i){
  var d=ADM.decided.splice(i,1)[0];if(!d)return;
  if(d.modRef)d.modRef.hiddenAdm=true;
  ADM.pending.unshift(d.m);renderPending();renderAdminCounts();refreshCards();renderWaitAdmin();renderApproved();
- toast("Reaberto : "+esc(d.m.n)+" voltou pra pendentes de aprovação.");
+ toast("Reaberto : "+esc(d.m.n)+" voltou pra fila do OK.");
 }
 function admApprove(i){
  if(!admGuard())return;
@@ -2980,7 +2980,7 @@ renderWaitAdmin=function(){
     '<span class="seal">AGUARDANDO TESTE</span><img loading="lazy" src="'+esc(m.img)+'" alt="" onerror="jmgImgFallback(this)">'+
     '<div class="waitMeta"><div class="who"><h3>'+esc(m.n)+'</h3><small>'+esc(m.c)+' · '+esc(m.p)+'</small></div>'+
     '<span class="waitLikes">'+HEART+'0</span></div></div>'+
-    (rew>20?'<span class="doubleTag">⚡ RECOMPENSA '+(rew>=60?"TRIPLICADA":"DOBRADA")+' · +'+rew+' XP</span>':"")+
+    (rew>20?'<span class="doubleTag">⚡ ESPÓLIO '+(rew>=60?"TRIPLICADA":"DOBRADA")+' · +'+rew+' XP</span>':"")+
     '<div class="waitAge">'+ageTxt+' · testar e relatar vale <b style="color:var(--gold2)">+'+rew+' XP</b>'+(rew>20?"":"")+' · primeiro a confirmar ganha +10 XP e fica na página do mod</div>'+
     '<div class="senderRow">enviado por <b>'+esc(senderOf(i))+'</b>'+(senderTester(i)?testerSeal()+'<span class="testerTag">Testador</span>':"")+'</div>'+
     '<div class="testBtns"><button class="btnOk" onclick="confirmByTester('+i+')">✓ Funcionou</button>'+
@@ -3359,7 +3359,7 @@ var _submitMod26=submitMod;
 submitMod=function(){var before=weekSent;_submitMod26();
  if(weekSent>before){S.stats.submits++;
   if(ADM.pending[0])ADM.pending[0].by=ME;
-  jmgNotify("📤 Mod enviado","Entrou pra aprovação. Depois de aprovado, outra pessoa testa e confirma.");
+  jmgNotify("📤 Mod enviado","Entrou na fila do OK. Depois, outra pessoa testa e confirma.");
   jmgSave()}};
 var _awardPrize26=awardPrize;
 awardPrize=function(who,tickets,what,key){
@@ -4042,8 +4042,8 @@ function rewardSealHTML(m){
  if(block.kind==="cooldown")return '<span class="doubleTag warn">⏳ CONFIRMAR LIBERA EM '+fmtWait(block.waitMs)+'</span>';
  if(cap<=0)return '<span class="doubleTag off">SEM XP HOJE (limite diário) — confirmar ainda vale</span>';
  var gain=Math.min(rew+10,cap);
- if(gain<rew+10)return '<span class="doubleTag warn">⚡ RECOMPENSA · +'+gain+' XP hoje (limite diário)</span>';
- if(rew>20)return '<span class="doubleTag">⚡ RECOMPENSA '+(rew>=60?"TRIPLICADA":"DOBRADA")+' · +'+rew+' XP</span>';
+ if(gain<rew+10)return '<span class="doubleTag warn">⚡ ESPÓLIO · +'+gain+' XP hoje (limite diário)</span>';
+ if(rew>20)return '<span class="doubleTag">⚡ ESPÓLIO '+(rew>=60?"TRIPLICADA":"DOBRADA")+' · +'+rew+' XP</span>';
  return "";
 }
 function guardNoteHTML(){
@@ -4210,7 +4210,7 @@ testResult=function(ok){
 /* ---------- admin separado, rotulado, sem XP ---------- */
 confirmAsAdmin=function(i){
  var m=MODS[i];if(!m||m.s==="ok")return false;
- if(!isAdmin){toast("Só conta de admin confirma direto. Membro comum precisa do teste de outra conta verificada.");return false}
+ if(!isAdmin){toast("Só conta de admin confirma direto. Membro comum precisa do teste de outra conta liberada.");return false}
  var g=confirmGuardEnsure(),pend=pendingOf(m);
  if(pend)delete g.pendingSecond[modKey(m)];
  m.s="ok";m.confirmedSession=true;m.byAdmin=true;m.confirmedBy="Admin";
@@ -4713,7 +4713,7 @@ awardPrize=function(who,tickets,what,key){
 var _jmgBotOrder29=jmgBotOrder;
 jmgBotOrder=function(){
  if(isBanned()){
-  toast("⛔ Conta banida por penalidade: conversão também fica bloqueada. A trava no bot de verdade entra quando a API do lado do Katsuo ligar.");
+  toast("⛔ Conta banida por penalidade: conversão também fica bloqueada. A trava no bot de verdade entra quando o bot ligar de verdade.");
   return false;
  }
  return _jmgBotOrder29();
@@ -4993,15 +4993,15 @@ isAdmin=false;
 var _setAccount30=setAccount;
 setAccount=function(admin,btn){
  if(admin&&!isLogged()){
-  toast("Modo admin de teste exige conta logada. No oficial, cargo vem da conta verificada.");
+  toast("Modo admin de teste exige conta logada. No oficial, cargo vem da conta liberada.");
   admin=false;
  }
  _setAccount30(admin,btn);
- if(admin)toast("⚠ SIMULAÇÃO de admin (só no site de teste). No oficial, cargo vem da conta verificada.");
+ if(admin)toast("⚠ TREINO de admin (só no site de teste). No oficial, cargo vem da conta liberada.");
 };
 admGuard=function(){
  if(isAdmin&&isLogged())return true;
- toast("Painel Admin é só pra conta de admin. No teste, ligue a simulação logado; no oficial, cargo vem da conta verificada.");
+ toast("Painel Admin é só pra conta de admin. No teste, ligue a simulação logado; no oficial, cargo vem da conta liberada.");
  go("perfil");return false;
 };
 var _admTicket30=admTicket;
@@ -5013,7 +5013,7 @@ admTicket=function(i,d){
 };
 var _confirmAsAdmin30=confirmAsAdmin;
 confirmAsAdmin=function(i){
- if(!isLogged()){toast("Confirmar como admin exige conta. No oficial, cargo vem da conta verificada.");return false}
+ if(!isLogged()){toast("Confirmar como admin exige conta. No oficial, cargo vem da conta liberada.");return false}
  return _confirmAsAdmin30(i);
 };
 /* ---------- download exige conta em qualquer caminho ---------- */
@@ -5149,7 +5149,7 @@ if(cur!=null&&MODS[cur]&&typeof renderDetailState==="function")renderDetailState
 /* ================= v31: conta única site + bot, sem código =================
    Decisão do Zyrt (31/12/2026): o bot é uma aba nova do site e a conta
    já entra conectada nela. Ver mods é livre; baixar, converter e ações
-   de comunidade/progresso só com conta verificada. Verificação só vale
+   de comunidade/progresso só com conta liberada. Verificação só vale
    confirmada pelo servidor de teste; editar estado local ou mandar PUT
    forjado não verifica. Simulação existe só neste site de teste. */
 var _serverAccountVerified=false;
@@ -5186,7 +5186,7 @@ function accountState(){
 }
 function accountStateLabel(){
  var st=accountState();
- return st==="verificada"?"verificada ✓":st==="aguardando"?"aguardando verificação":
+ return st==="verificada"?"verificada ✓":st==="aguardando"?"esperando liberação":
   st==="banido"?"banida":st==="sem_conta"?"sem conta":"não verificada";
 }
 function openVerification(action){
@@ -5209,7 +5209,7 @@ function startVerification(){
  if(!requireAccount("verificar a conta"))return false;
  if(isVerified()){toast("Sua conta já está verificada ✓");jmgRenderBot();renderAccountBox();return true}
  S.account.verificationState="aguardando";jmgSave();jmgRenderBot();renderAccountBox();
- toast("Verificação iniciada: sua conta ficou aguardando verificação.");
+ toast("Verificação iniciada: sua conta ficou esperando liberação.");
  return apiFetch("/api/auth/verification/start",{method:"POST",body:{}})
   .then(function(r){applyServerAccount(r.account);jmgSave();jmgRenderBot();renderAccountBox();return true})
   .catch(function(){return true});
@@ -5226,15 +5226,15 @@ function simulateVerification(){
 }
 function verificationBoxHTML(){
  var st=accountState();
- if(st==="verificada")return '<div class="okBox">✅ Conta verificada. Baixar, converter e progredir estão liberados na mesma conta.</div>';
+ if(st==="verificada")return '<div class="okBox">✅ Conta liberada. Baixar, converter e progredir estão liberados na mesma conta.</div>';
  if(st==="banido")return '<div class="penaltyBox"><b>🚫 Conta banida</b><p style="margin:6px 0 0">Com 2 selos de penalidade, a conta não baixa mods nem converte. Ver os mods continua livre e você pode contestar no perfil.</p></div>';
- if(st==="sem_conta")return '<div class="warnBox">Ver os mods é livre, sem conta. Pra baixar e converter, entra ou cria sua conta e faz a verificação.</div>'
+ if(st==="sem_conta")return '<div class="warnBox">Ver os mods é livre, sem conta. Pra baixar e converter, entra ou cria sua conta e faz a liberação.</div>'
   +'<div class="actions"><button class="btnGold big" onclick="requireAccount(\'baixar e converter\')">ENTRAR / CRIAR CONTA</button></div>';
- return '<div class="warnBox"><b>'+(st==="aguardando"?"⏳ Aguardando verificação":"🔒 Conta ainda não verificada")+'</b>'
+ return '<div class="warnBox"><b>'+(st==="aguardando"?"⏳ Esperando liberação":"🔒 Conta ainda não verificada")+'</b>'
   +'<p style="margin:6px 0 0">A verificação confirma que a conta é sua e libera baixar, converter, testar, curtir, dar nota e ganhar XP/prêmios. Ver os mods continua livre. Você não precisa digitar número de telefone aqui no site.</p></div>'
-  +'<div class="actions"><button class="btnGold big" onclick="startVerification()">'+(st==="aguardando"?"VERIFICAÇÃO INICIADA — AGUARDANDO":"INICIAR VERIFICAÇÃO")+'</button></div>'
-  +'<p class="muted" style="margin-bottom:0">Neste site de teste, dá pra testar os estados sem verificação real:</p>'
-  +'<div class="actions"><button class="btnGhost big" onclick="simulateVerification()">SIMULAR VERIFICAÇÃO (SÓ NO TESTE)</button></div>';
+  +'<div class="actions"><button class="btnGold big" onclick="startVerification()">'+(st==="aguardando"?"LIBERAÇÃO COMEÇOU — ESPERANDO":"LIBERAR MINHA CONTA")+'</button></div>'
+  +'<p class="muted" style="margin-bottom:0">Neste site de teste, dá pra testar os estados sem liberação real:</p>'
+  +'<div class="actions"><button class="btnGhost big" onclick="simulateVerification()">SIMULAR LIBERAÇÃO (SÓ NO TESTE)</button></div>';
 }
 renderAccountBox=function(){
  var box=$("accountBox");if(!box)return;
@@ -5257,9 +5257,9 @@ jmgRenderConfig=function(){
  _jmgRenderConfig31();
  var t=$("cfgProgTitle"),x=$("cfgProgText"),a=$("cfgProgActions");
  if(!t||!x||!a||!isLogged())return;
- t.textContent=isVerified()?"Conta verificada":"Conta aguardando verificação";
+ t.textContent=isVerified()?"Conta liberada":"Conta esperando liberação";
  x.innerHTML="Conta <b>"+esc(S.account.username)+"</b> ("+esc(accountStateLabel())+"): a mesma conta vale no site e na aba do bot. "
-  +(isVerified()?"Baixar, converter e progredir estão liberados.":"Ver mods é livre; baixar, converter e progredir liberam depois da verificação.")
+  +(isVerified()?"Baixar, converter e progredir estão liberados.":"Ver mods é livre; baixar, converter e progredir liberam depois da liberação.")
   +" Sincronização: "+esc(SYNC.status)+".";
  a.innerHTML=(isVerified()?"":'<button class="btnGold" onclick="go(\'bot\')">VERIFICAR CONTA</button>')
   +'<button class="btnGhost" onclick="flushSync()">SINCRONIZAR AGORA</button>'
@@ -5280,7 +5280,7 @@ function jmgBotConvert(){
  if(st!=="verificada"){openVerification("converter mod");return false}
  var el=$("botModLink");
  if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.focus()}
- toast("Conta verificada e já conectada aqui na aba do bot. Cola o link do mod de PC pra registrar a conversão.");
+ toast("Conta liberada e já conectada aqui na aba do bot. Cola o link do mod de PC pra registrar a conversão.");
  return true;
 }
 jmgBotFocus=jmgBotConvert;
@@ -5327,7 +5327,7 @@ jmgRenderBot=function(){
   :'<h3 style="margin-top:18px">Suas conversões</h3><p class="muted" style="margin-bottom:0">Nenhuma conversão ainda. Quando enviar um mod, o status aparece aqui.</p>';
  box.innerHTML=head+body+hist;
 };
-/* portões da conta verificada em todos os caminhos */
+/* portões da conta liberada em todos os caminhos */
 var _openDownload31=openDownload;
 openDownload=function(){if(!requireVerified("baixar mod"))return false;return _openDownload31()};
 var _goOfficialDownload31=goOfficialDownload;
@@ -5485,7 +5485,7 @@ go=function(id){
 function setAccountRole32(role,btn){
  if(role!=="admin"&&role!=="moderador")role="membro";
  if(role!=="membro"&&(typeof isLogged!=="function"||!isLogged())){
-  toast("Modo "+role+" de teste exige conta logada. No oficial, cargo vem da conta verificada.");
+  toast("Modo "+role+" de teste exige conta logada. No oficial, cargo vem da conta liberada.");
   role="membro";
  }
  _panelRole32=role;
@@ -5504,7 +5504,7 @@ function setAccountRole32(role,btn){
   var adm=$("admin");if(adm&&adm.classList&&adm.classList.contains("active"))_go32("perfil");
  }
  if(role!=="membro")
-  toast("⚠ SIMULAÇÃO de "+role+" (só no site de teste). No oficial, cargo vem da conta verificada.");
+  toast("⚠ SIMULAÇÃO de "+role+" (só no site de teste). No oficial, cargo vem da conta liberada.");
  else if(wasAdmin||btn)toast("Conta de membro comum.");
  bot32RenderAll();
  return role;
@@ -5643,7 +5643,7 @@ function renderBotAdmin(){
  var roleNote=$("admBotRoleNote");
  if(roleNote)roleNote.textContent=can
   ?"Controle do bot na mesma conta do site. Ações aqui ficam registradas neste teste."
-  :"Você está como moderador: dá pra ver status e fila. Pausar, mudar limite, ticket, verificação e banimento são só do admin.";
+  :"Você está como moderador: dá pra ver status e fila. Pausar, mudar limite, ticket, liberação e banimento são só do admin.";
  var q=$("admBotQueue");
  if(q)q.innerHTML=BOT32.queue.length?BOT32.queue.map(bot32QueueRow).join("")
   :'<p class="admEmpty">Fila vazia. Quando alguém enviar um mod pra converter, o pedido aparece aqui.</p>';
@@ -5797,7 +5797,7 @@ function bot32PersonConversions(name){
 function admBotApproveVerification(i){
  if(!admAdminGuard())return false;
  var m=ADM.members[i];if(!m)return false;
- admAsk("Aprovar verificação?",
+ admAsk("Liberar a conta?",
   "A conta única de "+m.name+" passa a poder baixar e converter. Fica registrado no histórico do painel.",
   function(reason){
    if(String(reason||"").trim().length<3){toast("Escreve o motivo da aprovação.");return}
@@ -5816,7 +5816,7 @@ function admBotApproveVerification(i){
 function admBotRevokeVerification(i){
  if(!admAdminGuard())return false;
  var m=ADM.members[i];if(!m)return false;
- admAsk("Revogar verificação?",
+ admAsk("Tirar a liberação?",
   "A conta de "+m.name+" volta a só ver os mods: baixar e converter ficam travados até verificar de novo.",
   function(reason){
    if(String(reason||"").trim().length<3){toast("Escreve o motivo da revogação.");return}
@@ -5860,13 +5860,13 @@ renderMemberSheet=function(){
  d.className="admSheetGroup botSheetBox";
  d.innerHTML='<div style="padding:12px 14px"><b>🤖 Conta única e bot</b>'
   +'<p class="muted" style="margin:6px 0 0;line-height:1.55">Verificação: <b style="color:var(--text)">'
-  +(verified?"verificada ✓":esc(m.verificationState==="aguardando"?"aguardando verificação":"não verificada"))+'</b>'
+  +(verified?"verificada ✓":esc(m.verificationState==="aguardando"?"esperando liberação":"não verificada"))+'</b>'
   +' · Plano: <b style="color:var(--text)">'+esc(m.infinite?"Mods Infinitos":(m.plan||BOT32.weeklyLimit+" mods/semana"))+'</b>'
   +' · Uso da semana: <b style="color:var(--text)">'+(m.weekUsed||0)+" / "+(m.infinite?"∞":BOT32.weeklyLimit)+'</b>'
   +' · Selos: <b style="color:var(--text)">'+seals+'/2</b>'
   +(banned?' · <b style="color:#ff9a9a">banido no site e no bot</b>':"")+'</p></div>'
-  +(can&&!verified?'<button class="admMenuRow" onclick="admBotApproveVerification('+i+')"><span class="ic">✓</span><span class="tx">Aprovar verificação<small>Libera baixar e converter · motivo registrado</small></span><span class="admChev">›</span></button>':"")
-  +(can&&verified?'<button class="admMenuRow danger" onclick="admBotRevokeVerification('+i+')"><span class="ic">🔒</span><span class="tx">Revogar verificação<small>Volta a só ver mods · motivo registrado</small></span><span class="admChev">›</span></button>':"")
+  +(can&&!verified?'<button class="admMenuRow" onclick="admBotApproveVerification('+i+')"><span class="ic">✓</span><span class="tx">Liberar conta<small>Libera baixar e converter · motivo registrado</small></span><span class="admChev">›</span></button>':"")
+  +(can&&verified?'<button class="admMenuRow danger" onclick="admBotRevokeVerification('+i+')"><span class="ic">🔒</span><span class="tx">Tirar a liberação<small>Volta a só ver mods · motivo registrado</small></span><span class="admChev">›</span></button>':"")
   +(can?'<button class="admMenuRow" onclick="admBotResetWeekUse('+i+')"><span class="ic">↺</span><span class="tx">Zerar uso da semana<small>Plano semanal da conta única</small></span><span class="admChev">›</span></button>':"")
   +'<div style="padding:12px 14px;border-top:1px solid var(--line)"><b>Conversões da pessoa</b>'
   +(convs.length?convs.slice(0,10).map(function(o){
@@ -5977,7 +5977,7 @@ confirmMod=function(i,byAdmin){
 var _confirmAsAdmin32=confirmAsAdmin;
 confirmAsAdmin=function(i){
  if(panelRole32()==="membro"){
-  toast("Só admin ou moderador confirma direto. Membro comum precisa do teste de outra conta verificada.");
+  toast("Só admin ou moderador confirma direto. Membro comum precisa do teste de outra conta liberada.");
   return false;
  }
  if(panelRole32()==="moderador"){
@@ -6522,7 +6522,7 @@ function googleSignIn35(){
   +'<h3>Entrar com o Google</h3>'
   +'<p class="muted" style="margin-top:0">Aqui no teste é só uma simulação pra você ver o caminho: '
   +'nenhuma conta do Google é acessada e nenhum e-mail ou senha é pedido. '
-  +'Depois de entrar, a conta fica aguardando verificação — baixar e converter só liberam depois de verificar.</p>'
+  +'Depois de entrar, a conta fica esperando liberação — baixar e converter só liberam depois de verificar.</p>'
   +'<div class="actions"><button class="btnGold big" id="googleContinue35" onclick="continueGoogle35()">CONTINUAR SIMULAÇÃO</button></div>'
   +'<div class="actions"><button class="btnGhost big" onclick="cancelGoogle35()">CANCELAR</button></div></div>';
  if(box.scrollIntoView)box.scrollIntoView({behavior:"smooth",block:"center"});
@@ -6649,7 +6649,7 @@ requireVerified=function(action){
 var _verificationBox35=verificationBoxHTML;
 verificationBoxHTML=function(){
  if(accountState()==="sem_conta"){
-  return '<div class="warnBox">Ver os mods é livre, sem conta. Pra baixar e converter, entra com o Google e faz a verificação.</div>'
+  return '<div class="warnBox">Ver os mods é livre, sem conta. Pra baixar e converter, entra com o Google e faz a liberação.</div>'
    +'<div class="actions">'+googleButtonHTML35()+'</div>';
  }
  return _verificationBox35();
@@ -6698,7 +6698,7 @@ startVerification=function(){
   if(isBanned())return bannedToast("verificar a conta");
   if(isVerified()){toast("Sua conta já está verificada ✓");return true}
   S.account.verificationState="aguardando";jmgSave();jmgRenderBot();renderAccountBox();
-  toast("Verificação iniciada: sua conta ficou aguardando verificação.");
+  toast("Verificação iniciada: sua conta ficou esperando liberação.");
   return true;
  }
  return _startVerification35();
@@ -7405,7 +7405,7 @@ function convite39HTML(titulo,texto){
   +'<div><b>2</b><span>Verificar a conta</span></div>'
   +'<div><b>3</b><span>Baixar e converter</span></div></div>'
   +'<p style="margin:12px 0 0">Ver os mods continua livre, sem conta. '
-  +'A conta guarda seu progresso e, depois da verificação, libera baixar, converter, testar e ganhar XP/prêmios. '
+  +'A conta guarda seu progresso e, depois da liberação, libera baixar, converter, testar e ganhar XP/prêmios. '
   +'A mesma conta vale no site e na aba do bot, já conectada.</p>'
   +((typeof localHadProgress==="function"&&localHadProgress())
     ?'<p class="okBox" style="margin-top:12px">Você tem progresso guardado neste aparelho de teste. '
@@ -7476,7 +7476,7 @@ jmgRenderHomeStrip=function(){
   +'<small>Entre com o Google e verifique pra testar mods, ganhar XP e guardar seu progresso na conta.</small></button>'
   +'<button class="stripCard" onclick="go(\'comunidade\')"><span class="xpTag">'+wait+' na fila</span>'
   +'<b>◐ Aguardando teste</b>'
-  +'<small>Mods da comunidade esperando teste. Ver é livre; testar é com conta verificada.</small></button>';
+  +'<small>Mods da comunidade esperando teste. Ver é livre; testar é com conta liberada.</small></button>';
 };
 /* missões/ligas/insígnias/enviar: sem conta cai no convite do Google */
 var _jmgRenderMissions39=jmgRenderMissions;
@@ -7535,7 +7535,7 @@ jmgRenderBot=function(){
  if(semConta39()){
   box.innerHTML=convite39HTML("Entre pra usar o bot",
    "Você ainda não entrou, então não tem tickets, plano nem conversões pra mostrar aqui. "
-   +"Com a conta verificada, esta aba abre já conectada, sem código de vínculo.");
+   +"Com a conta liberada, esta aba abre já conectada, sem código de vínculo.");
   return;
  }
  _jmgRenderBot39();
@@ -7553,7 +7553,7 @@ jmgRenderConfig=function(){
  if(!semConta39())return;
  var t=$("cfgProgTitle"),x=$("cfgProgText"),a=$("cfgProgActions");
  if(t)t.textContent="Sem conta";
- if(x)x.innerHTML="Você ainda não entrou. Ver os mods é livre; pra guardar progresso e, depois da verificação, baixar e converter, entra com o Google.";
+ if(x)x.innerHTML="Você ainda não entrou. Ver os mods é livre; pra guardar progresso e, depois da liberação, baixar e converter, entra com o Google.";
  if(a)a.innerHTML=(typeof googleButtonHTML35==="function"?googleButtonHTML35()
   :'<button type="button" class="btnGold big" onclick="openAccount()">ENTRAR COM O GOOGLE</button>');
 };
@@ -7951,7 +7951,7 @@ googleButtonHTML35=function(){
    e liberar, com cada ação registrada com autor.
    A ponte do lado do bot tem operações documentadas, mas as rotas
    exatas e o secret ainda não chegaram: a camada abaixo fica pronta
-   pra ligar sem refazer a tela e, até lá, mostra "ponte aguardando
+   pra ligar sem refazer a tela e, até lá, mostra "ponte esperando
    ligação" sem inventar rota, dado ou sucesso. Secret nunca no
    código do site nem no chat: entra no servidor da ponte. */
 var PONTE42={
@@ -8038,9 +8038,9 @@ function renderAgente42(){
  var sel=$("ag42Member"),selVal=sel?sel.value:"";
  box.innerHTML=
   '<div class="ponte42Status'+(ligada?" ligada":"")+'"><span class="dot"></span><span><b>'
-  +(ligada?"Ponte ligada":"Ponte aguardando ligação")+'</b><small>'
+  +(ligada?"Ponte ligada":"Ponte esperando ligar")+'</b><small>'
   +(ligada?"Eventos e ações dos dois sites por aqui, registrados com autor."
-    :"A tela está pronta no teu modelo. Falta ligar as rotas da ponte e a chave no servidor, fora do chat. Até lá, nenhum dado do bot é inventado e nenhuma ação finge sucesso.")
+    :"A tela está pronta no teu modelo. Falta ligar a ponte de verdade. Até lá, nada aqui finge que já ligou.")
   +'</small></span></div>'
   +'<div class="admBotStats">'
   +'<div><b>'+precisa+'</b><span>precisa de você</span></div>'
@@ -8077,7 +8077,7 @@ function renderAgente42(){
   +'<div class="panel" style="margin:0 0 12px"><div class="admPanelHead"><span class="ic">🔗</span>'
   +'<h3>Links vigiados</h3><span class="count">'+(ligada?"ativo":"aguardando")+'</span></div>'
   +'<p class="ag42Empty">O agente confere os links de download e marca off só com confirmação. '
-  +(ligada?"":"Aguardando a ponte pra conferir de verdade.")+'</p>'
+  +(ligada?"":"Esperando a ponte ligar pra conferir de verdade.")+'</p>'
   +'<div class="ag42Actions"><button '+(can?"":"disabled")
   +' onclick="ag42Action(\'conferir-links\')">Conferir links agora</button></div></div>'
   +'<div class="panel" style="margin:0 0 12px"><div class="admPanelHead"><span class="ic">👥</span>'
@@ -8139,7 +8139,7 @@ function ag42Action(op){
   (member?"Pessoa: "+member.name+" ("+ag42Mask(member.name)+"). ":"")
   +(extra?extra+". ":"")
   +(PONTE42.ligada()?"A ação vai pela ponte e fica registrada com teu nome."
-    :"A ponte ainda está aguardando ligação: a tentativa fica registrada aqui, mas nada muda no bot até ligar."),
+    :"A ponte ainda não ligou: a tentativa fica registrada aqui, mas nada muda no bot até ligar."),
   function(reason){
    if(String(reason||"").trim().length<3){
     toast("Escreve o motivo pra registrar a ação.");return}
@@ -8152,7 +8152,7 @@ function ag42Action(op){
    }).catch(function(){
     ag42Log(label,(member?member.name:"")+" · "+reason,"aguardando ponte");
     renderAgente42();
-    toast("🔌 Ponte aguardando ligação: "+label.toLowerCase()
+    toast("🔌 Ponte esperando ligar: "+label.toLowerCase()
      +" ficou registrado aqui, mas ainda não mudou no bot.");
    });
   },true);
@@ -8334,7 +8334,7 @@ body[data-conta39="com"] #accountBox{display:none!important}
 function perfil44Tags(o){
  var t=[];
  if(o.estado==="verificada")t.push('<span class="tag44 ok">✓ verificada</span>');
- else if(o.estado==="aguardando")t.push('<span class="tag44 warn">⏳ aguardando verificação</span>');
+ else if(o.estado==="aguardando")t.push('<span class="tag44 warn">⏳ esperando liberação</span>');
  else if(o.estado==="banido")t.push('<span class="tag44 bad">🚫 banida</span>');
  else if(o.estado==="nao_verificada")t.push('<span class="tag44 warn">não verificada</span>');
  if(o.testador)t.push('<span class="tag44">✓ Testador</span>');
@@ -8344,14 +8344,14 @@ function perfil44Tags(o){
 }
 function perfil44Estado(o){
  if(o.estado==="verificada")
-  return '<div class="estado44"><span class="dot"></span><span><b>Conta verificada</b> · progresso salvo na conta, mesma no site e no bot</span></div>';
+  return '<div class="estado44"><span class="dot"></span><span><b>Conta liberada</b> · progresso salvo na conta, mesma no site e no bot</span></div>';
  if(o.estado==="banido")
   return '<div class="estado44 bad"><span class="dot"></span><span><b>Conta banida</b> · não baixa nem converte; ver mods continua livre</span></div>';
  if(o.estado==="aguardando")
-  return '<div class="estado44 warn"><span class="dot"></span><span><b>Aguardando verificação</b> · baixar e converter liberam depois dela</span></div>'
-   +'<div class="acoes44"><button class="btnGhost" onclick="simulateVerification()">SIMULAR VERIFICAÇÃO (TESTE)</button></div>';
- return '<div class="estado44 warn"><span class="dot"></span><span><b>Conta não verificada</b> · ver mods é livre; baixar e converter pedem verificação</span></div>'
-  +'<div class="acoes44"><button class="btnGold" onclick="startVerification()">INICIAR VERIFICAÇÃO</button>'
+  return '<div class="estado44 warn"><span class="dot"></span><span><b>Esperando liberação</b> · baixar e converter liberam depois dela</span></div>'
+   +'<div class="acoes44"><button class="btnGhost" onclick="simulateVerification()">SIMULAR LIBERAÇÃO (TESTE)</button></div>';
+ return '<div class="estado44 warn"><span class="dot"></span><span><b>Conta ainda não liberada</b> · ver mods é livre; baixar e converter pedem verificação</span></div>'
+  +'<div class="acoes44"><button class="btnGold" onclick="startVerification()">LIBERAR MINHA CONTA</button>'
   +'<button class="btnGhost" onclick="simulateVerification()">SIMULAR (TESTE)</button></div>';
 }
 function perfil44Sync(status){
@@ -8834,8 +8834,8 @@ if(typeof perfil44Menu==="function"){
  var _perfil44Menu45=perfil44Menu;
  perfil44Menu=function(o){
   var sub=(o&&o.estado==="verificada")
-   ?"enviar mod convertido pra aprovação"
-   :"precisa conta verificada";
+   ?"enviar mod convertido pra fila do OK"
+   :"precisa conta liberada";
   return '<button class="menuRow" onclick="openPostarMod45(\'perfil\')">'
    +'<span class="ico44">＋</span><span class="txt44"><b>Postar mod</b>'
    +'<small>'+sub+'</small></span><span class="chev">›</span></button>'
@@ -8883,7 +8883,7 @@ if(typeof renderWaitAdmin==="function"){
   faixa.setAttribute("aria-label","Postar mod");
   faixa.innerHTML='<span class="ico45" aria-hidden="true">＋</span>'
    +'<span class="tx45"><b>Postar mod</b>'
-   +'<small>Envie seu mod convertido pra aprovação da comunidade</small></span>'
+   +'<small>Envie seu mod convertido pra comunidade testar</small></span>'
    +'<span class="chev45" aria-hidden="true">›</span>';
   faixa.onclick=function(){openPostarMod45("comunidade")};
   var tabs=comm.querySelector(".tabs");
@@ -8906,11 +8906,11 @@ if(typeof renderWaitAdmin==="function"){
  if(form&&!form.querySelector(".postarNota45")){
   var nota=document.createElement("p");
   nota.className="muted postarNota45";
-  nota.textContent="Postar precisa de conta verificada. O mod entra aguardando aprovação no painel; depois de aprovado, outra pessoa testa e confirma.";
+  nota.textContent="Postar precisa de conta liberada. O mod entra aguardando aprovação no painel; depois de aprovado, outra pessoa testa e confirma.";
   form.insertBefore(nota,form.firstChild);
  }
  form&&form.querySelectorAll("button").forEach(function(b){
-  if(/ENVIAR PRA APROVAÇÃO/.test(b.textContent||""))b.textContent="POSTAR PRA APROVAÇÃO";
+  if(/ENVIAR MOD/.test(b.textContent||""))b.textContent="POSTAR PRA APROVAÇÃO";
  });
  postar45PerfilSemConta();
  if(typeof renderPerfil44==="function")try{renderPerfil44()}catch(e){}
@@ -9228,7 +9228,7 @@ setInterval(tick47,INTERVAL47);
    sem secret o proxy falha fechado e nada finge sucesso. Erro da
    ponte aparece exato. accountId só opaco code:<16 hex> da ponte.
    Textura/gráficos: foto tem que ser prova do mod rodando no
-   console (PS3/Xbox 360), não PC/Nexus. Entra aguardando conferência
+   console (PS3/Xbox 360), não PC/Nexus. Entra esperando a olhada do moderador
    da prova; moderador/admin confirma no painel, agente só sinaliza
    suspeita pra revisão humana, nunca aprova sozinho. Sem prova
    confirmada não aprova nem libera likes. */
@@ -9387,7 +9387,7 @@ ag42Action=function(op){
   (member?"Pessoa: "+member.name+" ("+ag42Mask(member.name)+"). ":"")
   +(extra?extra+". ":"")
   +(PONTE42.ligada()?"A ação vai pela ponte e fica registrada com teu nome."
-    :"A ponte ainda está aguardando ligação: nada muda no bot até ligar."),
+    :"A ponte ainda não ligou: nada muda no bot até ligar."),
   function(reason){
    if(String(reason||"").trim().length<3){
     toast("Escreve o motivo pra registrar a ação.");return}
@@ -9407,7 +9407,7 @@ ag42Action=function(op){
      +(e&&e.state?" · estado "+e.state:""));
     renderAgente42();
     toast(msg==="ponte-aguardando-ligacao"
-     ?"🔌 Ponte aguardando ligação: ainda não mudou no bot."
+     ?"🔌 Ponte esperando ligar: ainda não mudou no bot."
      :"⚠️ Ponte recusou: "+msg);
    });
   },true);
@@ -9507,7 +9507,7 @@ function provaBox48(){
  d.innerHTML="<b>📸 Mod de textura/gráficos precisa de prova no console.</b> "
   +"Coloca capa e galeria com foto/screenshot do mod rodando no "
   +"<b>PS3</b> (ou Xbox 360, conforme a plataforma) — foto de PC ou do "
-  +"Nexus não vale. O mod entra <b>aguardando conferência da prova</b>: "
+  +"Nexus não vale. O mod entra <b>esperando a olhada do moderador na prova</b>: "
   +"moderador/admin confirma no painel e o agente sinaliza foto suspeita "
   +"pra revisão. Sem prova confirmada, não aprova nem libera likes.";
  var cover=document.getElementById("envCover39");
@@ -9534,11 +9534,11 @@ submitMod=function(){
  if(p.textura&&typeof ADM!=="undefined"&&ADM.pending
    &&ADM.pending.length>before){
   var item=ADM.pending[ADM.pending.length-1];
-  item.provaConsole={estado:"aguardando conferência da prova",
+  item.provaConsole={estado:"esperando a olhada do moderador na prova",
    plataforma:p.plat,capa:p.cover,galeria:p.gal,
    sinaisAgente:agenteSinalizaProva48(p.cover,p.gal)};
-  item.status="aguardando conferência da prova";
-  toast("📸 Enviado: aguardando conferência da prova no "+p.plat+".");
+  item.status="esperando a olhada do moderador na prova";
+  toast("📸 Enviado: esperando a olhada do moderador na prova no "+p.plat+".");
   if(typeof renderAdmin==="function")renderAdmin();
  }
  return r;
@@ -9585,7 +9585,7 @@ renderAdmin=function(){
      +(item.provaConsole.sinaisAgente.length
        ?" · agente sinalizou: "+esc(item.provaConsole.sinaisAgente.join(", ")):"")
      +"</small>"
-     +(item.provaConsole.estado==="aguardando conferência da prova"
+     +(item.provaConsole.estado==="esperando a olhada do moderador na prova"
        ?' <button onclick="provaDecide48('+i+',true)">Confirmar prova</button>'
         +' <button onclick="provaDecide48('+i+',false)">Recusar prova</button>'
        :"");
@@ -9732,7 +9732,7 @@ if(curGame49!=="skyrim")showBreve49("");
     +"Coloca capa e galeria com foto/screenshot do mod rodando no "
     +"<b>PS3</b> (ou Xbox 360, conforme a plataforma) — foto de PC ou do "
     +"Nexus não vale, pra qualquer categoria. O mod entra "
-    +"<b>aguardando conferência da prova</b>: moderador/admin confirma "
+    +"<b>esperando a olhada do moderador na prova</b>: moderador/admin confirma "
     +"no painel e o agente sinaliza foto suspeita pra revisão. "
     +"Sem prova confirmada, não aprova nem libera likes.";}
  }
@@ -9753,11 +9753,11 @@ if(curGame49!=="skyrim")showBreve49("");
   if(typeof ADM!=="undefined"&&ADM.pending&&ADM.pending.length>before){
    var item=ADM.pending[ADM.pending.length-1];
    if(!item.provaConsole){
-    item.provaConsole={estado:"aguardando conferência da prova",plataforma:p.plat,
+    item.provaConsole={estado:"esperando a olhada do moderador na prova",plataforma:p.plat,
      capa:p.cover,galeria:p.gal,
      sinaisAgente:(typeof agenteSinalizaProva48==="function")?agenteSinalizaProva48(p.cover,p.gal):[]};
-    item.status="aguardando conferência da prova";
-    if(typeof toast==="function")toast("📸 Enviado: aguardando conferência da prova no "+p.plat+".");
+    item.status="esperando a olhada do moderador na prova";
+    if(typeof toast==="function")toast("📸 Enviado: esperando a olhada do moderador na prova no "+p.plat+".");
     if(typeof renderAdmin==="function")renderAdmin();
    }
   }
@@ -9820,7 +9820,7 @@ function setAtts50(m,list){STORE50[key50(m)]=list;save50()}
 function panel50(){return typeof panelRole32==="function"&&(panelRole32()==="admin"||panelRole32()==="moderador")}
 function owner50(m){return !!m&&sender50(m)===(typeof ME!=="undefined"?ME:"")}
 function canPost50(m){return typeof isVerified==="function"&&isVerified()&&(owner50(m)||panel50())}
-function stateLabel50(a){return a.state==="current"?"ATUAL":a.state==="pending"?"AGUARDANDO CONFERÊNCIA":a.state==="rejected"?"RECUSADA":"ANTERIOR"}
+function stateLabel50(a){return a.state==="current"?"ATUAL":a.state==="pending"?"ESPERANDO A OLHADA DO MODERADOR":a.state==="rejected"?"RECUSADA":"ANTERIOR"}
 function stateClass50(a){return a.state==="current"?"tagCur50":a.state==="pending"?"tagPend50":a.state==="rejected"?"tagRej50":"tagOld50"}
 function visible50(a,m){return a.state==="current"||a.state==="previous"||owner50(m)||panel50()}
 var query50="",sort50="atual";
@@ -9861,7 +9861,7 @@ function formHTML50(prefix,plat){
  +'<label>Link do arquivo (MediaFire/Drive) *</label><input id="'+prefix+'Link" placeholder="https://…">'
  +'<label>O que mudou *</label><textarea id="'+prefix+'Change" rows="3" placeholder="Ex.: corrigiu textura preta e melhorou desempenho"></textarea>'
  +'<label>Foto de prova rodando no console *</label><input id="'+prefix+'Proof" placeholder="https://…/prova-no-ps3.jpg">'
- +'<p class="sub50">📸 Prova obrigatória como qualquer mod: foto/screenshot desta versão rodando no PS3 ou Xbox 360. Foto de PC/Nexus não vale. Entra aguardando conferência e não troca a versão atual antes de aprovar.</p>'}
+ +'<p class="sub50">📸 Prova obrigatória como qualquer mod: foto/screenshot desta versão rodando no PS3 ou Xbox 360. Foto de PC/Nexus não vale. Entra esperando a olhada do moderador e não troca a versão atual antes de aprovar.</p>'}
 window.pickFile50=function(input,prefix){var f=input.files&&input.files[0];if(!f)return;
  var n=document.getElementById(prefix+"File"),s=document.getElementById(prefix+"Size");
  if(n)n.value=f.name;if(s)s.value=f.size>1048576?(f.size/1048576).toFixed(1).replace(".",",")+" MB":Math.max(1,Math.round(f.size/1024))+" KB"};
@@ -9892,11 +9892,11 @@ function submitAtt50(m,a){
  if(!STORE50[key50(m)])STORE50[key50(m)]=[baseAtt50(m)];
  STORE50[key50(m)].push(a);
  if(typeof ADM!=="undefined")ADM.pending.unshift({kind50:"versao",n:m.n+" — versão "+a.version,
-  c:m.c,p:a.platform,by:a.by,note:"Anexo/versão aguardando conferência: "+a.file+" · "+a.change,
-  modKey50:key50(m),attId50:a.id,provaConsole:{estado:"aguardando conferência da prova",plataforma:a.platform,
+  c:m.c,p:a.platform,by:a.by,note:"Anexo/versão esperando a olhada do moderador: "+a.file+" · "+a.change,
+  modKey50:key50(m),attId50:a.id,provaConsole:{estado:"esperando a olhada do moderador na prova",plataforma:a.platform,
   capa:a.proof,galeria:[],sinaisAgente:[]}});
  sync50();
- if(typeof toast==="function")toast("📎 Versão "+a.version+" enviada: aguardando conferência. A atual continua no ar.");
+ if(typeof toast==="function")toast("📎 Versão "+a.version+" enviada: esperando a olhada do moderador. A atual continua no ar.");
  return true}
 window.toggleVersionForm50=function(){
  var m=MODS[cur];if(!m)return false;
@@ -9977,7 +9977,7 @@ function renderDetail50(){
    +'<select onchange="sortAtt50(this.value)"><option value="atual">Atual primeiro</option><option value="nova">Mais nova</option><option value="antiga">Mais antiga</option><option value="versao">Número da versão</option></select></div>':"")
   +'<div class="attList50">'+(list.length?list.map(function(a){return attCard50(a,m,false)}).join(""):'<p class="sub50">Nenhum anexo encontrado.</p>')+'</div>'
   +'<div class="verForm50" id="verForm50"><h3>Postar nova versão</h3>'+formHTML50("ver50",m.p)
-  +'<div class="attActions50"><button class="verBtn50" onclick="submitVersion50()">Enviar pra conferência</button></div></div>';
+  +'<div class="attActions50"><button class="verBtn50" onclick="submitVersion50()">Enviar pra olhada do moderador</button></div></div>';
  var sel=box.querySelector("select");if(sel)sel.value=sort50;
 }
 window.queryAtt50=function(v){query50=v;var pos=document.activeElement;renderDetail50();
@@ -10051,7 +10051,7 @@ function renderProfile50(){
    var pend=(PHOTOS50[key50(m)]||[]).filter(function(p){return p.state==="pending"})[0];
    return '<div class="myMod50"><img src="'+esc50(m.img)+'" alt=""><div class="grow"><b>'+esc50(m.n)+'</b>'
    +'<div class="attMeta50">'+esc50(m.c)+' · '+esc50(m.p)+' · versão atual '+(curAtt?esc50(curAtt.version):"—")
-   +(pend?'<br>📸 Foto nova aguardando conferência do admin. A atual continua no ar.':"")+'</div>'
+   +(pend?'<br>📸 Foto nova esperando a olhada do moderador do admin. A atual continua no ar.':"")+'</div>'
    +'<div class="attActions50"><button class="verBtn50" onclick="myAddVersion50('+x.i+')">＋ Nova versão</button>'
    +'<button class="verGhost50" onclick="togglePhotoForm50('+x.i+')">📸 Trocar foto</button>'
    +'<button class="verGhost50" onclick="openMod('+x.i+')">Ver mod</button></div>'
@@ -10059,7 +10059,7 @@ function renderProfile50(){
    +'<input id="photoCover50-'+x.i+'" placeholder="https://…/nova-capa-no-ps3.jpg">'
    +'<label>Galeria nova (um link por linha, até 3)</label><textarea id="photoGal50-'+x.i+'" rows="3"></textarea>'
    +'<p class="sub50">A foto atual continua no ar. A nova fica em espera pro admin confirmar, com prova no console como qualquer foto de mod.</p>'
-   +'<button class="verBtn50" onclick="submitPhoto50('+x.i+')">Enviar foto pra conferência</button></div>'
+   +'<button class="verBtn50" onclick="submitPhoto50('+x.i+')">Enviar foto pra olhada do moderador</button></div>'
    +'</div></div>'}).join("")
   :'<p class="sub50">Nenhum mod seu no catálogo ainda. Quando postar um mod, ele aparece aqui.</p>');
 }
@@ -10081,8 +10081,8 @@ function submitPhoto50(i){var m=MODS[i];if(!m||!owner50(m))return false;
   sinais:(typeof agenteSinalizaProva48==="function")?agenteSinalizaProva48(cover,gal):[]};
  PHOTOS50[key50(m)]=PHOTOS50[key50(m)]||[];PHOTOS50[key50(m)].push(p);
  if(typeof ADM!=="undefined")ADM.pending.unshift({kind50:"foto",n:m.n+" — foto nova",c:m.c,p:m.p,by:ME,
-  note:"Troca de capa/galeria aguardando conferência. Foto atual continua no ar.",
-  modKey50:key50(m),photoId50:p.id,provaConsole:{estado:"aguardando conferência da prova",plataforma:m.p,capa:cover,galeria:gal,sinaisAgente:p.sinais}});
+  note:"Troca de capa/galeria esperando a olhada do moderador. Foto atual continua no ar.",
+  modKey50:key50(m),photoId50:p.id,provaConsole:{estado:"esperando a olhada do moderador na prova",plataforma:m.p,capa:cover,galeria:gal,sinaisAgente:p.sinais}});
  sync50();toast("📸 Foto enviada: fica em espera pro admin confirmar. A atual continua no ar.");return true}
 window.submitPhoto50=submitPhoto50;
 function findPhoto50(id){for(var k in PHOTOS50){var p=(PHOTOS50[k]||[]).filter(function(x){return x.id===id})[0];
@@ -10115,11 +10115,11 @@ function renderAdmin50(){
  Object.keys(PHOTOS50).forEach(function(k){(PHOTOS50[k]||[]).forEach(function(p){
   if(p.state==="pending")photos.push({m:modByKey50(k),p:p})})});
  var panel=document.createElement("div");panel.className="panel";panel.id="admAnexos50";
- panel.innerHTML='<div class="admPanelHead"><h3>📎 Anexos, versões e fotos aguardando conferência</h3>'
+ panel.innerHTML='<div class="admPanelHead"><h3>📎 Anexos, versões e fotos esperando a olhada do moderador</h3>'
   +'<span class="count">'+(pend.length+photos.length)+'</span></div>'
   +(pend.length?pend.map(function(x){return x.m?attCard50(x.a,x.m,true):""}).join(""):'<p class="admEmpty">Nenhum anexo pendente.</p>')
   +photos.map(function(x){return '<article class="att50 pending"><img class="attProof50" src="'+esc50(x.p.cover)+'" alt="">'
-   +'<div class="attMain50"><span class="tag50 tagPend50">FOTO AGUARDANDO CONFERÊNCIA</span><br><b>'+esc50(x.m?x.m.n:"mod")+'</b>'
+   +'<div class="attMain50"><span class="tag50 tagPend50">FOTO ESPERANDO A OLHADA DO MODERADOR</span><br><b>'+esc50(x.m?x.m.n:"mod")+'</b>'
    +'<div class="attMeta50">por '+esc50(x.p.by)+' · '+esc50(x.p.date)+' · prova no '+esc50(x.p.platform)
    +(x.p.sinais&&x.p.sinais.length?'<br>⚠ Agente sinalizou: '+esc50(x.p.sinais.join(", ")):"")+'</div>'
    +'<div class="attActions50"><button class="smallBtn50" onclick="approvePhoto50(\''+x.p.id+'\')">✓ Confirmar foto</button>'
@@ -10379,7 +10379,7 @@ function blockHTML51(m){
   +avatarHTML51(p)
   +'<span class="poster51Info"><span class="poster51Kicker">Postado por</span>'
   +'<span class="poster51Name"><span>'+esc51(p.name)+'</span>'
-  +(p.verified?'<span aria-label="Conta verificada" title="Conta verificada">✓</span>':"")
+  +(p.verified?'<span aria-label="Conta liberada" title="Conta liberada">✓</span>':"")
   +'</span><span class="poster51Handle">'+esc51(handleLine51(p))+'</span>'
   +(tags51(p)?'<span class="poster51Tags">'+tags51(p)+'</span>':"")
   +'</span><span class="poster51Chev" aria-hidden="true">›</span></button>'
@@ -10416,7 +10416,7 @@ function cardLine51(m){
  var p=posterOf51(m);
  return '<div class="cardPoster51">'+avatarHTML51(p)
   +'<span>Postado por</span><b>'+esc51(p.name)+'</b>'
-  +(p.verified?'<span title="Conta verificada">✓</span>':"")+'</div>';
+  +(p.verified?'<span title="Conta liberada">✓</span>':"")+'</div>';
 }
 function enhanceSenderRows51(){
  document.querySelectorAll(".senderRow").forEach(function(row){
@@ -10493,7 +10493,7 @@ function openPublicProfile51(handle){
  screen.innerHTML='<div class="titleRow"><button class="backBtn" onclick="backFromPublic51()">‹ Voltar</button>'
   +'<h1 class="title">Perfil</h1></div>'
   +'<section class="public51Card">'+avatarHTML51(p)
-  +'<h2>'+esc51(p.name)+(p.verified?' <span title="Conta verificada">✓</span>':"")+'</h2>'
+  +'<h2>'+esc51(p.name)+(p.verified?' <span title="Conta liberada">✓</span>':"")+'</h2>'
   +'<span class="poster51Handle">'+esc51(handleLine51(p))+'</span>'
   +(tags51(p)?'<div class="poster51Tags">'+tags51(p)+'</div>':"")
   +'<p class="public51Note">'+esc51(note)+'</p></section>'
@@ -10673,7 +10673,7 @@ arrangeTop51();
    site pergunta se gostou, com notificação interna, XP bem pouco só por
    avaliar e sem obrigação. Sem anúncio em notificação e sem bloquear a
    tela: o convite fica discreto no Início/Perfil e a pessoa abre se quiser.
-   Anti-farm: conta verificada, download real registrado com data, uma vez
+   Anti-farm: conta liberada, download real registrado com data, uma vez
    por mod/versão, +3 XP, no máximo 3 avaliações premiadas por dia (9 XP),
    dentro do teto diário de 200 XP das ações repetíveis. Mod aguardando
    teste não libera like/nota: pergunta se funcionou e leva pra confirmação. */
@@ -11095,7 +11095,7 @@ setInterval(render52,60000);
    no servidor e cache pequeno no aparelho. Sem foto/vídeo/áudio.
    Neste teste é simulação neste aparelho, sem tempo real entre
    aparelhos. Benefício Penélope também é simulação, sem cobrar e
-   sem ponte real. Fila do bot: status da simulação do teste, ponte
+   sem ponte real. Fila do bot: status da treino do teste, ponte
    segue aguardando deploy + secret. */
 (function(){
 "use strict";
@@ -11380,7 +11380,7 @@ function sendToPenelope53(link,plat){
  save53();normalize53();render53(true);renderFila53();
  setTimeout(function(){advancePenelope53(id)},1400);
  setTimeout(function(){advancePenelope53(id)},3800);
- toast53("Mod mandado pra Penélope na guilda · "+ticketSource+" (simulação do teste).");
+ toast53("Mod mandado pra Penélope na guilda · "+ticketSource+" (treino do teste).");
  return order}
 function advancePenelope53(id){
  var o=order53(id);if(!o)return false;
@@ -11399,7 +11399,7 @@ function advancePenelope53(id){
  var g=myGuild53();
  if(g&&o.guildId===g.id){
   g.messages.push({id:"pen"+Date.now(),who:"Penélope",system:true,orderId:id,
-   text:o.status==="concluída"?"Pronto! Conversão terminada (simulação do teste)."
+   text:o.status==="concluída"?"Pronto! Conversão terminada (treino do teste)."
     :"Convertendo agora aqui pela guilda.",at:now53()});
   save53()}
  render53(true);renderFila53();return true}
@@ -11466,7 +11466,7 @@ function benefitHTML53(g){
    +'<div class="g53Log">'+((b.log||[]).slice(-8).reverse().map(function(l){
      return esc53(l.who)+" usou 1 ticket · "+new Date(l.at).toLocaleString("pt-BR")}).join("<br>")
     ||"Ninguém usou ainda. Cada uso fica registrado aqui.")+'</div>'
-   +'<p class="g53Sub">Simulação do teste: não cobra de verdade nem liga a ponte. '
+   +'<p class="g53Sub">Treino do teste: não cobra de verdade nem liga a ponte. '
    +'No oficial, só gasta dentro do saldo/plano do pagador.</p>';
  }
  return h+'</section>'}
@@ -11489,7 +11489,7 @@ function render53(scrollChat){
    +benefitHTML53(g)
    +'<section class="g53ChatWrap" id="g53ChatWrap"><div class="g53ChatHead">'
    +'<span class="g53Crest" style="width:42px;height:42px;font-size:22px">'+esc53(g.crest)+'</span>'
-   +'<b>'+esc53(g.name)+'<small>chat só de membros · apaga em 24h · simulação do teste</small></b>'
+   +'<b>'+esc53(g.name)+'<small>chat só de membros · apaga em 24h · treino do teste</small></b>'
    +'<span class="g53Tag">'+esc53(role)+'</span></div>'
    +'<div class="g53Chat" id="g53Chat">'
    +(g.messages.length?g.messages.map(function(m){
@@ -11692,9 +11692,9 @@ function renderFila53(){
  normalize53();
  var converting=queue53().filter(function(o){return o.status==="convertendo"});
  var waiting=queue53().filter(function(o){return o.status==="aguardando"});
- var note='<p class="muted">Status da simulação do teste: aprovado → na fila → convertendo → pronto/erro. '
+ var note='<p class="muted">Status da treino do teste: aprovado → na fila → convertendo → pronto/erro. '
   +'Posição só aparece quando as '+slots53()+' vagas estão ocupadas; com vaga livre é “começando agora”. '
-  +'Ponte segue aguardando deploy + secret, sem ligação real.</p>';
+  +'A ponte ainda não ligou de verdade.</p>';
  var sec=document.getElementById("admSec-bot");
  if(sec){
   var panel=document.getElementById("fila53Panel");
@@ -11917,7 +11917,7 @@ setInterval(function(){inject53()},15000);
 </style>
 <script>
 /* v55: Não funcionou abre tela própria com prova no console.
-   Relato entra aguardando conferência de moderador/agente; não pune
+   Relato entra esperando a olhada do moderador de moderador/agente; não pune
    quem postou sozinho. Brasões de guilda são arte gerada, sem emoji. */
 (function(){
 "use strict";
@@ -12090,15 +12090,15 @@ function submitFail55(){
  var reason="Não funcionou · "+data.problem+" · "+data.platform+" · onde testou: "
   +String(data.where).trim()+" · "+String(data.description).trim()
   +" · prova no console: "+data.proof.name+" ("+data.proof.type+", "
-  +Math.max(1,Math.round(data.proof.size/1024))+" KB) · aguardando conferência de moderador/agente";
+  +Math.max(1,Math.round(data.proof.size/1024))+" KB) · esperando a olhada do moderador de moderador/agente";
  reports.unshift({kind:"relato de teste",target:m.n,reason:reason,by:by,open:true,at:now,
-  status:"aguardando conferência",problem:data.problem,where:String(data.where).trim(),
+  status:"esperando a olhada do moderador",problem:data.problem,where:String(data.where).trim(),
   platform:data.platform,proof:{name:data.proof.name,type:data.proof.type,size:data.proof.size}});
  if(typeof ADM!=="undefined")ADM.reports=reports;
  if(typeof renderReports==="function")renderReports();
  if(typeof renderAdminCounts==="function")renderAdminCounts();
  if(typeof jmgSave==="function")jmgSave();
- if(typeof toast==="function")toast("Relato enviado com prova: aguardando conferência de moderador/agente. Quem postou não é punido só pelo relato.");
+ if(typeof toast==="function")toast("Relato enviado com prova: esperando a olhada do moderador de moderador/agente. Quem postou não é punido só pelo relato.");
  var back=state55.back||"comunidade";
  state55={idx:null,back:back,problem:"",platform:"PS3",proof:null,proofUrl:"",
   description:"",where:"",declared:false};
@@ -12301,13 +12301,13 @@ function submitTrans55(m,data){
  var k=key55(m);TRANS55[k]=TRANS55[k]||[];TRANS55[k].push(t);save55();
  if(t.state==="pending"&&typeof ADM!=="undefined")ADM.pending.unshift({
   kind55:"traducao",n:m.n+" — "+(t.kind==="patch"?"patch":"tradução")+" "+t.language,
-  c:m.c,p:m.p,by:t.by,note:"Tradução/patch aguardando conferência · combina com a versão "
+  c:m.c,p:m.p,by:t.by,note:"Tradução/patch esperando a olhada do moderador · combina com a versão "
    +t.modVersion+(t.requirements?" · requisitos: "+t.requirements:""),
   modKey55:k,transId55:t.id,
-  provaConsole:{estado:"aguardando conferência da prova",plataforma:m.p,capa:t.proof,galeria:[],sinaisAgente:[]}});
+  provaConsole:{estado:"esperando a olhada do moderador na prova",plataforma:m.p,capa:t.proof,galeria:[],sinaisAgente:[]}});
  renderDetailExtras55();renderProfileExtras55();
  if(typeof toast==="function")toast(t.state==="approved"?"Tradução/patch publicado.":
-  "Tradução/patch enviado: aguardando conferência.");
+  "Tradução/patch enviado: esperando a olhada do moderador.");
  return t}
 function findTrans55(id){
  for(var k in TRANS55){var t=(TRANS55[k]||[]).filter(function(x){return x.id===id})[0];
@@ -12350,14 +12350,14 @@ function transFormHTML55(prefix,m){
   +'<label>Link do arquivo (MediaFire/Drive) *</label><input id="'+prefix+'Link" placeholder="https://…">'
   +'<label>Foto de prova rodando no console *</label><input id="'+prefix+'Proof" placeholder="https://…/prova-no-ps3.jpg">'
   +'<label>Requisitos desta tradução/patch</label><input id="'+prefix+'Requirements" placeholder="Ex.: precisa do mod base e da DLC Dawnguard">'
-  +'<p class="trans55Sub">Baixa separado do mod principal e entra aguardando conferência.</p>'}
+  +'<p class="trans55Sub">Baixa separado do mod principal e entra esperando a olhada do moderador.</p>'}
 function readTrans55(prefix){
  function v(id){var e=document.getElementById(prefix+id);return e?e.value.trim():""}
  return{kind:v("Kind")||"traducao",language:v("Language"),modVersion:v("ModVersion"),
   link:v("Link"),proof:v("Proof"),requirements:v("Requirements")}}
 function transItemHTML55(t,m,admin){
  var label=t.kind==="patch"?"Patch":"Tradução";
- var state=t.state==="approved"?"":t.state==="pending"?" · aguardando conferência":" · recusada";
+ var state=t.state==="approved"?"":t.state==="pending"?" · esperando a olhada do moderador":" · recusada";
  var action=t.state==="approved"
   ?'<button class="verBtn50" onclick="downloadTrans55(\''+t.id+'\')">Baixar</button>'
   :'<button class="verGhost50" disabled>'+(t.state==="pending"?"Aguardando":"Recusada")+'</button>';
@@ -12377,7 +12377,7 @@ function translationsHTML55(m){
    :'<p class="trans55Sub">Nenhuma tradução ou patch ainda.</p>')+'</div>'
   +'<div class="trans55Form" id="transForm55"><h3>Postar tradução ou patch</h3>'
   +transFormHTML55("trans55",m)
-  +'<div class="attActions50"><button class="verBtn50" type="button" data-trans55="send">Enviar pra conferência</button></div></div>'}
+  +'<div class="attActions50"><button class="verBtn50" type="button" data-trans55="send">Enviar pra olhada do moderador</button></div></div>'}
 /* ---------- simplificar versões ---------- */
 function simplifyVersions55(root){
  root=root||document;
@@ -12400,7 +12400,7 @@ function simplifyVersions55(root){
  root.querySelectorAll("#postAtt50 h3,.admAtt50 h3").forEach(function(h){h.textContent="Versões"});
  root.querySelectorAll("#postAtt50 .sub50,.admAtt50 .sub50").forEach(function(p){p.style.display="none"});
  root.querySelectorAll("#meusMods50 .sub50").forEach(function(p){
-  p.textContent="Adiciona nova versão, tradução/patch ou troca a foto. Tudo fica aguardando conferência."});
+  p.textContent="Adiciona nova versão, tradução/patch ou troca a foto. Tudo fica esperando a olhada do moderador."});
  /* formulário de versão: só o essencial + requisitos */
  root.querySelectorAll(".verForm50").forEach(function(form){
   form.querySelectorAll("label").forEach(function(label){
@@ -12412,7 +12412,7 @@ function simplifyVersions55(root){
    if(/Foto de prova/.test(label.textContent))label.textContent="Foto de prova no console *";
   });
   form.querySelectorAll(".sub50").forEach(function(p){
-   p.textContent="Entra aguardando conferência. A versão atual continua no ar."});
+   p.textContent="Entra esperando a olhada do moderador. A versão atual continua no ar."});
   if(!form.querySelector("[data-version-req55]")){
    var wrap=document.createElement("div");wrap.setAttribute("data-version-req55","1");
    wrap.innerHTML='<label>Requisitos desta versão (se mudou)</label>'
@@ -12541,7 +12541,7 @@ function injectAdminExtras55(){
  Object.keys(TRANS55).forEach(function(k){(TRANS55[k]||[]).forEach(function(t){
   if(t.state==="pending")pend.push({m:modByKey55(k),t:t})})});
  var panel=document.createElement("div");panel.className="panel";panel.id="admTrans55";
- panel.innerHTML='<div class="admPanelHead"><h3>Traduções e patches aguardando conferência</h3>'
+ panel.innerHTML='<div class="admPanelHead"><h3>Traduções e patches esperando a olhada do moderador</h3>'
   +'<span class="count">'+pend.length+'</span></div>'
   +(pend.length?pend.map(function(x){
     return '<p class="trans55Sub"><b style="color:#fff">'+esc55b(x.m?x.m.n:"mod")+'</b></p>'
@@ -12812,7 +12812,7 @@ window.perf56={lazy:lazy56};
    Penélope no topo, tickets/plano em destaque, plataforma bonita,
    envio como ação principal e conversões com status/cancelar.
    Ponte continua fail-closed: sem ligação, status honesto e
-   simulação do teste, nada finge conversão real. */
+   treino do teste, nada finge conversão real. */
 (function(){
 "use strict";
 function esc57(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -12830,7 +12830,7 @@ function status57(){
   sub:"A Penélope volta quando o painel retomar as conversões."};
  if(linked57())return{on:true,label:"Penélope ligada",
   sub:"Manda o mod de PC e acompanha a conversão aqui."};
- return{on:false,label:"Aguardando ligação do bot",
+ return{on:false,label:"Esperando o bot ligar",
   sub:"A tela está pronta. No teste, o pedido entra na simulação; a conversão de verdade liga com a ponte."}}
 function member57(){
  var m=(typeof memberOf==="function")?memberOf(me57()):null;
@@ -12898,7 +12898,7 @@ function headHTML57(showStats){
   +'<div class="bot57Who"><small>Bot de conversão</small><h1>Penélope</h1>'
   +'<p>'+esc57(st.sub)+'</p></div></div>'
   +'<span class="bot57Status'+(st.on?" on":"")+'"><i></i>'+esc57(st.label)
-  +(linked57()?"":" · simulação do teste")+'</span>'
+  +(linked57()?"":" · treino do teste")+'</span>'
   +(showStats?'<div class="bot57Stats">'
    +'<div class="bot57Stat"><small>Tickets</small><b>'+esc57(m.tickets)+'</b><span>saldo da conta</span></div>'
    +'<div class="bot57Stat"><small>Plano</small><b>'+esc57(m.plan)+'</b><span>'+esc57(name57())+'</span></div>'
@@ -12955,11 +12955,11 @@ function inviteHTML57(){
      :'<button type="button" class="bot57Send" onclick="openAccount()">ENTRAR COM O GOOGLE</button>')
    +'</section>';
  return '<section class="bot57Invite"><h2>'
-  +(st==="aguardando"?"Verificação em andamento":"Falta verificar a conta")+'</h2>'
-  +'<p>Depois da verificação, esta aba abre já conectada e libera converter. Ver os mods continua livre.</p>'
+  +(st==="aguardando"?"Liberação em andamento":"Falta liberar a conta")+'</h2>'
+  +'<p>Depois da liberação, esta aba abre já conectada e libera converter. Ver os mods continua livre.</p>'
   +'<button type="button" class="bot57Send" onclick="startVerification()">'
-  +(st==="aguardando"?"VERIFICAÇÃO INICIADA":"INICIAR VERIFICAÇÃO")+'</button>'
-  +'<p class="bot57Note">No site de teste, dá pra simular sem verificação real.</p>'
+  +(st==="aguardando"?"LIBERAÇÃO COMEÇOU":"LIBERAR MINHA CONTA")+'</button>'
+  +'<p class="bot57Note">No site de teste, dá pra simular sem liberação real.</p>'
   +'<button type="button" class="bot57Mini" onclick="simulateVerification()">Simular verificação (só no teste)</button>'
   +'</section>'}
 function renderBot57(){
@@ -13188,7 +13188,7 @@ function submitProof57(data,now){
  var dup=(r.confirms||[]).some(function(c){
   return c.modKey===k&&(c.status==="confirmada"||c.status==="aguardando")});
  if(dup){
-  if(typeof toast==="function")toast("Esse mod já conta ou já está aguardando conferência. Precisa ser 25 mods diferentes.");
+  if(typeof toast==="function")toast("Esse mod já conta ou já está esperando a olhada do moderador. Precisa ser 25 mods diferentes.");
   return false}
  var item={id:"red-"+now+"-"+Math.random().toString(36).slice(2,7),
   modKey:k,mod:mod,owner:owner,at:now,status:"aguardando",
@@ -13302,7 +13302,7 @@ function profileHTML57(){
   +'<div class="red57Grid">'
   +step57("Dias sem nova infração",p.days,RULES57.days,"Conta do dia do selo ou do último erro.")
   +step57("Mods de outras pessoas com prova conferida",p.confirms,RULES57.confirms,
-    "Foto/vídeo no console, moderador confere. "+p.pending+" aguardando conferência.")
+    "Foto/vídeo no console, moderador confere. "+p.pending+" esperando a olhada do moderador.")
   +step57("Semanas com missões semanais fechadas",p.weeks,RULES57.weeks,
     "Fechar as 3 missões da semana em semanas diferentes.")
   +'</div>'
@@ -13315,7 +13315,7 @@ function profileHTML57(){
     +'<label class="red57Check"><input type="checkbox" id="red57Declared">'
     +'<span>Testei de verdade no meu console e esta foto/vídeo é a prova.</span></label>'
     +'<button type="submit" class="red57Btn">ENVIAR PROVA PRO MODERADOR</button></form>'
-    +(pending.length?'<p>'+pending.length+' prova(s) aguardando conferência do moderador.</p>':"")
+    +(pending.length?'<p>'+pending.length+' prova(s) esperando a olhada do moderador do moderador.</p>':"")
     +'<div class="red57Acts"><button type="button" class="red57Btn" data-red57="request"'
     +(p.ready?"":" disabled")+'>PEDIR REVISÃO FINAL DO ADMIN</button></div>'
     +(p.ready?'<p>Tudo completo. Agora é o admin revisar e decidir.</p>'
@@ -13679,35 +13679,34 @@ gridify57();
 @media(min-width:760px){.classe57Grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 <script>
-/* ================= v57: classes por especialidade =================
-   Aventureiro é a base. Cada especialidade puxa missões do seu tipo
-   pra aparecerem mais, com progresso de classe separado e leve.
-   Trocar de classe tem espera de 7 dias pra não farmar. Classe não
-   dá vantagem de XP nem ticket: mesma quantidade de missões e mesma
-   recompensa, só muda o tema. */
+/* ================= v58: classes de RPG, escolha uma vez só =================
+   Nomes de jogo, função no subtítulo. Escolhe uma vez, pra sempre:
+   sem trocar depois (só admin corrige erro). Seção pode esconder.
+   Classe não dá vantagem de XP nem ticket: mesma quantidade de
+   missões e mesmo espólio, só muda o tema. */
 (function(){
 "use strict";
-var COOLDOWN57=7*864e5;
+/* v58: sem espera de troca — escolha é uma vez só */
 var CLASSES57=[
- {id:"aventureiro",nome:"Aventureiro",spec:"Um pouco de tudo",
-  desc:"Missões variadas, sem especialidade.",ev:[]},
- {id:"testador",nome:"Testador",spec:"Testar mods dos outros",
-  desc:"Confirmar mod na fila com teste de verdade.",
+ {id:"aventureiro",nome:"Aventureiro Errante",spec:"Um pouco de tudo",
+  desc:"Pega missão de todo tipo, sem ficar preso numa especialidade.",ev:[]},
+ {id:"testador",nome:"Olho do Dragão",spec:"Testa mods dos outros",
+  desc:"Entra no console, testa de verdade e confirma se o mod funciona.",
   ev:["test","testold","testcat","testancient","testnewcat","teststreak"]},
- {id:"criador",nome:"Criador",spec:"Postar mods",
-  desc:"Enviar mod completo e ser confirmado/curtido.",
+ {id:"criador",nome:"Forjador de Mods",spec:"Posta mods",
+  desc:"Forja o cadastro completo e colhe confirmação e likes.",
   ev:["submitfull","ownconfirmed","ownlike","ownrate","ownrated"]},
- {id:"tradutor",nome:"Tradutor",spec:"Traduções e patches",
-  desc:"Postar tradução/patch com prova no console.",
+ {id:"tradutor",nome:"Língua dos Dragões",spec:"Traduções e patches",
+  desc:"Traduz os textos e mostra a prova rodando no console.",
   ev:["translation","patch"]},
- {id:"conversor",nome:"Conversor",spec:"Converter com a Penélope",
-  desc:"Mandar mod de PC pra converter pro console.",
+ {id:"conversor",nome:"Alquimista de Conversão",spec:"Converte com a Penélope",
+  desc:"Manda mod de PC pra Penélope transformar pra console.",
   ev:["convert"]},
- {id:"cacador",nome:"Caçador de bugs",spec:"Relatar problema com prova",
-  desc:"Achar bug e relatar com foto/vídeo no console.",
+ {id:"cacador",nome:"Caçador de Glitches",spec:"Caça problema com prova",
+  desc:"Acha o bug, tira foto/vídeo no console e relata.",
   ev:["report","reportvalid"]},
- {id:"guardiao",nome:"Guardião da guilda",spec:"Ajudar a guilda",
-  desc:"Participar da guilda e da missão semanal dela.",
+ {id:"guardiao",nome:"Guardião da Guilda",spec:"Cuida da guilda",
+  desc:"Ajuda a guilda e entra na missão semanal dela.",
   ev:["guild"]}];
 function escC57(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
  return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -13715,6 +13714,8 @@ function state57(){
  if(typeof S==="undefined")return{id:"aventureiro",progress:{}};
  if(!S.classe57)S.classe57={id:"aventureiro",chosenAt:0,lastChangeAt:0,progress:{},history:[]};
  if(!S.classe57.progress)S.classe57.progress={};
+ /* quem já escolheu na v57 já gastou a escolha: trava pra sempre */
+ if(S.classe57.chosenAt&&S.classe57.locked===undefined)S.classe57.locked=true;
  return S.classe57}
 function classOf57(id){
  return CLASSES57.filter(function(c){return c.id===id})[0]||CLASSES57[0]}
@@ -13731,29 +13732,49 @@ function next57(id){
  for(var i=0;i<ts.length;i++)if(p<ts[i])return ts[i];
  return null}
 function canChange57(now){
- now=now||Date.now();var st=state57();
- if(!st.lastChangeAt)return{ok:true,waitDays:0};
- var left=st.lastChangeAt+COOLDOWN57-now;
- return{ok:left<=0,waitDays:left>0?Math.ceil(left/864e5):0}}
-function choose57(id,now){
- now=now||Date.now();
+ var st=state57();
+ return{ok:!st.locked,locked:!!st.locked,waitDays:0}}
+function choose57(id,now,opts){
+ now=now||Date.now();opts=opts||{};
  var c=classOf57(id),st=state57();
- if(c.id===st.id)return true;
- var gate=canChange57(now);
- if(st.id!=="aventureiro"&&!gate.ok){
+ if(st.locked){
   if(typeof toast==="function")
-   toast("Trocar de classe tem espera: faltam "+gate.waitDays+" dia(s). É pra não farmar especialidade.");
+   toast("Sua classe já foi escolhida pra sempre: "+current57().nome+". Só admin corrige se foi erro.");
   return false}
+ if(!opts.confirmed){
+  var msg="Escolher "+c.nome+" ("+c.spec+") pra sempre?\n\nÉ uma vez só: depois não dá pra trocar de classe. Só admin corrige se foi erro.";
+  var okc=(typeof confirm==="function")?confirm(msg):false;
+  if(!okc)return false}
  st.history=st.history||[];
  st.history.unshift({from:st.id,to:c.id,at:now});
- st.id=c.id;st.chosenAt=now;st.lastChangeAt=now;
+ st.id=c.id;st.chosenAt=now;st.lastChangeAt=now;st.locked=true;
  if(typeof jmgSave==="function")jmgSave();
  if(typeof toast==="function")
-  toast("Classe: "+c.nome+" · "+c.spec+". Missões desse tipo vão aparecer mais, sem vantagem de XP/ticket.");
+  toast("Classe pra sempre: "+c.nome+" · "+c.spec+". Missões desse tipo vão aparecer mais, sem vantagem de XP/ticket.");
  render57();
  if(typeof jmgRenderMissions==="function")jmgRenderMissions();
  if(typeof jmgRenderFicha==="function")jmgRenderFicha();
  return true}
+function adminChoose57(id,now){
+ /* só admin corrige erro de escolha */
+ var role=(typeof panelRole32==="function")?panelRole32():
+  ((typeof isAdmin!=="undefined"&&isAdmin)?"admin":"membro");
+ if(role!=="admin"){
+  if(typeof toast==="function")toast("Só admin corrige a classe de alguém.");
+  return false}
+ now=now||Date.now();
+ var c=classOf57(id),st=state57();
+ st.history=st.history||[];
+ st.history.unshift({from:st.id,to:c.id,at:now,admin:true});
+ st.id=c.id;st.chosenAt=now;st.lastChangeAt=now;st.locked=true;
+ if(typeof jmgSave==="function")jmgSave();
+ render57();
+ if(typeof jmgRenderFicha==="function")jmgRenderFicha();
+ return true}
+function toggleClasse57(){
+ var st=state57();st.hidden=!st.hidden;
+ if(typeof jmgSave==="function")jmgSave();
+ render57();return !st.hidden}
 function record57(ev,extra,now){
  now=now||Date.now();
  var c=current57();
@@ -13771,15 +13792,15 @@ function record57(ev,extra,now){
 /* missões novas das especialidades sem missão própria ainda */
 function addDefs57(){
  var daily=[
-  {id:"trans1",ev:"translation",target:1,label:"Poste 1 tradução com prova no console",hint:"Tradução entra aguardando conferência"},
-  {id:"conv1",ev:"convert",target:1,label:"Mande 1 mod pra Penélope converter",hint:"Pela aba do bot ou pela guilda"},
-  {id:"bug1",ev:"report",target:1,label:"Relate 1 problema com foto/vídeo de prova",hint:"Relato completo, testado no console"},
-  {id:"guild1",ev:"guild",target:1,label:"Ajude sua guilda hoje",hint:"Mensagem útil ou mod pra Penélope na guilda"}];
+  {id:"trans1",ev:"translation",target:1,label:"Forje 1 tradução com prova no console",hint:"A tradução entra na fila pra olhada do moderador"},
+  {id:"conv1",ev:"convert",target:1,label:"Jogue 1 mod na alquimia da Penélope",hint:"Pela aba do bot ou marcando ela na guilda"},
+  {id:"bug1",ev:"report",target:1,label:"Cace 1 glitch com foto/vídeo de prova",hint:"Relato completo, testado no console"},
+  {id:"guild1",ev:"guild",target:1,label:"Dê uma força pra sua guilda hoje",hint:"Mensagem útil ou mod pra Penélope na guilda"}];
  var weekly=[
-  {id:"wtrans2",ev:"translation",target:2,label:"Poste 2 traduções/patches com prova",hint:"Cada um aguardando conferência"},
-  {id:"wconv3",ev:"convert",target:3,label:"Converta 3 mods com a Penélope",hint:"Respeitando tickets e limite da semana"},
-  {id:"wbug3",ev:"report",target:3,label:"Relate 3 problemas com prova",hint:"Bug de verdade, com foto/vídeo"},
-  {id:"wguild3",ev:"guild",target:3,label:"Ajude sua guilda em 3 dias",hint:"Presença útil na guilda"}];
+  {id:"wtrans2",ev:"translation",target:2,label:"Forje 2 traduções/patches com prova",hint:"Cada um entra na fila pra olhada do moderador"},
+  {id:"wconv3",ev:"convert",target:3,label:"Transforme 3 mods com a Penélope",hint:"Respeitando tickets e limite da semana"},
+  {id:"wbug3",ev:"report",target:3,label:"Cace 3 glitches com prova",hint:"Bug de verdade, com foto/vídeo"},
+  {id:"wguild3",ev:"guild",target:3,label:"Dê uma força pra guilda em 3 dias",hint:"Presença útil na guilda"}];
  if(typeof DAILY_POOL!=="undefined")daily.forEach(function(d){
   if(!DAILY_POOL.some(function(x){return x.id===d.id}))DAILY_POOL.push(d)});
  if(typeof WEEKLY_POOL39!=="undefined")weekly.forEach(function(d){
@@ -13864,7 +13885,7 @@ if(typeof computeClass==="function"){
  var _computeClass57=computeClass;
  computeClass=function(st){
   var c=current57();
-  return c.id==="aventureiro"?_computeClass57(st):c.nome}}
+  return (c.id==="aventureiro"&&!state57().locked)?_computeClass57(st):c.nome}}
 function render57(){
  var prof=document.getElementById("perfil");if(!prof)return false;
  var sem=(typeof semConta39==="function")?semConta39():
@@ -13878,26 +13899,37 @@ function render57(){
  box.style.display=sem?"none":"";
  if(sem)return true;
  var c=current57(),pts=points57(),lvl=level57(),next=next57();
- var gate=canChange57();
+ var st=state57(),locked=!!st.locked;
  var pct=next?Math.min(100,Math.round(pts/next*100)):100;
- box.innerHTML='<h3>Classe: '+escC57(c.nome)+'</h3>'
+ var head='<div style="display:flex;justify-content:space-between;align-items:center;gap:10px">'
+  +'<h3>Sua classe: '+escC57(c.nome)+'</h3>'
+  +'<button type="button" data-classe57-toggle="1" style="min-height:40px;padding:8px 13px;border-radius:99px;'
+  +'background:#ffffff0d;border:1px solid #ffffff22;color:var(--text);font-weight:700">'
+  +(st.hidden?"Mostrar":"Esconder")+'</button></div>';
+ if(st.hidden){box.innerHTML=head;return true}
+ box.innerHTML=head
   +'<p><b style="color:var(--gold2)">'+escC57(c.spec)+'</b> · nível de classe '+lvl
-  +' · '+pts+' ponto(s) de especialidade'
+  +' · '+pts+' ponto(s) da especialidade'
   +(next?' · próximo nível em '+next:' · nível máximo')+'<br>'
-  +'Missões da sua classe aparecem mais. Sem vantagem de XP nem ticket: '
-  +'mesma quantidade de missões e mesma recompensa pra todo mundo. '
-  +'Trocar de classe tem espera de 7 dias'
-  +(gate.ok?"":' (faltam '+gate.waitDays+' dia(s))')+'.</p>'
+  +(locked
+    ?'Escolha feita <b>pra sempre</b> — sem trocar depois. Só admin corrige se foi erro. '
+    :'Escolhe com calma: é <b>uma vez só, pra sempre</b>. Depois não dá pra trocar (só admin corrige erro). ')
+  +'Missões da sua classe aparecem mais na taverna. Sem vantagem de XP nem ticket: '
+  +'todo mundo joga com a mesma quantidade de missões e o mesmo espólio.</p>'
   +'<div class="classe57Bar"><i style="width:'+pct+'%"></i></div>'
   +'<div class="classe57Grid">'
   +CLASSES57.map(function(x){
+    var dis=locked&&x.id!==c.id;
     return '<button type="button" data-classe57="'+x.id+'"'
+     +(dis?' disabled aria-disabled="true" style="opacity:.45"':"")
      +' class="'+(x.id===c.id?"on":"")+'" aria-pressed="'+(x.id===c.id)+'">'
-     +'<b>'+escC57(x.nome)+'</b><small>'+escC57(x.spec)+' — '+escC57(x.desc)
+     +'<b>'+escC57(x.nome)+(x.id===c.id&&locked?" 🔒":"")+'</b><small>'+escC57(x.spec)+' — '+escC57(x.desc)
      +(points57(x.id)?' · '+points57(x.id)+' pt(s)':"")+'</small></button>'}).join("")
   +'</div>';
  return true}
 document.addEventListener("click",function(e){
+ var tg=e.target.closest?e.target.closest("[data-classe57-toggle]"):null;
+ if(tg){toggleClasse57();return}
  var t=e.target.closest?e.target.closest("[data-classe57]"):null;if(!t)return;
  choose57(t.getAttribute("data-classe57"))});
 if(typeof go==="function"){
@@ -13913,7 +13945,8 @@ if(typeof renderPerfil44==="function"){
   render57();return r}}
 window.classes57={CLASSES:CLASSES57,current:current57,choose:choose57,
  canChange:canChange57,record:record57,emit:emit57,points:points57,
- level:level57,bias:bias57,render:render57,state:state57};
+ level:level57,bias:bias57,render:render57,state:state57,
+ adminChoose:adminChoose57,toggle:toggleClasse57};
 render57();
 })();
 </script>
@@ -13972,7 +14005,7 @@ var MOLDURAS57=[
  {id:"nenhuma",nome:"Sem moldura",req:"Sempre liberada",ok:function(){return true}},
  {id:"moderador",nome:"Moderador",req:"Só moderador/admin",ok:function(){return papel57()==="moderador"||papel57()==="admin"}},
  {id:"admin",nome:"Admin",req:"Só admin",ok:function(){return papel57()==="admin"}},
- {id:"classe",nome:"Mestre da classe",req:"100 pontos de classe (missões difíceis, teto diário)",ok:function(){return pontosClasse57()>=100}},
+ {id:"classe",nome:"Mestre da Classe",req:"100 pontos de classe (missões difíceis, teto diário)",ok:function(){return pontosClasse57()>=100}},
  {id:"temporada",nome:"Temporada",req:"1.000 XP no mês (só fonte verificada)",ok:function(){return (S.xp.month||0)>=1000}},
  {id:"lenda",nome:"Lenda",req:"Nível 12 da conta",ok:function(){return nivel57()>=12}}
 ];
@@ -14113,7 +14146,7 @@ setTimeout(function(){renderXP57();renderMolduras57();decorarMoldura57()},0);
  Pedido Zyrt 01/01/2027 14:16 -03: verificação com número e e-mail linkados;
  pesquisar pessoa pelo nome no e-mail, nome escolhido e número.
  Regra fechada: painel admin/moderador pesquisa por nome escolhido, @, nome/
- e-mail do Google e número verificado — sempre mascarado. Público só nome/@;
+ e-mail do Google e número confirmado — sempre mascarado. Público só nome/@;
  número e e-mail nunca aparecem nem são pesquisáveis publicamente, salvo se a
  pessoa ativar "ser encontrada": aí só busca exata, sem mostrar o contato.
  No servidor de verdade isso precisa de limite de tentativas (anti-enumeração). -->
@@ -14225,7 +14258,7 @@ function renderBusca57(){
  var admin=$("admin");
  if(admin&&(papel==="admin"||papel==="moderador")&&!$("busca57Painel")){
   var box=document.createElement("div");box.id="busca57Painel";box.className="busca57Box";
-  box.innerHTML="<h3>Pesquisar pessoa</h3><p>Nome escolhido, @, nome ou e-mail do Google, ou número verificado. "+
+  box.innerHTML="<h3>Pesquisar pessoa</h3><p>Nome escolhido, @, nome ou e-mail do Google, ou número confirmado. "+
    "E-mail e número aparecem só mascarados, aqui no painel.</p>"+
    '<div class="busca57Row"><input id="busca57Input" type="search" placeholder="Nome, @, e-mail ou número" '+
    'onkeydown="if(event.key===\'Enter\')buscarPessoa57()">'+
@@ -14238,7 +14271,7 @@ function renderBusca57(){
   var old=$("busca57Perfil");if(old)old.remove();
   var on=!!(S.busca57&&S.busca57.findable);
   var b=document.createElement("div");b.id="busca57Perfil";b.className="busca57Box";
-  b.innerHTML="<h3>Verificação e busca</h3><p>Teu e-mail do Google e teu número verificado ficam linkados na conta. "+
+  b.innerHTML="<h3>Conta liberada e busca</h3><p>Teu e-mail do Google e teu número confirmado ficam linkados na conta. "+
    "Ninguém vê os dois. No público, a busca é só por nome e @.</p>"+
    '<div class="busca57Toggle"><div><b>Ser encontrada pelo e-mail/número</b>'+
    "<small>Só quem digitar o contato exato te acha pelo nome. O e-mail e o número não aparecem.</small></div>"+
