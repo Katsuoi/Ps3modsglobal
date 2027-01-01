@@ -1548,7 +1548,7 @@ function openBadge(i){
 }
 function closeBadge(){$("badgeModal").classList.remove("open")}
 $("badgeModal").addEventListener("click",function(e){if(e.target===this)closeBadge()});
-var cur=null,likedMods={},favs={},cat="",plat="",isAdmin=true,backTo="catalogo",weekSent=0,weekLimit=10,weekAds=3,dlWaitSec=7,downloads=[];
+var cur=null,likedMods={},favs={},cat="",plat="",isAdmin=false,backTo="catalogo",weekSent=0,weekLimit=10,weekAds=3,dlWaitSec=7,downloads=[];
 function $(id){return document.getElementById(id)}
 function norm(s){return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
 var SYN={cabelo:"hair personalizacao",hair:"cabelo personalizacao",espada:"arma armas",sword:"arma armas",dragao:"dragon criaturas",dragon:"dragao criaturas",seguidora:"seguidores follower",follower:"seguidores",armadura:"armor",armor:"armadura",musica:"sons musicas",missao:"missoes aventuras",substitui:"replacer",substituto:"replacer",troca:"replacer"};
@@ -1587,8 +1587,8 @@ function renderRecents(){
  var list=MODS.map(function(m,i){return {m:m,i:i}}).filter(function(x){return x.m.s==="ok"&&!x.m.removedAdm&&!x.m.hiddenAdm}).slice(-6).reverse();
  $("recentList").innerHTML=list.length?list.map(function(x){
   return '<button class="recentRow" onclick="openMod('+x.i+')"><img loading="lazy" src="'+x.m.img+'" alt="">'+
-  '<span class="admLineMain"><span class="admLineName"><span class="nm">'+x.m.n+'</span><span class="tag green">✓ TESTADO</span></span>'+
-  '<span class="admLineSub">'+x.m.c+(x.m.rep?' · Replacer':'')+' · ♥ '+x.m.likes+' · '+rateLabel(x.m)+'</span></span><span class="admChev">›</span></button>'}).join("")
+  '<span class="admLineMain"><span class="admLineName"><span class="nm">'+esc(x.m.n)+'</span><span class="tag green">✓ TESTADO</span></span>'+
+  '<span class="admLineSub">'+esc(x.m.c)+(x.m.rep?' · Replacer':'')+' · ♥ '+x.m.likes+' · '+rateLabel(x.m)+'</span></span><span class="admChev">›</span></button>'}).join("")
   :'<p class="muted" style="margin:0">Nenhum mod confirmado ainda .</p>';
 }
 function openNotifs(btn){
@@ -1649,7 +1649,7 @@ function cardHTML(m,novo){
   :'<span class="likesDim">♥★ após o teste</span><button class="verMod">VER MOD</button>';
  return '<article class="card" onclick="openMod('+i+')"><div class="cover">'+seal+
   '<button class="heart'+(favs[i]?" faved":"")+'" aria-label="Favoritar" onclick="event.stopPropagation();toggleFav('+i+',this)">'+HEART+"</button>"+
-  '<img loading="lazy" src="'+m.img+'" alt=""><span class="plat">'+m.p+'</span></div>'+
+  '<img loading="lazy" src="'+esc(m.img)+'" alt=""><span class="plat">'+esc(m.p)+'</span></div>'+
   '<div class="body"><small>• '+esc(m.c)+(m.rep?' · Replacer':'')+"</small><h3>"+esc(m.n)+'</h3><div class="cardfoot">'+foot+"</div></div></article>";
 }
 function catTile(c){
@@ -1665,14 +1665,14 @@ function renderStatic(){
  $("homeChips").innerHTML=HOME_CHIPS.map(function(c,i){
   var icon=c[2]?ico(c[2]):(CAT_ICON[c[1]]||CAT_ICON["Armadura Masculina e Feminina"]);
   var act=c[1]?"goCat('"+c[1]+"')":"goAll()";
-  return '<button class="catChip'+(i===0?" on":"")+'" onclick="'+act+'">'+icon+c[0]+"</button>"}).join("");
+  return '<button class="catChip'+(i===0?" on":"")+'" onclick="'+act+'">'+icon+esc(c[0])+"</button>"}).join("");
  $("homeCats").innerHTML=CATS.slice(0,4).map(catTile).join("");
  $("allCats").innerHTML=CATS.map(catTile).join("");
  var v0=visibleMods();
  $("gridDestaques").innerHTML=v0.slice(0,6).map(function(m,i){return cardHTML(m,i<2)}).join("");
  $("gridUltimos").innerHTML=v0.slice(6,12).map(function(m,i){return cardHTML(m,i<2)}).join("");
  var chips=['<button class="chip on" data-c="" onclick="setCat(this)">Todas</button>'];
- CATS.forEach(function(c){chips.push('<button class="chip" data-c="'+c[0]+'" onclick="setCat(this)">'+c[0]+"</button>")});
+ CATS.forEach(function(c){chips.push('<button class="chip" data-c="'+esc(c[0])+'" onclick="setCat(this)">'+esc(c[0])+"</button>")});
  $("catChips").innerHTML=chips.join("");
   renderWaitAdmin();
   renderFavs();filter();
@@ -1686,7 +1686,7 @@ function renderWaitAdmin(){
   var i=MODS.indexOf(m);
   return '<article class="waitCard"><div class="waitCover" onclick="openMod('+i+')">'+
    '<span class="seal">AGUARDANDO TESTE</span><img loading="lazy" src="'+(WAIT_ART[i]||m.img)+'" alt="">'+
-   '<div class="waitMeta"><div class="who"><h3>'+m.n+"</h3><small>"+m.c+" · "+m.p+"</small></div>"+
+   '<div class="waitMeta"><div class="who"><h3>'+esc(m.n)+"</h3><small>"+esc(m.c)+" · "+esc(m.p)+"</small></div>"+
    '<span class="waitLikes">'+HEART+"0</span></div></div>"+
    '<div class="senderRow">enviado por <b>'+senderOf(i)+'</b>'+(senderTester(i)?testerSeal()+'<span class="testerTag">Testador</span>':"")+'</div>'+
    '<div class="testBtns"><button class="btnOk" onclick="confirmByTester('+i+')">✓ Funcionou</button>'+
@@ -1700,8 +1700,8 @@ function renderWaitAdmin(){
  $("adminList").innerHTML=wait.length?wait.slice(0,60).map(function(m){
   var i=MODS.indexOf(m);
   return '<div class="admLine"><img class="admCover" loading="lazy" src="'+(WAIT_ART[i]||m.img)+'" alt="">'+
-   '<span class="admLineMain"><span class="admLineName"><span class="nm">'+m.n+'</span></span>'+
-   '<span class="admLineSub">'+m.c+(m.rep?' · Replacer':'')+' · '+m.p+' · aguardando teste</span></span>'+
+   '<span class="admLineMain"><span class="admLineName"><span class="nm">'+esc(m.n)+'</span></span>'+
+   '<span class="admLineSub">'+esc(m.c)+(m.rep?' · Replacer':'')+' · '+esc(m.p)+' · aguardando teste</span></span>'+
    '<button class="admAct gold" style="flex:none;padding:9px 13px" onclick="confirmAsAdmin('+i+')">Confirmar</button></div>'}).join("")
   :'<p class="muted" style="margin:12px 0 0">Nenhum mod aguardando teste. 🎉</p>';
 }
@@ -1717,7 +1717,7 @@ function confirmMod(i,byAdmin){
  rebuildRanks();syncProfile();
  refreshCards();renderWaitAdmin();
  if(cur===i)renderDetailState();
- toast(byAdmin?"Confirmado pelo admin: likes e nota liberados de vez pra "+m.n+".":"Teste confirmado: likes e nota liberados pra "+m.n+".");
+ toast(byAdmin?"Confirmado pelo admin: likes e nota liberados de vez pra "+esc(m.n)+".":"Teste confirmado: likes e nota liberados pra "+esc(m.n)+".");
  return true;
 }
 function confirmAsAdmin(i){return confirmMod(i,true)}
@@ -1755,16 +1755,16 @@ function renderFavs(){
  $("favCount").textContent=list.length;
  $("favList").innerHTML=list.length?list.map(function(k){
    var m=MODS[k];
-   return '<div class="favRow" onclick="openMod('+k+')"><img loading="lazy" src="'+m.img+'" alt="">'+
-    "<span><b>"+m.n+'</b><br><small class="muted">'+m.c+"</small></span></div>"}).join("")
+   return '<div class="favRow" onclick="openMod('+k+')"><img loading="lazy" src="'+esc(m.img)+'" alt="">'+
+    "<span><b>"+esc(m.n)+'</b><br><small class="muted">'+esc(m.c)+"</small></span></div>"}).join("")
   :'<p class="muted" style="margin:0">Nenhum favorito ainda. Toca no coração de um card ou em ☆ FAVORITAR na página do mod.</p>';
  renderDownloads();
 }
 function renderDownloads(){
  $("dlList").innerHTML=downloads.length?downloads.map(function(k){
    var m=MODS[k];
-   return '<div class="favRow" onclick="openMod('+k+')"><img loading="lazy" src="'+m.img+'" alt="">'+
-    "<span><b>"+m.n+'</b><br><small class="muted">'+m.c+" · baixado </small></span></div>"}).join("")
+   return '<div class="favRow" onclick="openMod('+k+')"><img loading="lazy" src="'+esc(m.img)+'" alt="">'+
+    "<span><b>"+esc(m.n)+'</b><br><small class="muted">'+esc(m.c)+" · baixado </small></span></div>"}).join("")
   :'<p class="muted" style="margin:0">Nenhum download ainda.</p>';
 }
 function recordDownload(){
@@ -1820,7 +1820,7 @@ function filter(){
  var tokens=q?q.split(/\s+/):[];
  var list=MODS.filter(function(m){
   if(m.removedAdm||m.hiddenAdm)return false;
-  var hay=norm(m.n+" "+m.c+" "+((m.cats||[]).join(" "))+" "+(m.autor||"")+" "+(m.d||"")+" "+(m.sender||"")+(m.rep||m.c==="Replacer"?" replacer "+(m.req||""):""));
+  var hay=norm(m.n+" "+esc(m.c)+" "+((m.cats||[]).join(" "))+" "+(m.autor||"")+" "+(m.d||"")+" "+(m.sender||"")+(m.rep||m.c==="Replacer"?" replacer "+(m.req||""):""));
   var okQ=tokens.every(function(t){
    if(hay.indexOf(t)>-1)return true;
    var syn=SYN[t]||"";
@@ -1857,7 +1857,7 @@ function renderDetailState(){
   $("dStatus").textContent=m.byAdmin?"✓ Confirmado pelo admin — likes e nota liberados.":"✓ Testado pela comunidade — likes e nota liberados.";
   $("dTest").textContent=m.byAdmin?"Confirmado pelo admin":"Confirmado";
   $("dLikes").textContent=m.likes;
-  $("dTester").innerHTML=m.byAdmin?'Admin<span class="adminTag inline">ADMIN</span>':(m.confirmedBy||"jogador_global")+" "+testerSeal()+' <span class="testerTag">Testador</span>';
+  $("dTester").innerHTML=m.byAdmin?'Admin<span class="adminTag inline">ADMIN</span>':esc(m.confirmedBy||"jogador_global")+" "+testerSeal()+' <span class="testerTag">Testador</span>';
   lb.disabled=false;lb.textContent=likedMods[i]?"♥ CURTIU":"♥ CURTIR";
   $("testPanelTitle").textContent="Mod confirmado ✓";
   $("testRuleText").textContent=m.byAdmin?"O admin confirmou direto, de vez. Likes e nota já estão liberados pra todo mundo.":"Outra conta verificada testou e confirmou. Likes e nota já estão liberados pra todo mundo.";
@@ -1915,8 +1915,8 @@ function checkLikeMilestones(m){
   if(m.likes>=ms[0]&&!m.awarded[ms[0]]){
    m.awarded[ms[0]]=true;
    earnBadge(ms[2],who);
-   if(ms[1])awardPrize(who,ms[1],"marco de "+ms[0]+" likes em "+m.n,"like:"+who+":"+m.n+":"+ms[0]);
-   toast("🎉 Marco alcançado: "+ms[0]+" likes em "+m.n+(ms[1]?" — +"+ms[1]+" ticket(s) entregue automático na conta de "+who+".":" — insígnia conquistada."));
+   if(ms[1])awardPrize(who,ms[1],"marco de "+ms[0]+" likes em "+m.n,"like:"+who+":"+esc(m.n)+":"+ms[0]);
+   toast("🎉 Marco alcançado: "+ms[0]+" likes em "+esc(m.n)+(ms[1]?" — +"+ms[1]+" ticket(s) entregue automático na conta de "+who+".":" — insígnia conquistada."));
   }
  });
  checkRareDragon(who);
@@ -2134,15 +2134,15 @@ function admAskYes(){
 function admAskNo(){$("admModal").classList.remove("open");admAskCb=null;toast("Cancelado, nada foi feito.")}
 function renderPending(){
  var decided=ADM.decided.length?'<p class="admSub" style="margin-top:14px">Decididos nesta sessão</p>'+ADM.decided.map(function(d,i){
-  return '<div class="admLine"><span class="admAvatar dark">'+d.m.n.charAt(0)+'</span>'+
-  '<span class="admLineMain"><span class="admLineName"><span class="nm">'+d.m.n+'</span><span class="tag '+(d.action==="aprovado"?"green":"red")+'">'+d.action.toUpperCase()+'</span></span>'+
-  '<span class="admLineSub">por '+d.m.by+(d.reason?" · motivo: "+d.reason:"")+'</span></span>'+
+  return '<div class="admLine"><span class="admAvatar dark">'+esc(d.m.n.charAt(0))+'</span>'+
+  '<span class="admLineMain"><span class="admLineName"><span class="nm">'+esc(d.m.n)+'</span><span class="tag '+(d.action==="aprovado"?"green":"red")+'">'+d.action.toUpperCase()+'</span></span>'+
+  '<span class="admLineSub">por '+esc(d.m.by)+(d.reason?" · motivo: "+d.reason:"")+'</span></span>'+
   '<button class="admAct" style="flex:none;padding:9px 13px" onclick="admReopenPending('+i+')">Reabrir</button></div>'}).join(""):"";
  $("admPending").innerHTML=(ADM.pending.length?ADM.pending.map(function(m,i){
-  return '<div><div class="admLine"><span class="admAvatar dark">'+m.n.charAt(0)+'</span>'+
-  '<span class="admLineMain"><span class="admLineName"><span class="nm">'+m.n+'</span><span class="tag purple">PENDENTE</span>'+(m.rep?'<span class="tag gold">REPLACER</span>':"")+'</span>'+
-  '<span class="admLineSub">'+m.c+(m.rep?' · Replacer':'')+' · '+m.p+' · por '+m.by+'</span>'+
-  '<span class="admLineSub wrap">'+m.note+'</span></span></div>'+
+  return '<div><div class="admLine"><span class="admAvatar dark">'+esc(m.n.charAt(0))+'</span>'+
+  '<span class="admLineMain"><span class="admLineName"><span class="nm">'+esc(m.n)+'</span><span class="tag purple">PENDENTE</span>'+(m.rep?'<span class="tag gold">REPLACER</span>':"")+'</span>'+
+  '<span class="admLineSub">'+esc(m.c)+(m.rep?' · Replacer':'')+' · '+esc(m.p)+' · por '+esc(m.by)+'</span>'+
+  '<span class="admLineSub wrap">'+esc(m.note)+'</span></span></div>'+
   '<div class="admActionBar"><button class="admAct ok" onclick="admApprove('+i+')">✓ Aprovar</button>'+
   '<button class="admAct no" onclick="admReject('+i+')">✗ Recusar</button>'+
   '<button class="admAct" onclick="toast(\'Mod pendente: capa, galeria, descrição e link pra conferir antes de aprovar.\')">Detalhes</button></div></div>'}).join("")
@@ -2153,7 +2153,7 @@ function admReopenPending(i){
  var d=ADM.decided.splice(i,1)[0];if(!d)return;
  if(d.modRef)d.modRef.hiddenAdm=true;
  ADM.pending.unshift(d.m);renderPending();renderAdminCounts();refreshCards();renderWaitAdmin();renderApproved();
- toast("Reaberto : "+d.m.n+" voltou pra pendentes de aprovação.");
+ toast("Reaberto : "+esc(d.m.n)+" voltou pra pendentes de aprovação.");
 }
 function admApprove(i){
  if(!admGuard())return;
@@ -2163,14 +2163,14 @@ function admApprove(i){
  MODS.push(nm);
  ADM.decided.unshift({m:m,action:"aprovado",reason:"",modRef:nm});
  renderPending();renderAdminCounts();refreshCards();renderWaitAdmin();renderApproved();
- toast("Aprovado : "+m.n+" entrou no catálogo aguardando teste da comunidade. Dá pra reabrir em Decididos.");
+ toast("Aprovado : "+esc(m.n)+" entrou no catálogo aguardando teste da comunidade. Dá pra reabrir em Decididos.");
 }
 function admReject(i){
  var m=ADM.pending[i];if(!m)return;
- admAsk("Recusar mod?","Recusar “"+m.n+"” de "+m.by+". O membro recebe o motivo.",function(reason){
+ admAsk("Recusar mod?","Recusar “"+esc(m.n)+"” de "+m.by+". O membro recebe o motivo.",function(reason){
   ADM.pending.splice(i,1);ADM.decided.unshift({m:m,action:"recusado",reason:reason||""});
   renderPending();renderAdminCounts();
-  toast("Recusado : "+m.n+(reason?" — motivo: "+reason:"")+". Dá pra reabrir em Decididos.");
+  toast("Recusado : "+esc(m.n)+(reason?" — motivo: "+reason:"")+". Dá pra reabrir em Decididos.");
  },true);
 }
 function renderApproved(){
@@ -2178,12 +2178,12 @@ function renderApproved(){
  $("admApproved").innerHTML=list.length?list.map(function(x){
   var m=x.m,i=x.i;
   return '<div><button class="admLine" onclick="document.getElementById(\'admEdit-'+i+'\').classList.toggle(\'open\')">'+
-  '<img class="admCover" loading="lazy" src="'+m.img+'" alt="">'+
-  '<span class="admLineMain"><span class="admLineName"><span class="nm">'+m.n+'</span></span>'+
-  '<span class="admLineSub">'+m.c+(m.rep?' · Replacer':'')+' · '+m.p+' · ♥ '+m.likes+' · ★ '+rateLabel(m)+'</span></span>'+
+  '<img class="admCover" loading="lazy" src="'+esc(m.img)+'" alt="">'+
+  '<span class="admLineMain"><span class="admLineName"><span class="nm">'+esc(m.n)+'</span></span>'+
+  '<span class="admLineSub">'+esc(m.c)+(m.rep?' · Replacer':'')+' · '+esc(m.p)+' · ♥ '+m.likes+' · ★ '+rateLabel(m)+'</span></span>'+
   '<span class="admChev">›</span></button>'+
   '<div class="admExpand" id="admEdit-'+i+'"><label for="admCat-'+i+'" style="font-size:12px;color:var(--muted);font-weight:800;display:block;margin-bottom:7px">Categoria</label>'+
-  '<select class="admSelect" id="admCat-'+i+'">'+CATS.map(function(c){return '<option'+(c[0]===m.c?" selected":"")+'>'+c[0]+'</option>'}).join("")+'</select>'+
+  '<select class="admSelect" id="admCat-'+i+'">'+CATS.map(function(c){return '<option'+(c[0]===m.c?" selected":"")+'>'+esc(c[0])+'</option>'}).join("")+'</select>'+
   '<div class="admToggle"><span>É replacer<small>Aparece também na categoria Replacer, sem sair da categoria principal.</small></span><button type="button" class="switch'+(m.rep?" on":"")+'" id="admRep-'+i+'" aria-label="É replacer" onclick="this.classList.toggle(\'on\')"></button></div>'+
   '<label for="admReq-'+i+'" style="font-size:12px;color:var(--muted);font-weight:800;display:block;margin:4px 0 7px">Mod base necessário (requisito do replacer)</label>'+
   '<input class="admInput" id="admReq-'+i+'" type="text" placeholder="Ex.: Sofia base instalada" value="'+(m.req||"").replace(/"/g,"&quot;")+'">'+
@@ -2198,7 +2198,7 @@ function renderApproved(){
  var removed=MODS.map(function(m,i){return {m:m,i:i}}).filter(function(x){return x.m.removedAdm});
  if(removed.length)$("admApproved").innerHTML+='<p class="admSub" style="margin-top:14px">Removidos nesta sessão</p>'+removed.map(function(x){
   return '<div class="admLine"><img class="admCover" loading="lazy" src="'+x.m.img+'" alt="">'+
-  '<span class="admLineMain"><span class="admLineName"><span class="nm">'+x.m.n+'</span><span class="tag red">REMOVIDO</span></span>'+
+  '<span class="admLineMain"><span class="admLineName"><span class="nm">'+esc(x.m.n)+'</span><span class="tag red">REMOVIDO</span></span>'+
   '<span class="admLineSub">'+x.m.c+' · '+x.m.p+'</span></span>'+
   '<button class="admAct ok" style="flex:none;padding:9px 13px" onclick="admRestoreMod('+x.i+')">Restaurar</button></div>'}).join("");
 }
@@ -2222,31 +2222,31 @@ function admRestoreMod(i){
 }
 function admUnconfirm(i){
  var m=MODS[i];if(!m)return;
- admAsk("Voltar pra aguardando teste?","“"+m.n+"” volta a aguardar teste: likes e nota bloqueiam de novo até confirmar.",function(){
+ admAsk("Voltar pra aguardando teste?","“"+esc(m.n)+"” volta a aguardar teste: likes e nota bloqueiam de novo até confirmar.",function(){
   m.s="wait";m.byAdmin=false;m.confirmedBy=null;m.confirmedSession=false;
   refreshCards();renderWaitAdmin();renderApproved();renderAdminCounts();
   if(cur===i)renderDetailState();
-  toast("Voltou pra aguardando teste : "+m.n+".");
+  toast("Voltou pra aguardando teste : "+esc(m.n)+".");
  });
 }
 function admRemoveMod(i){
  var m=MODS[i];if(!m)return;
- admAsk("Remover do catálogo?","Remover “"+m.n+"” do catálogo. Isso não apaga o arquivo do download.",function(reason){
+ admAsk("Remover do catálogo?","Remover “"+esc(m.n)+"” do catálogo. Isso não apaga o arquivo do download.",function(reason){
   m.removedAdm=true;renderApproved();renderAdminCounts();refreshCards();renderWaitAdmin();
-  toast("Removido do catálogo: "+m.n+(reason?" — motivo: "+reason:""));
+  toast("Removido do catálogo: "+esc(m.n)+(reason?" — motivo: "+reason:""));
  },true);
 }
 function renderDup(){
  var closed=ADM.dup.map(function(d,i){return {d:d,i:i}}).filter(function(x){return !x.d.open});
  var closedHtml=closed.length?'<p class="admSub" style="margin-top:14px">Resolvidos nesta sessão</p>'+closed.map(function(x){
   return '<div class="admLine"><span class="admTodoIc">'+ADM_IC.copy+'</span>'+
-  '<span class="admLineMain"><span class="admLineName"><span class="nm">'+x.d.a+'</span><span class="tag green">RESOLVIDO</span></span>'+
+  '<span class="admLineMain"><span class="admLineName"><span class="nm">'+esc(x.d.a)+'</span><span class="tag green">RESOLVIDO</span></span>'+
   '<span class="admLineSub wrap">× '+x.d.b+'</span></span>'+
   '<button class="admAct" style="flex:none;padding:9px 13px" onclick="admReopenDup('+x.i+')">Reabrir</button></div>'}).join(""):"";
  $("admDup").innerHTML=(ADM.dup.filter(function(d){return d.open}).length?ADM.dup.map(function(d,i){
   if(!d.open)return "";
   return '<div><div class="admLine"><span class="admTodoIc">'+ADM_IC.copy+'</span>'+
-  '<span class="admLineMain"><span class="admLineName"><span class="nm">'+d.a+'</span></span>'+
+  '<span class="admLineMain"><span class="admLineName"><span class="nm">'+esc(d.a)+'</span></span>'+
   '<span class="admLineSub wrap">× '+d.b+' · manter o original, juntar likes/testes</span></span></div>'+
   '<div class="admActionBar"><button class="admAct gold" onclick="admResolveDup('+i+')">Juntar cópia</button>'+
   '<button class="admAct" onclick="admKeepDup('+i+')">Não é duplicado</button></div></div>'}).join("")
@@ -2267,7 +2267,7 @@ function memberTags(m){
 }
 function admAvatar(m){
  var cls=m.role==="admin"?"":m.role==="moderador"?" purple":" dark";
- return '<span class="admAvatar'+cls+'">'+m.name.replace("","").charAt(0).toUpperCase()+'</span>';
+ return '<span class="admAvatar'+cls+'">'+esc(m.name.replace("","").charAt(0).toUpperCase())+'</span>';
 }
 function renderMembers(){
  var q=norm(($("admMemberQ")||{}).value||"");
@@ -2275,13 +2275,13 @@ function renderMembers(){
  $("admMembers").innerHTML=list.length?list.map(function(x){
   var m=x.m,i=x.i;
   return '<button class="admLine" onclick="openMemberSheet('+i+')">'+admAvatar(m)+
-  '<span class="admLineMain"><span class="admLineName"><span class="nm">'+m.name+'</span>'+memberTags(m)+'</span>'+
+  '<span class="admLineMain"><span class="admLineName"><span class="nm">'+esc(m.name)+'</span>'+memberTags(m)+'</span>'+
   '<span class="admLineSub">'+m.tickets+' tickets · '+m.sent+' mods · '+m.tests+' testes · '+m.badges+' insígnias</span></span>'+
   '<span class="admChev">›</span></button>'}).join("")
   :'<p class="admEmpty">Nenhum membro com esse nome.</p>';
  var sel=$("grantMember");
  if(sel){var opts=ADM.members.filter(function(m){return !m.infinite&&m.status!=="banido"});
-  sel.innerHTML=opts.length?opts.map(function(m){return '<option>'+m.name+'</option>'}).join("")
+  sel.innerHTML=opts.length?opts.map(function(m){return '<option>'+esc(m.name)+'</option>'}).join("")
    :'<option value="">Ninguém sem Mods Infinitos</option>';}
  if(admSheetIdx!==null&&$("admMemberModal").classList.contains("open"))renderMemberSheet();
 }
@@ -2297,7 +2297,7 @@ function renderMemberSheet(){
  var roleLabel=m.role==="admin"?"Admin":m.role==="moderador"?"Moderador":"Membro";
  $("admMemberSheet").innerHTML=
  '<div class="admSheetTop">'+admAvatar(m)+
- '<div style="min-width:0"><h2>'+m.name+(m.tester?testerSeal():"")+'</h2>'+
+ '<div style="min-width:0"><h2>'+esc(m.name)+(m.tester?testerSeal():"")+'</h2>'+
  '<p>'+roleLabel+(m.tester?" · selo de testador":"")+(m.status!=="ativo"?" · "+m.status:"")+'</p></div>'+
  '<button class="admSheetClose" aria-label="Fechar" onclick="closeMemberSheet()">✕</button></div>'+
  '<div class="admStats"><div><b>'+m.tickets+'</b><span>tickets</span></div>'+
@@ -2336,15 +2336,15 @@ function admInfinite(i){
  if(!ADM.manual.some(function(x){return x.who===m.name&&x.badge==="∞ Mods Infinitos"}))
   ADM.manual.unshift({who:m.name,badge:"∞ Mods Infinitos",by:"Zyrt"});
  renderMembers();renderManual();
- toast("∞ Mods Infinitos concedida a "+m.name+" pelo Zyrt : sem limite semanal.");
+ toast("∞ Mods Infinitos concedida a "+esc(m.name)+" pelo Zyrt : sem limite semanal.");
 }
 function admRevokeInfinite(i){
  var m=ADM.members[i];if(!m||!m.infinite)return;
- admAsk("Retirar Mods Infinitos?","Tirar a Mods Infinitos de "+m.name+". O selo ∞ some e volta o limite semanal normal de envios. Dá pra conceder de novo depois.",function(){
+ admAsk("Retirar Mods Infinitos?","Tirar a Mods Infinitos de "+esc(m.name)+". O selo ∞ some e volta o limite semanal normal de envios. Dá pra conceder de novo depois.",function(){
   m.infinite=false;
   ADM.manual=ADM.manual.filter(function(x){return !(x.who===m.name&&x.badge==="∞ Mods Infinitos")});
   renderMembers();renderManual();
-  toast("Mods Infinitos retirada de "+m.name+" : limite semanal normal de volta.");
+  toast("Mods Infinitos retirada de "+esc(m.name)+" : limite semanal normal de volta.");
  });
 }
 function admRemoveManual(i){
@@ -2371,20 +2371,20 @@ function admTicket(i,d){
 }
 function admRole(i,role){
  var m=ADM.members[i];
- admAsk("Mudar cargo?","Tornar "+m.name+" "+role+". "+(role==="admin"?"Admin controla tudo, inclusive banir e conceder Mods Infinitos.":role==="moderador"?"Moderador aprova mods, confirma teste e resolve denúncias.":"Membro comum: sem acesso ao painel, só envia, testa e curte mods."),function(){
+ admAsk("Mudar cargo?","Tornar "+esc(m.name)+" "+role+". "+(role==="admin"?"Admin controla tudo, inclusive banir e conceder Mods Infinitos.":role==="moderador"?"Moderador aprova mods, confirma teste e resolve denúncias.":"Membro comum: sem acesso ao painel, só envia, testa e curte mods."),function(){
   m.role=role;renderMembers();toast(m.name+" agora é "+role+" .");
  });
 }
 function admSuspend(i){
  var m=ADM.members[i];
- admAsk("Suspender membro?","Suspender "+m.name+" por tempo determinado. Ele não envia mod nem testa enquanto suspenso.",function(reason){
+ admAsk("Suspender membro?","Suspender "+esc(m.name)+" por tempo determinado. Ele não envia mod nem testa enquanto suspenso.",function(reason){
   m.status="suspenso";renderMembers();renderAdminCounts();
   toast(m.name+" suspenso "+(reason?" — motivo: "+reason:""));
  },true);
 }
 function admBan(i){
  var m=ADM.members[i];
- admAsk("Banir membro?","Banir "+m.name+" de vez. Só admin bane, e o motivo fica registrado.",function(reason){
+ admAsk("Banir membro?","Banir "+esc(m.name)+" de vez. Só admin bane, e o motivo fica registrado.",function(reason){
   m.status="banido";renderMembers();renderAdminCounts();
   toast(m.name+" banido "+(reason?" — motivo: "+reason:""));
  },true);
@@ -2393,21 +2393,21 @@ function admReactivate(i){if(!admGuard())return;ADM.members[i].status="ativo";re
 function renderMsgs(){
  var done=ADM.msgs.map(function(m,i){return {m:m,i:i}}).filter(function(x){return x.m.done});
  var doneHtml=done.length?'<p class="admSub" style="margin-top:14px">Resolvidas nesta sessão</p>'+done.map(function(x){
-  return '<div class="admLine"><span class="admAvatar dark">'+x.m.from.replace("","").charAt(0).toUpperCase()+'</span>'+
-  '<span class="admLineMain"><span class="admLineName"><span class="nm">'+x.m.from+'</span><span class="tag green">RESOLVIDA</span></span>'+
-  '<span class="admLineSub">'+x.m.subject+'</span></span>'+
+  return '<div class="admLine"><span class="admAvatar dark">'+esc(x.m.from.replace("","").charAt(0).toUpperCase())+'</span>'+
+  '<span class="admLineMain"><span class="admLineName"><span class="nm">'+esc(x.m.from)+'</span><span class="tag green">RESOLVIDA</span></span>'+
+  '<span class="admLineSub">'+esc(x.m.subject)+'</span></span>'+
   '<button class="admAct" style="flex:none;padding:9px 13px" onclick="admReopenMsg('+x.i+')">Reabrir</button></div>'}).join(""):"";
  $("admMsgs").innerHTML=(ADM.msgs.filter(function(m){return !m.done}).length?ADM.msgs.map(function(m,i){
   if(m.done)return "";
   return '<div><button class="admLine" onclick="document.getElementById(\'admMsg-'+i+'\').classList.toggle(\'open\')">'+
-  '<span class="admAvatar dark">'+m.from.replace("","").charAt(0).toUpperCase()+'</span>'+
-  '<span class="admLineMain"><span class="admLineName"><span class="nm">'+m.from+'</span>'+(m.unread?'<span class="tag purple">NOVA</span>':"")+'</span>'+
-  '<span class="admLineSub"><b style="color:var(--text)">'+m.subject+'</b> · '+m.body+'</span></span>'+
+  '<span class="admAvatar dark">'+esc(m.from.replace("","").charAt(0).toUpperCase())+'</span>'+
+  '<span class="admLineMain"><span class="admLineName"><span class="nm">'+esc(m.from)+'</span>'+(m.unread?'<span class="tag purple">NOVA</span>':"")+'</span>'+
+  '<span class="admLineSub"><b style="color:var(--text)">'+esc(m.subject)+'</b> · '+esc(m.body)+'</span></span>'+
   (m.unread?'<span class="admUnread"></span>':"")+'<span class="admChev">›</span></button>'+
   '<div class="admExpand" id="admMsg-'+i+'">'+
-  '<p style="margin:0 0 10px;color:var(--muted);font-size:13px;line-height:1.55">'+m.body+'</p>'+
-  (m.reply?'<p style="margin:0 0 10px;color:var(--gold2);font-size:13px">Sua resposta: '+m.reply+'</p>':"")+
-  '<textarea id="admReply-'+i+'" rows="2" placeholder="Responder pra '+m.from+'…"></textarea>'+
+  '<p style="margin:0 0 10px;color:var(--muted);font-size:13px;line-height:1.55">'+esc(m.body)+'</p>'+
+  (m.reply?'<p style="margin:0 0 10px;color:var(--gold2);font-size:13px">Sua resposta: '+esc(m.reply)+'</p>':"")+
+  '<textarea id="admReply-'+i+'" rows="2" placeholder="Responder pra '+esc(m.from)+'…"></textarea>'+
   '<div class="admActionBar plain" style="padding:10px 0 0"><button class="admAct gold" onclick="admReply('+i+')">Responder</button>'+
   '<button class="admAct ok" onclick="admResolveMsg('+i+')">Resolver</button></div></div></div>'}).join("")
   :'<p class="admEmpty">Caixa de suporte vazia. 🎉</p>')+doneHtml;
@@ -2427,14 +2427,14 @@ function renderReports(){
  var closed=ADM.reports.map(function(r,i){return {r:r,i:i}}).filter(function(x){return !x.r.open});
  var closedHtml=closed.length?'<p class="admSub" style="margin-top:14px">Resolvidas nesta sessão</p>'+closed.map(function(x){
   return '<div class="admLine"><span class="admTodoIc">'+ADM_IC.flag+'</span>'+
-  '<span class="admLineMain"><span class="admLineName"><span class="nm">'+x.r.target+'</span><span class="tag green">'+(x.r.deleted?"APAGADO":"RESOLVIDA")+'</span></span>'+
-  '<span class="admLineSub wrap">'+x.r.reason+' · por '+x.r.by+'</span></span>'+
+  '<span class="admLineMain"><span class="admLineName"><span class="nm">'+esc(x.r.target)+'</span><span class="tag green">'+(x.r.deleted?"APAGADO":"RESOLVIDA")+'</span></span>'+
+  '<span class="admLineSub wrap">'+esc(x.r.reason)+' · por '+esc(x.r.by)+'</span></span>'+
   '<button class="admAct" style="flex:none;padding:9px 13px" onclick="admReopenReport('+x.i+')">Reabrir</button></div>'}).join(""):"";
  $("admReports").innerHTML=(ADM.reports.filter(function(r){return r.open}).length?ADM.reports.map(function(r,i){
   if(!r.open)return "";
   return '<div><div class="admLine"><span class="admTodoIc" style="background:#3a1717;color:#ff9a9a;border-color:#ff6b6b33">'+ADM_IC.flag+'</span>'+
-  '<span class="admLineMain"><span class="admLineName"><span class="nm">'+r.target+'</span><span class="tag red">'+r.kind.toUpperCase()+'</span></span>'+
-  '<span class="admLineSub wrap">'+r.reason+' · por '+r.by+'</span></span></div>'+
+  '<span class="admLineMain"><span class="admLineName"><span class="nm">'+esc(r.target)+'</span><span class="tag red">'+esc(r.kind.toUpperCase())+'</span></span>'+
+  '<span class="admLineSub wrap">'+esc(r.reason)+' · por '+esc(r.by)+'</span></span></div>'+
   '<div class="admActionBar">'+
   (r.kind==="comentário"?'<button class="admAct no" onclick="admDeleteComment('+i+')">Apagar comentário</button>':"")+
   '<button class="admAct ok" onclick="admResolveReport('+i+')">Resolver</button>'+
@@ -2449,8 +2449,8 @@ function renderPrizes(){
  var hist=ADM.prizes.filter(function(p){return p.done});
  $("admPrizes").innerHTML=hist.length?hist.map(function(p){
   var i=ADM.prizes.indexOf(p);
-  return '<div class="admLine"><span class="admAvatar dark">'+p.who.charAt(0).toUpperCase()+'</span>'+
-  '<span class="admLineMain"><span class="admLineName"><span class="nm">'+p.who+'</span><span class="tag '+(p.undone?"red":"green")+'">'+(p.undone?"DESFEITO":"AUTOMÁTICO")+'</span></span>'+
+  return '<div class="admLine"><span class="admAvatar dark">'+esc(p.who.charAt(0)).toUpperCase()+'</span>'+
+  '<span class="admLineMain"><span class="admLineName"><span class="nm">'+esc(p.who)+'</span><span class="tag '+(p.undone?"red":"green")+'">'+(p.undone?"DESFEITO":"AUTOMÁTICO")+'</span></span>'+
   '<span class="admLineSub wrap">'+p.what+(p.when?" · "+p.when:"")+'</span></span>'+
   (p.undone?"":'<button class="admAct" style="flex:none;padding:9px 13px" onclick="admUndoPrize('+i+')" title="Correção do admin">Desfazer</button>')+'</div>'}).join("")
   :'<p class="admEmpty">Nenhum prêmio entregue ainda. Quando um marco ou ranking for alcançado, o prêmio cai automático na conta e aparece aqui.</p>';
@@ -2458,12 +2458,12 @@ function renderPrizes(){
 function admUndoPrize(i){
  if(!admGuard())return;
  var p=ADM.prizes[i];if(!p||!p.done||p.undone)return;
- admAsk("Desfazer prêmio automático?","Correção do admin: tirar \u201c"+p.what+"\u201d de "+p.who+" e registrar como desfeito no histórico.",function(){
+ admAsk("Desfazer prêmio automático?","Correção do admin: tirar \u201c"+p.what+"\u201d de "+esc(p.who)+" e registrar como desfeito no histórico.",function(){
   p.undone=true;
   var m=ADM.members.filter(function(x){return x.name===p.who})[0];
   if(m&&p.tickets)m.tickets=Math.max(0,m.tickets-p.tickets);
   renderPrizes();renderMembers();renderAdminCounts();syncProfile();
-  toast("Prêmio desfeito (correção do admin): "+p.what+" de "+p.who+".");
+  toast("Prêmio desfeito (correção do admin): "+p.what+" de "+esc(p.who)+".");
  });
 }
 function renderManual(){
@@ -2485,8 +2485,8 @@ function admSaveRules(){
 }
 function renderCatsAdm(){
  $("admCats").innerHTML=CATS.map(function(c){
-  return '<button class="admMenuRow" onclick="toast(\'Editar categoria : '+c[0]+' — renomear aqui muda no catálogo inteiro.\')">'+
-  '<span class="ic">'+ADM_IC.mods+'</span><span class="tx">'+c[0]+'</span><span class="admChev">›</span></button>'}).join("")+
+  return '<button class="admMenuRow" onclick="toast(\'Editar categoria : '+esc(c[0])+' — renomear aqui muda no catálogo inteiro.\')">'+
+  '<span class="ic">'+ADM_IC.mods+'</span><span class="tx">'+esc(c[0])+'</span><span class="admChev">›</span></button>'}).join("")+
  ADM.catsExtra.map(function(c,i){
   return '<div class="admMenuRow" style="cursor:default"><span class="ic">'+ADM_IC.mods+'</span>'+
   '<span class="tx">'+c+'<small>Criada nesta sessão</small></span>'+
@@ -2534,7 +2534,7 @@ function admRemoveNotice(){
 function fillEnvCats(){
  var sel=$("envCat");if(!sel)return;
  var cur=sel.value;
- sel.innerHTML=CATS.map(function(c){return '<option>'+c[0]+'</option>'}).join("");
+ sel.innerHTML=CATS.map(function(c){return '<option>'+esc(c[0])+'</option>'}).join("");
  if(cur)sel.value=cur;
 }
 function envRepChange(){$("envReqBox").style.display=$("envRep").classList.contains("on")?"":"none"}
@@ -2656,7 +2656,7 @@ function jmgMonthKey(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getM
 function modKey(m){return m?(m.id!=null&&m.id!==""?"id:"+m.id:"n:"+norm(m.n)):""}
 function jmgDefault(){
  return {v:26,profile:{name:"",plat:"PS3",entered:false},settings:{plat:"PS3",accent:"dourado",notif:true},
-  isAdmin:true,liked:{},favs:{},rates:{},downloads:[],modState:{},badgesOn:[],awardedKeys:{},rankClosed:{},
+  isAdmin:false,liked:{},favs:{},rates:{},downloads:[],modState:{},badgesOn:[],awardedKeys:{},rankClosed:{},
   weekSent:0,weekLimit:10,weekAds:3,dlWaitSec:7,adm:null,queueSort:"antigo",
   xp:{total:0,byDay:{},tested:{},weekKey:jmgWeekKey(),week:0,monthKey:jmgMonthKey(),month:0},
   stats:{tests:0,ownConfirmed:0,likesReceived:0,ratingsReceived:0,reportsValid:0,submits:0},
@@ -3250,16 +3250,16 @@ confirmMod=function(i,byAdmin){
    var k=modKey(m);
    if(!S.xp.tested[k]){S.xp.tested[k]=Date.now();
     var got=creditXP("test_other",rew)+creditXP("first_confirm",10);
-    S.stats.tests++;jmgNotify("✅ Mod confirmado","Você confirmou “"+m.n+"” e ganhou +"+got+" XP.");
+    S.stats.tests++;jmgNotify("✅ Mod confirmado","Você confirmou “"+esc(m.n)+"” e ganhou +"+got+" XP.");
     toast("✅ Confirmado! +"+got+" XP"+(rew>20?" (recompensa "+(rew>=60?"triplicada":"dobrada")+" de mod antigo)":"")+" · likes e nota liberados.");}
-   missionEvent("test",1);missionEvent("testcat",1,m.c);
+   missionEvent("test",1,modKey(m));missionEvent("testcat",1,m.c);
   }
   if(own){
-   S.stats.ownConfirmed++;missionEvent("ownconfirmed",1);
-   jmgNotify("🎉 Seu mod foi confirmado","“"+m.n+"” agora recebe likes e nota."+(byAdmin?" (confirmação de admin no teste: sem XP de mod próprio)":""));
+   S.stats.ownConfirmed++;missionEvent("ownconfirmed",1,modKey(m));
+   jmgNotify("🎉 Seu mod foi confirmado","“"+esc(m.n)+"” agora recebe likes e nota."+(byAdmin?" (confirmação de admin no teste: sem XP de mod próprio)":""));
    if(!byAdmin)creditXP("own_confirmed",50);
   }else if(byAdmin){
-   jmgNotify("🛡 Confirmado pelo admin","“"+m.n+"” liberado pra likes e nota.");
+   jmgNotify("🛡 Confirmado pelo admin","“"+esc(m.n)+"” liberado pra likes e nota.");
   }
   jmgRenderDetailExtras();jmgSave();
  }
@@ -3319,7 +3319,7 @@ filter=function(){
    .slice(0,4);
   if(sug.length)e.innerHTML+='<p style="margin:14px 0 8px">Quis dizer…?</p><div class="actions" style="justify-content:center">'+
    sug.map(function(m){return '<button class="btnGhost" onclick="document.getElementById(\'q\').value=\''+
-    esc(m.n).replace(/'/g,"\\'")+'\';filter()">'+esc(m.n)+"</button>"}).join("")+"</div>";
+    esc(m.n).replace(/'/g,'&#39;')+'\';filter()">'+esc(m.n)+"</button>"}).join("")+"</div>";
  }
 };
 /* ---------- entrada, configurações, sair, Pix, bot ---------- */
@@ -3533,7 +3533,7 @@ function jmgRenderAll(){
   ADM.catsExtra=S.adm.catsExtra||[];ADM.pending=S.adm.pending||[];ADM.decided=S.adm.decided||[]}
  awardedKeys=S.awardedKeys||{};rankClosed=S.rankClosed||{};
  weekSent=S.weekSent||0;weekLimit=S.weekLimit||10;weekAds=S.weekAds==null?3:S.weekAds;
- dlWaitSec=S.dlWaitSec==null?7:S.dlWaitSec;isAdmin=S.isAdmin!==false;
+ dlWaitSec=7;isAdmin=false;weekLimit=10;weekAds=3;
  (S.badgesOn||[]).forEach(function(on,i){if(BADGES[i])BADGES[i].on=!!on});
  if(S.profile.name)ME=jmgSlug(S.profile.name);
  var mem=memberOf(ME)||ADM.members[0];
@@ -4165,8 +4165,8 @@ function doConfirmMember(i,decl){
  var isNewFirst=!pend&&g.total<=CONFIRM_RULES.newAccountFirst;
  if(isNewFirst){
   g.pendingSecond[modKey(m)]={by:ME,at:now,console:decl.console,via:decl.via,xp:rew+10};
-  S.stats.tests++;missionEvent("test",1);missionEvent("testcat",1,m.c);
-  jmgNotify("◐ Teste registrado","“"+m.n+"” aguarda segunda confirmação. Likes, nota e XP liberam quando outra conta ou o admin confirmar.");
+  S.stats.tests++;missionEvent("test",1,modKey(m));missionEvent("testcat",1,m.c);
+  jmgNotify("◐ Teste registrado","“"+esc(m.n)+"” aguarda segunda confirmação. Likes, nota e XP liberam quando outra conta ou o admin confirmar.");
   toast("◐ Teste registrado! Conta nova: suas "+CONFIRM_RULES.newAccountFirst+" primeiras confirmações aguardam segunda confirmação — likes, nota e XP liberam quando confirmar de vez.");
   refreshCards();renderWaitAdmin();if(cur===i)renderDetailState();jmgSave();
   return true;
@@ -4184,9 +4184,9 @@ function doConfirmMember(i,decl){
   S.xp.tested[modKey(m)]=now;
   got=creditXP("test_other",rew)+(pend?0:creditXP("first_confirm",10));
  }
- S.stats.tests++;missionEvent("test",1);missionEvent("testcat",1,m.c);
+ S.stats.tests++;missionEvent("test",1,modKey(m));missionEvent("testcat",1,m.c);
  var msg=xpMessage(got,expected);
- jmgNotify("✅ Mod confirmado","Você confirmou “"+m.n+"” — "+msg+". Likes e nota liberados.");
+ jmgNotify("✅ Mod confirmado","Você confirmou “"+esc(m.n)+"” — "+msg+". Likes e nota liberados.");
  toast("✅ Confirmado! "+msg+" · likes e nota liberados.");
  rebuildRanks();syncProfile();refreshCards();renderWaitAdmin();
  if(cur===i)renderDetailState();
@@ -4211,9 +4211,9 @@ confirmAsAdmin=function(i){
  if(pend)delete g.pendingSecond[modKey(m)];
  m.s="ok";m.confirmedSession=true;m.byAdmin=true;m.confirmedBy="Admin";
  if(!m.firstBy){m.firstBy="Admin";m.firstAt=new Date().toLocaleDateString("pt-BR")}
- if((m.sender||"catalogo")===ME){S.stats.ownConfirmed++;missionEvent("ownconfirmed",1)}
- jmgNotify("🛡 Confirmado pelo admin","“"+m.n+"” liberado pra likes e nota. Confirmação de admin, sem XP.");
- toast("🛡 Confirmado pelo admin, sem XP: likes e nota liberados pra "+m.n+".");
+ if((m.sender||"catalogo")===ME){S.stats.ownConfirmed++;missionEvent("ownconfirmed",1,modKey(m))}
+ jmgNotify("🛡 Confirmado pelo admin","“"+esc(m.n)+"” liberado pra likes e nota. Confirmação de admin, sem XP.");
+ toast("🛡 Confirmado pelo admin, sem XP: likes e nota liberados pra "+esc(m.n)+".");
  rebuildRanks();syncProfile();refreshCards();renderWaitAdmin();renderAdmin();
  if(cur===i)renderDetailState();
  jmgRenderDetailExtras();jmgSave();
@@ -4786,5 +4786,354 @@ applyMerged=function(m){
 penaltyEnsure();syncPenaltyMirror();injectPenaltyWarning();
 renderPenaltyProfile();renderPenaltyAdmin();
 if(cur!=null&&MODS[cur])renderDetailState();
+</script>
+<script>
+/* ================= v30: auditoria anti-burla =================
+   Fecha no cliente o que dá pra fechar no teste: missão só conta ação
+   válida e distinta, XP só de fonte conhecida com teto, admin é
+   simulação explícita que exige conta e não credita prêmio pra si,
+   download exige conta em qualquer caminho, envio valida link e
+   duplicado, estado forjado é saneado na carga e na mescla.
+   Validação independente (confirmação/like/prêmio/banimento/multi-
+   conta) é do servidor oficial — aqui o Worker de teste valida tetos. */
+var XP_SOURCE_CAPS={test_other:60,first_confirm:10,own_confirmed:50,like_received:2,
+ rating_received:5,report_valid:10,mission_daily:15,mission_weekly:60};
+var _serverOffsetMs=0;
+function serverNow(){return Date.now()+_serverOffsetMs}
+function isOwnMod(m){
+ if(!m)return false;
+ var sender=jmgSlug(m.sender||"catalogo");
+ return sender===jmgSlug(ME)||(S.account&&S.account.username&&sender===jmgSlug(S.account.username));
+}
+function clampNum(v,min,max){v=Number(v);if(!isFinite(v))return min;return Math.max(min,Math.min(max,Math.round(v)))}
+function validDateKey(k){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(k||""))return false;
+ var today=jmgToday(new Date(serverNow()));
+ return k<=today;
+}
+function sanitizeState(){
+ weekLimit=10;weekAds=3;dlWaitSec=7;
+ weekSent=clampNum(weekSent,0,10);
+ if(S.xp){
+  var sum=0;Object.keys(S.xp.byDay||{}).forEach(function(d){
+   var r=S.xp.byDay[d]||{};
+   if(!validDateKey(d)){delete S.xp.byDay[d];return}
+   r.total=clampNum(r.total,0,400);r.repeat=clampNum(r.repeat,0,200);sum+=r.total;S.xp.byDay[d]=r;
+  });
+  /* XP total não pode passar do que os dias registram (+ margem de missões antigas) */
+  S.xp.total=clampNum(S.xp.total,0,sum+500);
+  S.xp.week=clampNum(S.xp.week,0,3000);S.xp.month=clampNum(S.xp.month,0,12000);
+ }
+ if(S.stats)Object.keys(S.stats).forEach(function(k){S.stats[k]=clampNum(S.stats[k],0,100000)});
+ if(S.missions){
+  ["dailyDoneDays"].forEach(function(f){
+   Object.keys(S.missions[f]||{}).forEach(function(d){if(!validDateKey(d))delete S.missions[f][d]});
+  });
+  var days=Object.keys(S.missions.dailyDoneDays||{}).length;
+  Object.keys(S.missions.chestClaimed||{}).forEach(function(k){
+   if(!/^\d+$/.test(k)||+k>Math.floor(days/7))delete S.missions.chestClaimed[k];
+  });
+  ["daily","weekly"].forEach(function(p){
+   var slot=S.missions[p];if(!slot)return;
+   var curKey=p==="daily"?jmgToday(new Date(serverNow())):jmgWeekKey(new Date(serverNow()));
+   if(slot.key&&slot.key>curKey){slot.key=curKey;slot.progress={};slot.claimed={}}
+  });
+ }
+ if(S.streak){
+  var xpDays=Object.keys((S.xp&&S.xp.byDay)||{}).length;
+  S.streak.count=clampNum(S.streak.count,0,Math.min(366,xpDays+1));
+  if(S.streak.last&&!validDateKey(S.streak.last)){S.streak.last="";S.streak.count=0}
+ }
+ (S.badgesOn||[]).forEach(function(v,i){S.badgesOn[i]=!!v});
+ if(S.badgesOn)S.badgesOn=S.badgesOn.slice(0,BADGES.length);
+ Object.keys(S.rates||{}).forEach(function(k){
+  var v=clampNum(S.rates[k],0,5);if(v<1)delete S.rates[k];else S.rates[k]=v;
+ });
+ Object.keys(S.modState||{}).forEach(function(k){
+  var o=S.modState[k]||{};
+  if(o.likes!=null)o.likes=clampNum(o.likes,0,100000);
+  if(o.rv!=null)o.rv=clampNum(o.rv,0,100000);
+  if(o.r!=null)o.r=Math.max(0,Math.min(5,Number(o.r)||0));
+  if(o.awarded)Object.keys(o.awarded).forEach(function(ms){
+   if([10,25,50,100,250].indexOf(+ms)<0)delete o.awarded[ms]});
+  S.modState[k]=o;
+ });
+ if(S.account){S.account.botLinked=false;
+  if(S.account.botLinkState!=="pendente_api")S.account.botLinkState="nao_vinculado";
+  S.account.botOpaqueId=null;}
+ var mem=memberOf(ME);
+ if(mem){mem.tickets=clampNum(mem.tickets,0,10000);
+  if(mem.infinite&&!(ADM.manual||[]).some(function(x){return x.who===ME&&/Infinitos/.test(x.badge||"")}))
+   mem.infinite=false;}
+ if(typeof confirmGuardEnsure==="function"){
+  var g=confirmGuardEnsure(),now=serverNow();
+  g.log=g.log.filter(function(e){return e&&e.at<=now+300000});
+  g.total=Math.max(g.total||0,g.log.length);
+  if(g.lastAt>now)g.lastAt=now;
+ }
+}
+/* ---------- XP só de fonte conhecida, com teto por fonte ---------- */
+var _creditXP30=creditXP;
+creditXP=function(source,amount,opts){
+ if(isBanned())return 0;
+ var cap=XP_SOURCE_CAPS[source];
+ if(cap==null)return 0;
+ amount=Math.min(clampNum(amount,0,cap),cap);
+ if(!amount)return 0;
+ return _creditXP30(source,amount,opts);
+};
+/* ---------- missões: só ação válida e distinta ---------- */
+function missionSeenEnsure(){
+ if(!S.missions.seen)S.missions.seen={};
+ return S.missions.seen;
+}
+var _missionEvent30=missionEvent;
+missionEvent=function(ev,amount,extra){
+ if(isBanned())return;
+ if(!isLogged())return;
+ var distinct=extra||"";
+ /* eventos sem alvo distinto não contam (view/like/fav/rate/test precisam do mod) */
+ if(["view","like","fav","rate","test","ownconfirmed"].indexOf(ev)>-1&&!distinct)return;
+ var seen=missionSeenEnsure();
+ var lifetime=["like","fav","rate"].indexOf(ev)>-1;
+ var key=(lifetime?"vida":(ev==="test"||ev==="testcat"||ev==="ownconfirmed"?jmgWeekKey(new Date(serverNow())):jmgToday(new Date(serverNow()))))
+  +":"+ev+":"+(distinct||"geral");
+ if(seen[key])return;
+ seen[key]=Date.now();
+ /* chave única de crédito por conta+período+missão */
+ var before={};
+ ["daily","weekly"].forEach(function(p){
+  var slot=jmgMissionSlot(p);before[p]=Object.assign({},slot.claimed)});
+ _missionEvent30(ev,1,extra);
+ if(!S.missions.claims)S.missions.claims={};
+ ["daily","weekly"].forEach(function(p){
+  var slot=jmgMissionSlot(p);
+  Object.keys(slot.claimed).forEach(function(id){
+   var ck=p+":"+slot.key+":"+id;
+   if(S.missions.claims[ck]&&!before[p][id]){
+    /* já creditada neste período em outro aparelho: não credita de novo */
+    slot.claimed[id]=S.missions.claims[ck];
+   }else if(!before[p][id])S.missions.claims[ck]=slot.claimed[id];
+  });
+ });
+ jmgSaveSoon();
+};
+/* gatilhos passam o mod distinto */
+var _like30=like;
+like=function(b){
+ var m=MODS[cur];if(!m)return;
+ if(isOwnMod(m)){toast("Você não curte o próprio mod — like vale de outra conta.");return}
+ var before=likedMods[cur];_like30(b);
+ if(!before&&likedMods[cur])missionEvent("like",1,modKey(m));
+};
+var _rate30=rate;
+rate=function(n){
+ n=clampNum(n,0,5);
+ var m=MODS[cur];if(!m||n<1){toast("Nota de 1 a 5 estrelas.");return}
+ if(isOwnMod(m)){toast("Ninguém avalia o próprio mod.");return}
+ var before=myRate[cur];_rate30(n);
+ if(myRate[cur]===n&&before!==n)missionEvent("rate",1,modKey(m));
+};
+var _toggleFav30=toggleFav;
+toggleFav=function(i,btn){
+ var before=favs[i];_toggleFav30(i,btn);
+ if(!before&&favs[i]&&MODS[i])missionEvent("fav",1,modKey(MODS[i]));
+};
+/* view/queue/test com alvo distinto: reembrulha os chamadores conhecidos */
+var _openMod30=typeof openMod==="function"?openMod:null;
+if(_openMod30)openMod=function(i){_openMod30(i);if(MODS[i])missionEvent("view",1,modKey(MODS[i]))};
+/* ---------- prêmio: valor válido, semana/mês por período real ---------- */
+var _awardPrize30=awardPrize;
+awardPrize=function(who,tickets,what,key){
+ tickets=clampNum(tickets,0,10);
+ if(!tickets||!key||typeof key!=="string"||key.length>120)return false;
+ return _awardPrize30(who,tickets,what,key);
+};
+closeWeek=function(){
+ if(!admGuard())return;
+ var wk=jmgWeekKey(new Date(serverNow()));
+ if(rankClosed["semana:"+wk]){toast("Esta semana já foi fechada e premiada.");return}
+ rankClosed["semana:"+wk]=Date.now();
+ rebuildRanks();
+ var prizes=[5,3,1],n=0;
+ ranks.semanal.slice(0,3).forEach(function(r,i){
+  if(awardPrize(r[0],prizes[i],(i+1)+"º lugar no ranking semanal","semana:"+wk+":"+r[0]))n++;
+  earnBadge(7,r[0]);
+ });
+ toast(n?"🎉 Semana fechada: "+n+" prêmio(s) entregue(s) automático.":"Semana fechada sem prêmio novo.");
+ renderAdmin();jmgSave();
+};
+closeMonth=function(){
+ if(!admGuard())return;
+ var mk=jmgMonthKey(new Date(serverNow()));
+ if(rankClosed["mes:"+mk]){toast("Este mês já foi fechado e premiado.");return}
+ rebuildRanks();
+ if(!ranks.mensal.length){toast("Mês fechado sem vencedor: ranking vazio.");return}
+ rankClosed["mes:"+mk]=Date.now();
+ var who=ranks.mensal[0][0],m=memberOf(who);if(!m)return;
+ m.monthlyWins=(m.monthlyWins||0)+1;
+ m.videosPerTicket=m.videosPerTicket||3;
+ if(m.videosPerTicket<9)m.videosPerTicket=Math.min(9,m.videosPerTicket+3);
+ else m.monthlyLevel=Math.min(12,(m.monthlyLevel||0)+1);
+ earnBadge(8,who);if(m.monthlyLevel>=12)earnBadge(11,who);
+ ADM.prizes.unshift({who:who,tickets:0,what:"1º lugar no ranking mensal — "+m.videosPerTicket+" vídeos por ticket",
+  key:"mes:"+mk+":"+who,done:true,auto:true,undone:false,when:new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})});
+ checkRareDragon(who);syncProfile();renderPrizes();renderAdminCounts();
+ toast("🎉 Mês fechado: "+who+" em 1º — prêmio entregue automático.");
+ renderAdmin();jmgSave();
+};
+/* ---------- admin é simulação explícita, exige conta, não premia a si ---------- */
+isAdmin=false;
+var _setAccount30=setAccount;
+setAccount=function(admin,btn){
+ if(admin&&!isLogged()){
+  toast("Modo admin de teste exige conta logada. No oficial, cargo vem da conta verificada.");
+  admin=false;
+ }
+ _setAccount30(admin,btn);
+ if(admin)toast("⚠ SIMULAÇÃO de admin (só no site de teste). No oficial, cargo vem da conta verificada.");
+};
+admGuard=function(){
+ if(isAdmin&&isLogged())return true;
+ toast("Painel Admin é só pra conta de admin. No teste, ligue a simulação logado; no oficial, cargo vem da conta verificada.");
+ go("perfil");return false;
+};
+var _admTicket30=admTicket;
+admTicket=function(i,d){
+ if(!admGuard())return;
+ var m=ADM.members[i];
+ if(m&&m.name===ME){toast("Simulação de admin não credita ticket pra si mesmo.");return}
+ _admTicket30(i,clampNum(d,-10,10));
+};
+var _confirmAsAdmin30=confirmAsAdmin;
+confirmAsAdmin=function(i){
+ if(!isLogged()){toast("Confirmar como admin exige conta. No oficial, cargo vem da conta verificada.");return false}
+ return _confirmAsAdmin30(i);
+};
+/* ---------- download exige conta em qualquer caminho ---------- */
+var _goOfficialDownload30=goOfficialDownload;
+goOfficialDownload=function(){
+ if(isBanned())return bannedToast("baixar mods");
+ if(!requireAccount("baixar mod"))return false;
+ return _goOfficialDownload30();
+};
+var _recordDownload30=recordDownload;
+recordDownload=function(){
+ if(isBanned())return bannedToast("baixar mods");
+ if(!requireAccount("baixar mod"))return false;
+ /* só registra se o modal de download foi aberto de verdade */
+ var modal=$("dlModal");
+ if(!modal||!modal.classList.contains("open")){
+  toast("Abre o download pelo botão Baixar primeiro.");return false}
+ return _recordDownload30();
+};
+/* ---------- "Não funcionou" com ritmo e sem repetir no mesmo mod ---------- */
+var _failLog={};
+var _testResult30=testResult;
+testResult=function(ok){
+ if(ok)return _testResult30(ok);
+ if(!requireAccount("relatar teste"))return false;
+ if(isBanned())return bannedToast("testar mods");
+ var m=MODS[cur];if(!m)return false;
+ var k=modKey(m),now=serverNow();
+ if(_failLog[k]){toast("Você já relatou problema neste mod. Um moderador olha o motivo.");return false}
+ var recent=Object.keys(_failLog).filter(function(x){return now-_failLog[x]<3600000}).length;
+ if(recent>=3){toast("Calma: no máximo 3 relatos de problema por hora, pra não derrubar mod dos outros em massa.");return false}
+ var r=_testResult30(ok);
+ if(r!==false)_failLog[k]=now;
+ return r;
+};
+var _sendFail30=typeof sendFail==="function"?sendFail:null;
+if(_sendFail30)sendFail=function(btn){
+ if(!requireAccount("relatar teste"))return false;
+ if(isBanned())return bannedToast("testar mods");
+ var now=serverNow();
+ var recent=Object.keys(_failLog).filter(function(x){return now-_failLog[x]<3600000}).length;
+ if(recent>=3){toast("Calma: no máximo 3 relatos de problema por hora.");return false}
+ _failLog["card:"+now]=now;
+ return _sendFail30(btn);
+};
+/* ---------- enviar mod: link válido, duplicado, ritmo, limite real ---------- */
+var _lastSubmitAt=0;
+var _submitMod30=submitMod;
+submitMod=function(){
+ if(isBanned())return bannedToast("enviar mods");
+ if(!requireAccount("enviar mod"))return false;
+ var name=($("envName").value||"").trim(),link=($("envLink").value||"").trim();
+ var url=null;try{url=new URL(link)}catch(e){}
+ if(!url||(url.protocol!=="https:"&&url.protocol!=="http:")){
+  toast("Link inválido: cola um link http(s) de download (MediaFire/Drive).");return false}
+ var host=url.hostname.toLowerCase();
+ if(!/(^|\.)mediafire\.com$|(^|\.)drive\.google\.com$|(^|\.)docs\.google\.com$/.test(host)){
+  toast("Por segurança, o link precisa ser do MediaFire ou Google Drive.");return false}
+ var dup=MODS.some(function(m){return norm(m.n)===norm(name)})
+  ||(ADM.pending||[]).some(function(p){return norm(p.n)===norm(name)});
+ if(dup){toast("Já existe mod com esse nome no catálogo ou aguardando aprovação — confere antes de duplicar.");return false}
+ var now=serverNow();
+ if(now-_lastSubmitAt<60000){toast("Aguarda 1 minuto entre envios.");return false}
+ var meM=memberOf(ME);
+ var infinite=!!(meM&&meM.infinite&&(ADM.manual||[]).some(function(x){
+  return x.who===ME&&/Infinitos/.test(x.badge||"")}));
+ if(!infinite&&weekSent>=10){toast("Limite da semana batido: 10 mods.");return false}
+ var before=weekSent;
+ _submitMod30();
+ if(weekSent>before){_lastSubmitAt=now;weekSent=Math.min(weekSent,10)}
+ return weekSent>before;
+};
+/* ---------- mescla saneada: forjado não vira verdade ---------- */
+var _mergeProgress30=mergeProgress;
+mergeProgress=function(local,server){
+ var m=_mergeProgress30(local,server);
+ if(!m)return m;
+ if(m.xp){
+  var sum=0;Object.keys(m.xp.byDay||{}).forEach(function(d){
+   if(!validDateKey(d)){delete m.xp.byDay[d];return}
+   m.xp.byDay[d].total=clampNum(m.xp.byDay[d].total,0,400);
+   m.xp.byDay[d].repeat=clampNum(m.xp.byDay[d].repeat,0,200);
+   sum+=m.xp.byDay[d].total;
+  });
+  m.xp.total=clampNum(m.xp.total,0,sum);
+ }
+ m.tickets=clampNum(m.tickets,0,Math.min(clampNum(local&&local.tickets,0,10000),clampNum(server&&server.tickets,0,10000))+10);
+ if(m.botLink){m.botLink.linked=false;m.botLink.opaqueId=null;
+  if(m.botLink.state!=="pendente_api")m.botLink.state="nao_vinculado"}
+ if(m.missions){
+  Object.keys(m.missions.dailyDoneDays||{}).forEach(function(d){
+   if(!validDateKey(d))delete m.missions.dailyDoneDays[d]});
+  var days=Object.keys(m.missions.dailyDoneDays||{}).length;
+  Object.keys(m.missions.chestClaimed||{}).forEach(function(k){
+   if(!/^\d+$/.test(k)||+k>Math.floor(days/7))delete m.missions.chestClaimed[k]});
+  m.missions.seen=Object.assign({},(server&&server.missions&&server.missions.seen)||{},
+   (local&&local.missions&&local.missions.seen)||{},m.missions.seen||{});
+  m.missions.claims=Object.assign({},(server&&server.missions&&server.missions.claims)||{},
+   (local&&local.missions&&local.missions.claims)||{},m.missions.claims||{});
+ }
+ if(m.penalty&&server&&server.penalty){
+  /* selo ativo no servidor não some por edição local com data nova */
+  var srv={};(server.penalty.seals||[]).forEach(function(s){srv[s.id]=s});
+  (m.penalty.seals||[]).forEach(function(s){
+   if(srv[s.id]&&srv[s.id].active&&!s.active){s.active=true;s.removedAt=0;s.removedReason=""}
+  });
+ }
+ return m;
+};
+var _progressSections30=progressSections;
+progressSections=function(){
+ var s=_progressSections30();
+ s.missions=S.missions;
+ return s;
+};
+var _jmgDailyChest30=jmgDailyChest;
+jmgDailyChest=function(){sanitizeState();return _jmgDailyChest30()};
+var _jmgTouchStreak30=jmgTouchStreak;
+jmgTouchStreak=function(){sanitizeState();return _jmgTouchStreak30()};
+/* relógio do servidor de teste quando sincroniza */
+var _flushSync30=typeof flushSync==="function"?flushSync:null;
+/* montagem v30 */
+sanitizeState();
+isAdmin=false;
+if(typeof renderWaitAdmin==="function")renderWaitAdmin();
+if(typeof refreshCards==="function")refreshCards();
+if(cur!=null&&MODS[cur]&&typeof renderDetailState==="function")renderDetailState();
 </script>
 </body></html>
