@@ -10149,4 +10149,430 @@ window.versoes50={atts:atts50,canPost:canPost50,submit:submitAtt50,approve:appro
 injectPostar50();renderProfile50();
 })();
 </script>
+<!-- v51: quem postou o mod, com fotinho e nome bonito na página do mod -->
+<style id="v51-postado-por">
+.poster51{margin:12px 16px 0;padding:13px 14px;border:1px solid rgba(212,175,55,.30);
+ border-radius:20px;background:radial-gradient(300px 130px at 92% 0%,rgba(167,139,250,.20),transparent 65%),
+ linear-gradient(155deg,rgba(88,60,160,.16),rgba(18,16,26,.96));color:#f5efe2;box-shadow:0 12px 28px rgba(0,0,0,.28)}
+.poster51Main{width:100%;display:flex;align-items:center;gap:13px;padding:0;border:0;background:none;
+ color:inherit;text-align:left;font:inherit;cursor:pointer;min-width:0;min-height:58px}
+.poster51Main:active{transform:scale(.995)}
+.avatar51{width:56px;height:56px;flex:none;border-radius:50%;display:grid;place-items:center;overflow:hidden;
+ border:2px solid rgba(242,212,136,.85);background:linear-gradient(145deg,#f6dd9a,#8b5cf6);
+ color:#201503;font-size:21px;font-weight:950;box-shadow:0 8px 20px rgba(0,0,0,.38)}
+.avatar51 img{width:100%;height:100%;display:block;object-fit:cover}
+.avatar51.catalog{background:linear-gradient(145deg,#2b213d,#120d1d);color:#f2d488;font-size:15px;letter-spacing:.04em}
+.poster51Info{flex:1;min-width:0}
+.poster51Kicker{display:block;color:#cbbf9f;font-size:10.5px;font-weight:900;letter-spacing:.13em;text-transform:uppercase}
+.poster51Name{display:flex;align-items:center;gap:7px;min-width:0;margin-top:2px;color:#fff;font-size:18px;font-weight:900;line-height:1.15}
+.poster51Name span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.poster51Handle{display:block;margin-top:2px;color:#bdb4a4;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.poster51Tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.tag51{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;font-size:10px;
+ font-weight:850;line-height:1.25;border:1px solid rgba(212,175,55,.45);color:#f3d27a;background:rgba(212,175,55,.09)}
+.tag51.ok{color:#8fe6aa;border-color:rgba(62,207,110,.45);background:rgba(62,207,110,.09)}
+.tag51.admin{color:#201503;border-color:transparent;background:linear-gradient(90deg,#f6dd9a,#d9a94f)}
+.tag51.level{color:#d8ccff;border-color:rgba(167,139,250,.5);background:rgba(124,92,214,.14)}
+.poster51Chev{flex:none;color:#d9c98f;font-size:25px;line-height:1}
+.poster51Author{margin-top:11px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08);
+ color:#bdb4a4;font-size:12.5px;line-height:1.45;overflow-wrap:anywhere}
+.poster51Author b{color:#f5efe2}
+.cardPoster51{display:flex;align-items:center;gap:7px;min-width:0;margin-top:8px;color:#bdb4a4;font-size:11.5px}
+.cardPoster51 .avatar51{width:24px;height:24px;border-width:1px;font-size:10px;box-shadow:none}
+.cardPoster51 .avatar51.catalog{font-size:7px}
+.cardPoster51 b{color:#f5efe2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.senderRow .avatar51{width:26px;height:26px;border-width:1px;font-size:11px;box-shadow:none}
+.senderRow .avatar51.catalog{font-size:7px}
+.senderRow b.posterLink51,.attPoster51{cursor:pointer}
+.attPoster51{display:inline-flex;align-items:center;gap:6px;margin-top:5px;padding:4px 9px 4px 4px;
+ border:1px solid rgba(212,175,55,.35);border-radius:999px;background:rgba(212,175,55,.07);
+ color:#f5efe2;font:inherit;font-size:11.5px;font-weight:750;cursor:pointer;min-height:32px}
+.attPoster51 .avatar51{width:23px;height:23px;border-width:1px;font-size:10px;box-shadow:none}
+.attPoster51 .avatar51.catalog{font-size:7px}
+.public51{padding-bottom:24px}
+.public51Card{margin:14px 16px 0;padding:20px 16px 16px;border:1px solid rgba(212,175,55,.32);border-radius:24px;
+ background:radial-gradient(340px 170px at 90% 0%,rgba(167,139,250,.24),transparent 65%),
+ linear-gradient(160deg,#241a35,#120f1c);text-align:center;color:#f5efe2}
+.public51Card .avatar51{width:84px;height:84px;margin:0 auto;font-size:32px}
+.public51Card .avatar51.catalog{font-size:20px}
+.public51Card h2{margin:12px 0 2px;color:#fff;font-size:24px;line-height:1.15;overflow-wrap:anywhere}
+.public51Card .poster51Handle{font-size:13.5px}
+.public51Card .poster51Tags{justify-content:center}
+.public51Note{margin:12px auto 0;max-width:560px;color:#c9c0ae;font-size:13px;line-height:1.5}
+.public51Stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:16px 16px 0;overflow:hidden;
+ border:1px solid rgba(255,255,255,.10);border-radius:18px;background:rgba(255,255,255,.035)}
+.public51Stats div{padding:13px 4px;text-align:center;min-width:0}
+.public51Stats div+div{border-left:1px solid rgba(255,255,255,.08)}
+.public51Stats b{display:block;color:#fff;font-size:19px;line-height:1.1}
+.public51Stats span{display:block;margin-top:4px;color:#bdb4a4;font-size:9.5px;font-weight:850;
+ letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.public51Mods{margin:18px 16px 0}
+.public51Mods h3{margin:0 0 10px;color:#fff;font-size:18px}
+.public51Mod{width:100%;display:flex;align-items:center;gap:12px;padding:10px;margin-top:9px;border:1px solid rgba(255,255,255,.10);
+ border-radius:17px;background:rgba(255,255,255,.035);color:#f5efe2;text-align:left;font:inherit;cursor:pointer;min-width:0}
+.public51Mod img{width:54px;height:66px;flex:none;border-radius:12px;object-fit:cover;background:#222}
+.public51Mod .grow{flex:1;min-width:0}
+.public51Mod b{display:block;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.public51Mod small{display:block;margin-top:3px;color:#bdb4a4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:700px){
+ .poster51,.public51Card,.public51Stats,.public51Mods{margin-left:26px;margin-right:26px}
+ .public51Mods{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+ .public51Mods h3{grid-column:1/-1}
+}
+@media(max-width:360px){
+ .poster51{margin-left:12px;margin-right:12px;padding:12px}
+ .avatar51{width:50px;height:50px}
+ .poster51Name{font-size:16.5px}
+ .public51Card,.public51Stats,.public51Mods{margin-left:12px;margin-right:12px}
+}
+</style>
+<script>
+/* ================= v51: Postado por =================
+   Quem postou no site fica bonito e separado do autor original.
+   Foto de perfil só aparece quando já foi liberada no nível 10;
+   mod antigo do catálogo não ganha pessoa inventada. */
+(function(){
+"use strict";
+function esc51(x){
+ return typeof esc==="function"?esc(x):String(x==null?"":x)
+  .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function txt51(x){return String(x==null?"":x).trim()}
+function slug51(x){
+ var s=txt51(x).toLowerCase();
+ try{s=s.normalize("NFD").replace(/[\u0300-\u036f]/g,"")}catch(e){}
+ return s.replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"");
+}
+function pretty51(handle){
+ if(handle==="katsuo")return "Katsuo";
+ return txt51(handle).replace(/[_-]+/g," ").replace(/\s+/g," ")
+  .replace(/\b\w/g,function(c){return c.toUpperCase()})||"Jogador Global";
+}
+function rawSender51(m){
+ if(!m)return "";
+ return txt51(m.sender||m.submittedByName||m.postedBy||m.poster||m.by||m.owner||"");
+}
+function isCatalog51(raw){
+ var s=slug51(raw);
+ return !s||s==="catalogo"||s==="catalog"||s==="jogos_mods_global"||s==="mods_global";
+}
+function member51(handle){
+ var list=(typeof ADM!=="undefined"&&ADM&&ADM.members)||[];
+ var wanted=slug51(handle);
+ for(var i=0;i<list.length;i++){
+  var m=list[i]||{};
+  if(slug51(m.name)===wanted||slug51(m.handle)===wanted||slug51(m.username)===wanted)return m;
+ }
+ return null;
+}
+function isMe51(handle){
+ var h=slug51(handle);
+ if(typeof ME!=="undefined"&&h===slug51(ME))return true;
+ return !!(typeof S!=="undefined"&&S&&S.profile&&h===slug51(S.profile.name));
+}
+function validPhoto51(u){
+ u=txt51(u);
+ return /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u)
+  ||/^https:\/\/[^\s"'<>]+$/i.test(u);
+}
+function level51(member,me){
+ if(me&&typeof S!=="undefined"&&S&&S.xp&&typeof levelFromXP==="function")
+  return levelFromXP(S.xp.total||0);
+ if(member&&member.level!=null)return Math.max(1,parseInt(member.level,10)||1);
+ if(member&&member.xp!=null&&typeof levelFromXP==="function")return levelFromXP(member.xp||0);
+ return null;
+}
+function photo51(member,me,level){
+ if(me){
+  if(typeof foto44Atual==="function"){
+   var atual=foto44Atual();
+   return validPhoto51(atual)?atual:"";
+  }
+  if(level!=null&&level<10)return "";
+  var mine=(typeof S!=="undefined"&&S&&S.profile&&S.profile.photo)||"";
+  return validPhoto51(mine)?mine:"";
+ }
+ if(level!=null&&level<10)return "";
+ var photo=member&&(member.photo||member.avatar||member.profilePhoto||member.foto);
+ return validPhoto51(photo)?txt51(photo):"";
+}
+function badge51(member,me){
+ if(me&&typeof BADGES!=="undefined"&&BADGES){
+  var earned=BADGES.filter(function(b){return b&&b.on});
+  var rare=earned.filter(function(b){return b.kind==="rara"||b.kind==="zyrt"})[0];
+  var chosen=rare||earned[earned.length-1];
+  if(chosen)return {name:chosen.n,count:earned.length};
+ }
+ if(member){
+  var featured=member.featuredBadge||member.badgeFeatured||member.insigniaDestaque;
+  if(featured)return {name:txt51(featured),count:Array.isArray(member.badges)?member.badges.length:(member.badges||0)};
+  if(Array.isArray(member.badges)&&member.badges.length){
+   var last=member.badges[member.badges.length-1];
+   return {name:txt51(last&&last.n||last),count:member.badges.length};
+  }
+  if(member.badges)return {name:"",count:parseInt(member.badges,10)||0};
+ }
+ return {name:"",count:0};
+}
+function posterOf51(modOrHandle){
+ var raw=typeof modOrHandle==="string"?modOrHandle:rawSender51(modOrHandle);
+ if(isCatalog51(raw)){
+  return {catalog:true,handle:"catalogo",name:"Jogos Mods Global",photo:"",
+   verified:false,tester:false,admin:false,level:null,title:"Catálogo do site",
+   badge:"",badgeCount:0,tests:null,sent:null};
+ }
+ var handle=slug51(raw)||raw;
+ var member=member51(handle);
+ var me=isMe51(handle);
+ var level=level51(member,me);
+ var badge=badge51(member,me);
+ var verified=false;
+ if(me&&typeof accountState==="function")verified=accountState()==="verificada";
+ else if(member)verified=member.verified===true||slug51(member.status)==="verificada";
+ var tester=false;
+ if(me)tester=!!((typeof BADGES!=="undefined"&&BADGES&&BADGES[5]&&BADGES[5].on)
+   ||(typeof S!=="undefined"&&S&&S.stats&&S.stats.tests>0)||(member&&member.tests>0));
+ else tester=!!(member&&(member.tester||member.tests>0));
+ var admin=!!(member&&(member.role==="admin"||member.admin===true))
+  ||(me&&typeof isAdmin!=="undefined"&&!!isAdmin);
+ var name="";
+ if(me&&typeof S!=="undefined"&&S&&S.profile&&S.profile.name)name=S.profile.name;
+ else if(member)name=member.displayName||member.nome||"";
+ if(!name)name=pretty51(handle);
+ return {
+  catalog:false,handle:handle,name:txt51(name),photo:photo51(member,me,level),
+  verified:verified,tester:tester,admin:admin,level:level,
+  title:level!=null&&typeof titleForLevel==="function"?titleForLevel(level):txt51(member&&member.title),
+  badge:badge.name,badgeCount:badge.count,
+  tests:member&&member.tests!=null?member.tests:null,
+  sent:member&&member.sent!=null?member.sent:null,me:me
+ };
+}
+function initials51(p){
+ if(p.catalog)return "JMG";
+ var parts=txt51(p.name).split(/\s+/).filter(Boolean);
+ return ((parts[0]||"?").charAt(0)+(parts.length>1?parts[parts.length-1].charAt(0):"")).toUpperCase();
+}
+function avatarHTML51(p){
+ return '<span class="avatar51'+(p.catalog?" catalog":"")+'" aria-hidden="true">'
+  +(p.photo?'<img src="'+esc51(p.photo)+'" alt="">':esc51(initials51(p)))+'</span>';
+}
+function tags51(p){
+ var t=[];
+ if(p.verified)t.push('<span class="tag51 ok">✓ verificada</span>');
+ if(p.tester)t.push('<span class="tag51">✓ Testador</span>');
+ if(p.admin)t.push('<span class="tag51 admin">ADMIN</span>');
+ if(p.badge)t.push('<span class="tag51">🏅 '+esc51(p.badge)+'</span>');
+ else if(p.badgeCount)t.push('<span class="tag51">🏅 '+p.badgeCount+' insígnia'+(p.badgeCount>1?"s":"")+'</span>');
+ if(p.level!=null)t.push('<span class="tag51 level">Nível '+p.level+(p.title?" · "+esc51(p.title):"")+'</span>');
+ else if(p.catalog)t.push('<span class="tag51 level">Catálogo do site</span>');
+ return t.join("");
+}
+function handleLine51(p){
+ return p.catalog?"catálogo antigo · sem dono no site":"@"+p.handle;
+}
+function blockHTML51(m){
+ var p=posterOf51(m);
+ var autor=txt51(m&&m.autor)||"N/A";
+ return '<button type="button" class="poster51Main" onclick="openPublicProfile51(\''
+  +esc51(p.handle)+'\')" aria-label="Ver perfil de '+esc51(p.name)+'">'
+  +avatarHTML51(p)
+  +'<span class="poster51Info"><span class="poster51Kicker">Postado por</span>'
+  +'<span class="poster51Name"><span>'+esc51(p.name)+'</span>'
+  +(p.verified?'<span aria-label="Conta verificada" title="Conta verificada">✓</span>':"")
+  +'</span><span class="poster51Handle">'+esc51(handleLine51(p))+'</span>'
+  +(tags51(p)?'<span class="poster51Tags">'+tags51(p)+'</span>':"")
+  +'</span><span class="poster51Chev" aria-hidden="true">›</span></button>'
+  +'<div class="poster51Author">Autor original do mod: <b>'+esc51(autor)+'</b>'
+  +' · quem postou aqui é a conta acima.</div>';
+}
+function renderDetail51(){
+ var det=document.getElementById("detalhe");
+ if(!det||typeof MODS==="undefined"||typeof cur==="undefined"||!MODS[cur])return;
+ var m=MODS[cur];
+ var box=document.getElementById("poster51");
+ if(!box){
+  box=document.createElement("section");
+  box.id="poster51";box.className="poster51";
+  var actions=det.querySelector(".detailActions");
+  var gal=document.getElementById("galBox");
+  if(actions&&actions.parentNode)actions.parentNode.insertBefore(box,actions.nextSibling);
+  else if(gal&&gal.parentNode)gal.parentNode.insertBefore(box,gal);
+  else{
+   var hero=det.querySelector(".hero");
+   if(hero&&hero.parentNode)hero.parentNode.insertBefore(box,hero.nextSibling);
+   else det.appendChild(box);
+  }
+ }
+ box.innerHTML=blockHTML51(m);
+ var autor=document.getElementById("dAutor");
+ if(autor&&autor.parentNode){
+  var label=autor.parentNode.querySelector("span");
+  if(label)label.textContent="Autor original";
+ }
+ enhanceAttachments51();
+}
+function cardLine51(m){
+ var p=posterOf51(m);
+ return '<div class="cardPoster51">'+avatarHTML51(p)
+  +'<span>Postado por</span><b>'+esc51(p.name)+'</b>'
+  +(p.verified?'<span title="Conta verificada">✓</span>':"")+'</div>';
+}
+function enhanceSenderRows51(){
+ document.querySelectorAll(".senderRow").forEach(function(row){
+  if(row.dataset&&row.dataset.poster51)return;
+  var b=row.querySelector("b");if(!b)return;
+  var p=posterOf51(b.textContent);
+  if(row.dataset)row.dataset.poster51="1";
+  b.textContent=p.name;b.className=(b.className+" posterLink51").trim();
+  b.title="Ver perfil de "+p.name;
+  b.onclick=function(ev){
+   if(ev&&ev.stopPropagation)ev.stopPropagation();
+   openPublicProfile51(p.handle);
+  };
+  var avatar=document.createElement("span");
+  avatar.innerHTML=avatarHTML51(p);
+  row.insertBefore(avatar.firstChild,row.firstChild);
+ });
+}
+function enhanceAttachments51(){
+ document.querySelectorAll(".att50 .attMeta50").forEach(function(meta){
+  if(meta.dataset&&meta.dataset.poster51)return;
+  var bs=meta.querySelectorAll("b");
+  var by=null;
+  bs.forEach(function(b){
+   var before=b.previousSibling;
+   if(before&&/enviado por\s*$/i.test(before.textContent||""))by=b;
+  });
+  if(!by&&bs.length)by=bs[bs.length-1];
+  if(!by)return;
+  var p=posterOf51(by.textContent);
+  if(meta.dataset)meta.dataset.poster51="1";
+  by.textContent=p.name;
+  var btn=document.createElement("button");
+  btn.type="button";btn.className="attPoster51";
+  btn.innerHTML=avatarHTML51(p)+'<span>Postado por '+esc51(p.name)+'</span>';
+  btn.onclick=function(ev){
+   if(ev&&ev.stopPropagation)ev.stopPropagation();
+   openPublicProfile51(p.handle);
+  };
+  meta.appendChild(document.createElement("br"));
+  meta.appendChild(btn);
+ });
+}
+function modsOf51(p){
+ if(typeof MODS==="undefined")return [];
+ return MODS.filter(function(m){
+  if(m.removedAdm||m.hiddenAdm)return false;
+  var other=posterOf51(m);
+  return p.catalog?other.catalog:slug51(other.handle)===slug51(p.handle);
+ });
+}
+function ensurePublicScreen51(){
+ var screen=document.getElementById("perfil-publico");
+ if(screen)return screen;
+ screen=document.createElement("div");
+ screen.className="screen public51";screen.id="perfil-publico";
+ var main=document.getElementById("main")||document.querySelector("main");
+ if(main)main.appendChild(screen);
+ if(typeof JMG_SCREENS!=="undefined"&&JMG_SCREENS.indexOf("perfil-publico")<0)
+  JMG_SCREENS.push("perfil-publico");
+ return screen;
+}
+var lastMod51=null;
+function openPublicProfile51(handle){
+ var p=posterOf51(handle);
+ var screen=ensurePublicScreen51();
+ if(typeof cur!=="undefined"&&typeof MODS!=="undefined"&&MODS[cur])lastMod51=cur;
+ var mods=modsOf51(p);
+ var confirmed=mods.filter(function(m){return m.s==="ok"}).length;
+ var likes=mods.reduce(function(sum,m){return sum+(m.likes||0)},0);
+ var note=p.catalog
+  ?"Este mod veio do catálogo antigo do Jogos Mods Global. Não inventamos uma pessoa como dona dele."
+  :(p.me?"Este é o seu perfil público no site de teste.":"Perfil público de quem postou mods aqui no Jogos Mods Global.");
+ screen.innerHTML='<div class="titleRow"><button class="backBtn" onclick="backFromPublic51()">‹ Voltar</button>'
+  +'<h1 class="title">Perfil</h1></div>'
+  +'<section class="public51Card">'+avatarHTML51(p)
+  +'<h2>'+esc51(p.name)+(p.verified?' <span title="Conta verificada">✓</span>':"")+'</h2>'
+  +'<span class="poster51Handle">'+esc51(handleLine51(p))+'</span>'
+  +(tags51(p)?'<div class="poster51Tags">'+tags51(p)+'</div>':"")
+  +'<p class="public51Note">'+esc51(note)+'</p></section>'
+  +'<section class="public51Stats">'
+  +'<div><b>'+mods.length+'</b><span>mods postados</span></div>'
+  +'<div><b>'+confirmed+'</b><span>confirmados</span></div>'
+  +'<div><b>'+likes+'</b><span>likes</span></div>'
+  +'<div><b>'+(p.badgeCount||0)+'</b><span>insígnias</span></div></section>'
+  +'<section class="public51Mods"><h3>Mods de '+esc51(p.name)+'</h3>'
+  +(mods.length?mods.slice(0,24).map(function(m){
+    var i=MODS.indexOf(m);
+    return '<button type="button" class="public51Mod" onclick="openMod('+i+')">'
+     +'<img src="'+esc51(m.img)+'" alt=""><span class="grow"><b>'+esc51(m.n)+'</b>'
+     +'<small>'+esc51(m.c||"")+' · '+esc51(m.p||"")+' · Autor original: '+esc51(m.autor||"N/A")+'</small></span>'
+     +'<span class="poster51Chev">›</span></button>';
+   }).join(""):'<p class="muted">Nenhum mod postado ainda.</p>')
+  +'</section>';
+ if(typeof go==="function")go("perfil-publico");
+ return p;
+}
+function backFromPublic51(){
+ if(lastMod51!=null&&typeof openMod==="function"){openMod(lastMod51);return}
+ if(typeof go==="function")go("catalogo");
+}
+window.openPublicProfile51=openPublicProfile51;
+window.backFromPublic51=backFromPublic51;
+
+/* página do mod: abre e troca de mod sempre com o bloco certo */
+if(typeof openMod==="function"){
+ var _openMod51=openMod;
+ openMod=function(i){
+  var r=_openMod51.apply(this,arguments);
+  renderDetail51();
+  return r;
+ };
+}
+if(typeof go==="function"){
+ var _go51=go;
+ go=function(id){
+  var r=_go51.apply(this,arguments);
+  if(id==="detalhe")renderDetail51();
+  if(id==="comunidade")enhanceSenderRows51();
+  return r;
+ };
+}
+/* cards do catálogo/início: mesma fotinho e nome, sem poluir */
+if(typeof cardHTML==="function"){
+ var _cardHTML51=cardHTML;
+ cardHTML=function(m){
+  var html=_cardHTML51.apply(this,arguments);
+  if(html.indexOf("cardPoster51")>-1)return html;
+  return html.replace('<div class="cardfoot">',cardLine51(m)+'<div class="cardfoot">');
+ };
+}
+/* comunidade: linha enviada por ganha avatar e toque pro perfil */
+if(typeof renderWaitAdmin==="function"){
+ var _renderWaitAdmin51=renderWaitAdmin;
+ renderWaitAdmin=function(){
+  var r=_renderWaitAdmin51.apply(this,arguments);
+  enhanceSenderRows51();
+  return r;
+ };
+}
+/* anexos/versões: quem enviou cada versão usa o mesmo perfil */
+if(typeof renderDetail50==="function"){
+ var _renderDetail50_51=renderDetail50;
+ renderDetail50=function(){
+  var r=_renderDetail50_51.apply(this,arguments);
+  enhanceAttachments51();
+  return r;
+ };
+}
+window.postadoPor51={
+ posterOf:posterOf51,renderDetail:renderDetail51,openProfile:openPublicProfile51,
+ avatarHTML:avatarHTML51,cardLine:cardLine51,blockHTML:blockHTML51,modsOf:modsOf51
+};
+renderDetail51();
+enhanceSenderRows51();
+})();
+</script>
+
 </body></html>
