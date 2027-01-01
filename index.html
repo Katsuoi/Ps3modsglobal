@@ -46,7 +46,7 @@ window.__jmg41Teto=setTimeout(function(){
    teto de 4s revelava no meio do parse em celular lento; a foto do hero
    ainda era trocada no fim do arquivo. Agora: hero já nasce com a foto
    final, revelação só no fim de tudo e guarda de versão contra cache. */
-window.JMG60={versao:"20270101-v62",
+window.JMG60={versao:"20270101-v63",
  decide:function(atual,remota,urlV){
   if(!remota||remota===atual)return null;
   if(remota<atual)return null;
@@ -15431,6 +15431,384 @@ var st0=st62();
 if(st0&&st0.chosenAt&&st0.hidden===undefined)st0.hidden=true;
 if(window.classes61&&typeof window.classes61.render==="function")window.classes61.render();
 window.classe62={fechar:fechar62,nota:notaFechada62};
+})();
+</script>
+
+<style>
+/* v63: seleção de classe imersiva + perfil público limpo */
+.classe63{margin:14px 16px 0;padding:0;border-radius:22px;overflow:hidden;
+ background:radial-gradient(120% 160% at 15% 0%,#3a2560 0%,#1d1830 45%,#100e18 100%);
+ border:1px solid #d9b45b45;box-shadow:0 10px 28px #00000055}
+.classe63 *{box-sizing:border-box}
+.classe63Fechada{display:flex;align-items:center;gap:13px;padding:15px 16px}
+.classe63Medalha{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;
+ background:radial-gradient(circle at 35% 30%,#4a3577,#191126 70%);
+ border:2px solid #d9b45b;box-shadow:0 0 0 3px #d9b45b26,0 0 18px #7a3cff55;color:#f2d488}
+.classe63Medalha svg{width:30px;height:30px}
+.classe63Info{flex:1;min-width:0}
+.classe63Info small{display:block;color:#c9a94f;font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.classe63Info h3{margin:2px 0 3px;font-size:18px;line-height:1.15;color:#fff}
+.classe63Info p{margin:0;color:#c9bfe0;font-size:12.5px;line-height:1.45}
+.classe63Bar{height:7px;margin-top:8px;border-radius:99px;background:#ffffff14;overflow:hidden}
+.classe63Bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7a3cff,#d9b45b)}
+.classe63Toggle{flex:none;min-height:44px;padding:10px 15px;border-radius:99px;cursor:pointer;
+ background:#d9b45b1c;border:1px solid #d9b45b66;color:#f2d488;font-weight:800;font-size:13px;touch-action:manipulation}
+.classe63Toggle:active{transform:scale(.97)}
+.classe63Aberta{padding:18px 16px 16px}
+.classe63Aberta h3{margin:0;font-size:21px;color:#fff}
+.classe63Aberta .sub63{margin:5px 0 0;color:#c9bfe0;font-size:13px;line-height:1.5}
+.classe63Grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+@media(min-width:760px){.classe63Grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.classe63Card{position:relative;text-align:left;cursor:pointer;color:#fff;padding:14px 13px 12px;border-radius:18px;
+ background:linear-gradient(165deg,#ffffff0d,#ffffff04);border:1px solid #ffffff1c;touch-action:manipulation;min-height:132px}
+.classe63Card:active{transform:scale(.98)}
+.classe63Card .ic63{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;margin-bottom:9px;
+ background:radial-gradient(circle at 35% 30%,#4a3577,#191126 72%);border:1.5px solid #d9b45b88;color:#f2d488}
+.classe63Card .ic63 svg{width:22px;height:22px}
+.classe63Card b{display:block;font-size:15px;line-height:1.2}
+.classe63Card .spec63{display:block;margin-top:2px;color:#f2d488;font-size:11.5px;font-weight:700}
+.classe63Card small{display:block;margin-top:5px;color:#bdb1d6;font-size:11.5px;line-height:1.4}
+.classe63Card .nv63{display:inline-block;margin-top:8px;padding:3px 8px;border-radius:99px;
+ background:#7a3cff26;border:1px solid #9b5cff55;color:#d9c8ff;font-size:10.5px;font-weight:800}
+.classe63Card.on{border-color:#d9b45b;background:linear-gradient(165deg,#d9b45b2b,#7a3cff24);
+ box-shadow:0 0 0 1px #d9b45b66,0 8px 20px #00000044}
+.classe63Card.on::after{content:"SUA CLASSE";position:absolute;top:10px;right:10px;
+ color:#201503;background:linear-gradient(180deg,#f3d27a,#d9a94f);border-radius:99px;
+ padding:3px 8px;font-size:9px;font-weight:900;letter-spacing:.08em}
+.classe63Card:disabled{opacity:.42;cursor:default}
+.classe63Nota{margin:13px 0 0;color:#a99bc4;font-size:12px;line-height:1.5;text-align:center}
+.classe63Fechar{display:block;margin:12px auto 0;min-height:44px;padding:10px 22px;border-radius:99px;cursor:pointer;
+ background:#ffffff0d;border:1px solid #ffffff26;color:#fff;font-weight:800;touch-action:manipulation}
+.classe63Chip{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:99px;vertical-align:middle;
+ background:#7a3cff26;border:1px solid #9b5cff55;color:#d9c8ff;font-size:10.5px;font-weight:800}
+/* perfil público v63: só o necessário, bonito */
+.pub63{padding-bottom:26px}
+.pub63Top{margin:12px 16px 0;padding:22px 16px 18px;border-radius:24px;text-align:center;
+ background:radial-gradient(130% 170% at 50% 0%,#3a2560 0%,#1d1830 52%,#100e18 100%);
+ border:1px solid #d9b45b45;box-shadow:0 10px 28px #00000055}
+.pub63Ava{width:92px;height:92px;margin:0 auto;border-radius:50%;display:grid;place-items:center;overflow:hidden;
+ background:radial-gradient(circle at 35% 30%,#4a3577,#191126 72%);border:2.5px solid #d9b45b;
+ box-shadow:0 0 0 4px #d9b45b22,0 0 24px #7a3cff55;color:#f2d488;font-size:30px;font-weight:900;position:relative}
+.pub63Ava img{width:100%;height:100%;object-fit:cover}
+.pub63Top h2{margin:12px 0 2px;font-size:23px;color:#fff}
+.pub63Handle{color:#a99bc4;font-size:13px}
+.pub63Tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
+.pub63Tags span{padding:5px 10px;border-radius:99px;background:#ffffff0d;border:1px solid #ffffff22;
+ color:#e9e2f5;font-size:11.5px;font-weight:700}
+.pub63Tags .ouro63{background:#d9b45b1f;border-color:#d9b45b66;color:#f2d488}
+.pub63Stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 16px 0}
+.pub63Stats div{padding:13px 6px;border-radius:16px;text-align:center;background:#17121f;border:1px solid #ffffff17}
+.pub63Stats b{display:block;font-size:19px;color:#f2d488}
+.pub63Stats span{font-size:11px;color:#a99bc4}
+.pub63Sec{margin:18px 16px 0}
+.pub63Sec h3{margin:0 0 10px;font-size:16px;color:#fff}
+.pub63Grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:760px){.pub63Grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pub63Mod{text-align:left;cursor:pointer;padding:0;overflow:hidden;border-radius:16px;color:#fff;
+ background:#17121f;border:1px solid #ffffff17;touch-action:manipulation}
+.pub63Mod img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:#000}
+.pub63Mod span{display:block;padding:9px 11px 11px}
+.pub63Mod b{display:block;font-size:13.5px;line-height:1.3}
+.pub63Mod small{color:#a99bc4;font-size:11px}
+.pub63Vazio{color:#a99bc4;font-size:13px}
+</style>
+<script>
+/* v63: classe fecha de verdade + seleção imersiva + nível da classe +
+   perfil público limpo. Pedido Zyrt 01/01/2027 15:18 -03 (vídeo: a aba
+   ainda não escondia). Causa: o estado antigo "aberto" (hidden=false)
+   ficava salvo e a v62 só fechava quando hidden era undefined.
+   Agora: abrir o perfil ou recarregar = fechada, sempre; só abre se a
+   pessoa tocar em Mostrar, e selecionar fecha na hora. */
+(function(){
+"use strict";
+var aberta63=false; /* só na sessão, nunca salvo */
+function esc63(s){return String(s==null?"":s).replace(/[&<>\"']/g,function(c){
+ return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function st63(){
+ if(typeof S==="undefined")return null;
+ if(!S.classe57)S.classe57={id:"aventureiro",chosenAt:0,lastChangeAt:0,progress:{},history:[]};
+ S.classe57.progress=S.classe57.progress||{};
+ return S.classe57;
+}
+function lista63(){
+ return (window.classes61&&window.classes61.list)||
+  (window.classes57&&window.classes57.CLASSES)||[];
+}
+function classe63(id){
+ var l=lista63();
+ return l.filter(function(c){return c.id===id})[0]||l[0]||{id:"aventureiro",nome:"Aventureiro Errante",spec:"Um pouco de tudo",desc:""};
+}
+function pontos63(id){
+ var st=st63();if(!st)return 0;
+ var p=st.progress[id||st.id];
+ return p?(p.points||0):0;
+}
+var LIM63=[10,25,50,100,175,275];
+function nivelClasse63(id){
+ var p=pontos63(id),lvl=1;
+ LIM63.forEach(function(t){if(p>=t)lvl++});
+ return lvl;
+}
+function proximo63(id){
+ var p=pontos63(id);
+ for(var i=0;i<LIM63.length;i++)if(p<LIM63[i])return LIM63[i];
+ return null;
+}
+function can63(){
+ if(window.classes61&&typeof window.classes61.canChange==="function")
+  return window.classes61.canChange();
+ var st=st63();
+ return{ok:!st||!st.chosenAt,first:!st||!st.chosenAt,waitDays:0};
+}
+var ICON63={
+ aventureiro:'<path d="M12 3l2.2 5.2L20 9l-4.2 3.8L17 18.5 12 15.6 7 18.5l1.2-5.7L4 9l5.8-.8z"/>',
+ testador:'<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ criador:'<path d="M14 4l6 6-8.5 8.5H5.5V12.5z"/><path d="M12 6l6 6"/>',
+ tradutor:'<path d="M4 5h9M8.5 3v2c0 4-2.5 7.5-5.5 9.5M5.5 8.5c1.8 3 4.8 5.5 8 6.5M13 21l4.5-10L22 21M14.8 17h5.4"/>',
+ conversor:'<path d="M9 3h6M10 3v6l-5.5 9A2.4 2.4 0 0 0 6.6 21h10.8a2.4 2.4 0 0 0 2.1-3L14 9V3"/><path d="M7.5 15h9"/>',
+ cacador:'<circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21M8.5 11h5M11 8.5v5"/>',
+ guardiao:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/>',
+ arquivista:'<path d="M5 4h4v16H5zM11 4h4v16h-4zM17.5 5.5l3.8 1-4 14.5-3.8-1z"/>',
+ mentor:'<path d="M12 21s-7-4.6-9-9c-1.2-2.7.4-6 3.5-6C9 6 11 8 12 9.5 13 8 15 6 17.5 6c3.1 0 4.7 3.3 3.5 6-2 4.4-9 9-9 9z"/>'};
+function icone63(id){
+ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" '+
+  'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
+  (ICON63[id]||ICON63.aventureiro)+'</svg>';
+}
+function fechar63(){
+ aberta63=false;
+ var st=st63();
+ if(st){st.hidden=true;
+  if(typeof jmgSave==="function")jmgSave();}
+ render63();
+ return true;
+}
+function render63(){
+ var prof=document.getElementById("perfil");if(!prof)return false;
+ var sem=(typeof semConta39==="function")?semConta39():
+  !(typeof isLogged==="function"&&isLogged());
+ var box=document.getElementById("classe57Box");
+ if(!box){
+  box=document.createElement("section");box.id="classe57Box";
+  var menu=document.getElementById("menu44");
+  if(menu&&menu.parentNode===prof)prof.insertBefore(box,menu);
+  else prof.appendChild(box);
+ }
+ box.className="classe63";
+ box.style.display=sem?"none":"";
+ if(sem)return true;
+ var st=st63(),c=classe63(st.id),can=can63();
+ var pts=pontos63(),lvl=nivelClasse63(),next=proximo63();
+ var pct=next?Math.min(100,Math.round(pts/next*100)):100;
+ var escolhida=!!st.chosenAt;
+ if(escolhida&&!aberta63){
+  /* fechada: só Sua classe + nível + progresso + Mostrar */
+  box.innerHTML='<div class="classe63Fechada">'
+   +'<span class="classe63Medalha">'+icone63(c.id)+'</span>'
+   +'<div class="classe63Info"><small>Sua classe</small><h3>'+esc63(c.nome)+'</h3>'
+   +'<p>Nível de classe <b>'+lvl+'</b> · '+pts+' ponto(s)'
+   +(next?' · próximo nível em '+next:' · nível máximo')+'<br>'
+   +(can.ok?'Troca de classe liberada.':'Trocar libera em '+can.waitDays+' dia(s) (de 30 em 30 dias).')
+   +'</p><div class="classe63Bar"><i style="width:'+pct+'%"></i></div></div>'
+   +'<button type="button" class="classe63Toggle" data-classe63-toggle="1">'
+   +(can.ok?'Mostrar / trocar':'Mostrar')+'</button></div>';
+  return true;
+ }
+ /* aberta: seleção imersiva e organizada */
+ box.innerHTML='<div class="classe63Aberta">'
+  +'<h3>'+(escolhida?'Trocar de classe':'Escolha sua classe')+'</h3>'
+  +'<p class="sub63">Cada classe tem suas missões em destaque. '
+  +'Qualquer classe pode confirmar mod e relatar problema — sem vantagem de XP nem ticket. '
+  +(can.first?'Primeira escolha livre; depois, trocar só de 30 em 30 dias.'
+    :(can.ok?'Troca liberada agora; depois, nova troca só daqui a 30 dias.'
+      :'Troca libera em '+can.waitDays+' dia(s). Progresso antigo fica guardado.'))
+  +'</p><div class="classe63Grid">'
+  +lista63().map(function(x){
+    var atual=escolhida&&x.id===st.id;
+    var dis=!can.ok&&!atual;
+    var px=pontos63(x.id);
+    return '<button type="button" class="classe63Card'+(atual?' on':'')+'" data-classe63="'+esc63(x.id)+'"'
+     +(dis?' disabled aria-disabled="true"':'')+' aria-pressed="'+atual+'">'
+     +'<span class="ic63">'+icone63(x.id)+'</span>'
+     +'<b>'+esc63(x.nome)+'</b><span class="spec63">'+esc63(x.spec)+'</span>'
+     +'<small>'+esc63(x.desc)+'</small>'
+     +(px||atual?'<span class="nv63">Nível de classe '+nivelClasse63(x.id)+' · '+px+' pt(s)</span>':'')
+     +'</button>';
+   }).join("")
+  +'</div>'
+  +(escolhida?'<button type="button" class="classe63Fechar" data-classe63-toggle="1">Fechar</button>':'')
+  +'<p class="classe63Nota">Depois de selecionar, essa parte fecha sozinha. '
+  +'Seu nível de classe aparece no perfil, no ranking e no “Postado por”.</p></div>';
+ return true;
+}
+document.addEventListener("click",function(e){
+ var tg=e.target&&e.target.closest?e.target.closest("[data-classe63-toggle]"):null;
+ if(tg){
+  aberta63=!aberta63;
+  var st=st63();if(st)st.hidden=!aberta63;
+  render63();
+  return;
+ }
+ var t=e.target&&e.target.closest?e.target.closest("[data-classe63]"):null;
+ if(!t||t.disabled)return;
+ var id=t.getAttribute("data-classe63");
+ var ok=false;
+ if(window.classes61&&typeof window.classes61.choose==="function")
+  ok=window.classes61.choose(id);
+ else if(window.classes57&&typeof window.classes57.choose==="function")
+  ok=window.classes57.choose(id);
+ if(ok)fechar63(); /* selecionou, fechou */
+},true);
+/* estado antigo aberto não manda mais: recarregar/abrir perfil = fechada */
+var st0=st63();
+if(st0&&st0.chosenAt)st0.hidden=true;
+if(window.classes61)window.classes61.render=render63;
+if(window.classes57)window.classes57.render=render63;
+if(typeof go==="function"){
+ var _go63=go;
+ go=function(id){
+  if(id==="perfil"){aberta63=false;var s=st63();if(s&&s.chosenAt)s.hidden=true;}
+  var r=_go63.apply(this,arguments);
+  if(id==="perfil")render63();
+  return r;
+ };
+}
+/* nível da classe na ficha do perfil */
+function chip63(){
+ var st=st63();if(!st||!st.chosenAt)return "";
+ var c=classe63(st.id);
+ return '<span class="classe63Chip">'+esc63(c.nome)+' · Nv '+nivelClasse63()+'</span>';
+}
+if(typeof jmgRenderFicha==="function"){
+ var _ficha63=jmgRenderFicha;
+ jmgRenderFicha=function(){
+  var r=_ficha63.apply(this,arguments);
+  var cls=document.querySelector("#fichaBox .cls");
+  if(cls&&!cls.querySelector(".classe63Chip"))cls.innerHTML+=chip63();
+  return r;
+ };
+}
+/* nível da classe no ranking (só na própria linha; dos outros não inventa) */
+if(typeof rankRows==="function"){
+ var _rank63=rankRows;
+ rankRows=function(key,limit){
+  var html=_rank63.apply(this,arguments);
+  var meu=(typeof ME!=="undefined")?ME:"";
+  if(!meu||!chip63())return html;
+  var i=html.indexOf("<span>"+esc63(meu)+"</span>");
+  if(i<0)i=html.indexOf(meu);
+  if(i<0)return html;
+  var fim=html.indexOf("</b>",i);
+  if(fim<0)return html;
+  return html.slice(0,fim)+chip63()+html.slice(fim);
+ };
+}
+/* nível da classe no Postado por (só quando é a própria conta) */
+if(window.postadoPor51&&typeof window.postadoPor51.blockHTML==="function"){
+ var _block63=window.postadoPor51.blockHTML;
+ window.postadoPor51.blockHTML=function(m){
+  var html=_block63.apply(this,arguments);
+  try{
+   var p=window.postadoPor51.posterOf(m);
+   if(p&&p.me&&chip63()&&html.indexOf("classe63Chip")<0)
+    html=html.replace('</span><span class="poster51Handle">',
+     chip63()+'</span><span class="poster51Handle">');
+  }catch(e){}
+  return html;
+ };
+}
+/* ---------- perfil público: inspecionar outra pessoa, só o necessário ---------- */
+function guildaDe63(p){
+ try{
+  var gs=(window.guildas53&&window.guildas53.state&&window.guildas53.state().guilds)||[];
+  for(var i=0;i<gs.length;i++){
+   var ms=gs[i].members||[];
+   for(var j=0;j<ms.length;j++){
+    var nome=String(ms[j].name||"");
+    if(nome===p.name||nome===p.handle)return{nome:gs[i].name,membro:ms[j]};
+   }
+  }
+ }catch(e){}
+ return null;
+}
+function classePublica63(p,g){
+ if(p.me){
+  var st=st63();
+  if(st&&st.chosenAt)return{nome:classe63(st.id).nome,nivel:nivelClasse63()};
+  return null;
+ }
+ var m=g&&g.membro;
+ if(m&&(m.classe||m.className))
+  return{nome:String(m.classe||m.className),nivel:m.classLevel||m.nivelClasse||null};
+ return null; /* sem dado real, não inventa classe de outra pessoa */
+}
+function openPublic63(handle){
+ if(!window.postadoPor51)return false;
+ var p=window.postadoPor51.posterOf(handle);
+ var mods=window.postadoPor51.modsOf(p);
+ var confirmed=mods.filter(function(m){return m.s==="ok"}).length;
+ var likes=mods.reduce(function(s,m){return s+(m.likes||0)},0);
+ var g=p.catalog?null:guildaDe63(p);
+ var cp=p.catalog?null:classePublica63(p,g);
+ var screen=document.getElementById("perfil-publico");
+ if(!screen){
+  screen=document.createElement("div");
+  screen.id="perfil-publico";screen.className="screen pub63";
+  var main=document.getElementById("main")||document.querySelector("main");
+  if(main)main.appendChild(screen);
+  if(typeof JMG_SCREENS!=="undefined"&&JMG_SCREENS.indexOf("perfil-publico")<0)
+   JMG_SCREENS.push("perfil-publico");
+ }
+ screen.className="screen pub63";
+ var tags=[];
+ if(p.admin)tags.push('<span class="ouro63">ADMIN</span>');
+ if(p.verified)tags.push('<span>✓ Conta liberada</span>');
+ if(p.tester)tags.push('<span>✓ Testador</span>');
+ if(cp)tags.push('<span class="ouro63">'+esc63(cp.nome)+(cp.nivel?' · Nv '+cp.nivel:'')+'</span>');
+ if(p.level!=null)tags.push('<span>Nível '+p.level+(p.title?' · '+esc63(p.title):'')+'</span>');
+ if(g)tags.push('<span>Guilda: '+esc63(g.nome)+'</span>');
+ if(p.badge)tags.push('<span>'+esc63(p.badge)+(p.badgeCount>1?' · '+p.badgeCount+' insígnias':'')+'</span>');
+ else if(p.badgeCount)tags.push('<span>'+p.badgeCount+' insígnia'+(p.badgeCount>1?'s':'')+'</span>');
+ var iniciais=p.catalog?"JMG":String(p.name||"?").split(/\s+/)
+  .map(function(x){return x.charAt(0)}).slice(0,2).join("").toUpperCase();
+ screen.innerHTML='<div class="titleRow"><button class="backBtn" onclick="backFromPublic51()">‹ Voltar</button>'
+  +'<h1 class="title">Perfil</h1></div>'
+  +'<section class="pub63Top"><div class="pub63Ava">'
+  +(p.photo?'<img src="'+esc63(p.photo)+'" alt="">':esc63(iniciais))+'</div>'
+  +'<h2>'+esc63(p.name)+(p.verified?' <span title="Conta liberada">✓</span>':'')+'</h2>'
+  +'<div class="pub63Handle">'+(p.catalog?'catálogo antigo · sem dono no site':'@'+esc63(p.handle))+'</div>'
+  +(tags.length?'<div class="pub63Tags">'+tags.join("")+'</div>':'')
+  +'</section>'
+  +'<section class="pub63Stats">'
+  +'<div><b>'+mods.length+'</b><span>mods postados</span></div>'
+  +'<div><b>'+confirmed+'</b><span>confirmados</span></div>'
+  +'<div><b>'+likes+'</b><span>likes</span></div></section>'
+  +'<section class="pub63Sec"><h3>Mods de '+esc63(p.name)+'</h3>'
+  +(mods.length?'<div class="pub63Grid">'+mods.slice(0,24).map(function(m){
+     var i=MODS.indexOf(m);
+     return '<button type="button" class="pub63Mod" onclick="openMod('+i+')">'
+      +'<img src="'+esc63(m.img)+'" alt="" loading="lazy"><span><b>'+esc63(m.n)+'</b>'
+      +'<small>'+esc63(m.c||"")+' · '+esc63(m.p||"")+'</small></span></button>';
+    }).join("")+'</div>'
+    :'<p class="pub63Vazio">Nenhum mod postado ainda.</p>')
+  +'</section>';
+ if(typeof go==="function")go("perfil-publico");
+ /* moldura animada na foto, quando a conta tem uma equipada */
+ try{
+  if(p.me&&typeof S!=="undefined"){
+   var eq=(S.moldura57&&S.moldura57.equipada)||
+    (p.admin?"admin":"");
+   var ava=screen.querySelector(".pub63Ava");
+   if(eq&&ava){ava.classList.add("mold57");ava.classList.add("mold57-"+eq);}
+  }
+ }catch(e){}
+ return p;
+}
+window.openPublicProfile51=openPublic63;
+if(window.postadoPor51)window.postadoPor51.openProfile=openPublic63;
+render63();
+window.classe63={render:render63,fechar:fechar63,nivel:nivelClasse63,
+ pontos:pontos63,aberta:function(){return aberta63},openPublic:openPublic63};
 })();
 </script>
 
