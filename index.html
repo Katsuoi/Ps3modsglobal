@@ -11019,4 +11019,764 @@ setInterval(render52,60000);
 })();
 </script>
 
+<style id="v53-guildas">
+/* v53 guildas + chat efêmero + benefício Penélope + fila do bot */
+#guildas{padding:0 16px 26px;max-width:1180px;margin:0 auto;width:100%;box-sizing:border-box}
+#guildas *{box-sizing:border-box}
+.g53Head{display:flex;align-items:center;gap:10px;padding:16px 0 8px}
+.g53Head h1{font-size:26px;margin:0;flex:1}
+.g53Note{border:1px solid var(--goldline);background:#d9a94f14;border-radius:15px;padding:12px 14px;font-size:13px;line-height:1.55;color:var(--muted);margin:8px 0 14px}
+.g53Note b{color:var(--text)}
+.g53Grid{display:grid;grid-template-columns:1fr;gap:12px}
+.g53Card{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:14px;text-align:left;color:var(--text);width:100%}
+.g53Card.mine{border-color:var(--goldline);background:linear-gradient(145deg,#d9a94f18,#7a3cff12),var(--card)}
+.g53Top{display:flex;gap:12px;align-items:center}
+.g53Crest{width:52px;height:52px;flex:none;display:grid;place-items:center;font-size:27px;border-radius:16px;background:#d9a94f18;border:1px solid var(--goldline)}
+.g53Name{font-size:17px;font-weight:900;line-height:1.2}
+.g53Sub{font-size:12.5px;color:var(--muted);line-height:1.45;margin-top:3px}
+.g53Score{margin-left:auto;text-align:right;flex:none}.g53Score b{font-size:19px;color:var(--gold2)}.g53Score small{display:block;color:var(--muted);font-size:11px}
+.g53Bar{height:8px;border-radius:99px;background:#ffffff14;overflow:hidden;margin:10px 0 6px}.g53Bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#9a6bff);border-radius:99px}
+.g53Btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.g53Btn{min-height:44px;border-radius:13px;border:1px solid var(--goldline);background:#d9a94f18;color:var(--gold2);font-weight:850;padding:0 16px;cursor:pointer}
+.g53Btn.gold{background:linear-gradient(145deg,var(--gold2),var(--gold));color:#201503;border:0}
+.g53Btn.ghost{background:transparent;color:var(--text);border-color:var(--line)}
+.g53Btn.no{background:#ff6b6b14;color:#ff9a9a;border-color:#ff6b6b44}
+.g53Btn:disabled{opacity:.45}
+.g53Sec{margin-top:20px}.g53Sec h2{font-size:18px;margin:0 0 10px}
+.g53Form{display:grid;gap:10px;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:14px}
+.g53Form input,.g53Form select,.g53Limits input{width:100%;min-height:46px;border-radius:13px;border:1px solid var(--line);background:#00000033;color:var(--text);padding:0 13px;font-size:15px}
+.g53Crests{display:flex;gap:8px;flex-wrap:wrap}.g53Crests button{width:48px;height:48px;border-radius:14px;border:1px solid var(--line);background:transparent;font-size:24px;cursor:pointer}.g53Crests button.on{border-color:var(--gold);background:#d9a94f22}
+.g53Member{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.g53Ava{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#d9a94f33,#7a3cff33);border:1px solid var(--goldline);font-weight:900;overflow:hidden}
+.g53Ava img{width:100%;height:100%;object-fit:cover}
+.g53MemberMain{flex:1;min-width:0}.g53MemberMain b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g53MemberMain small{color:var(--muted)}
+.g53Tag{font-size:10px;font-weight:950;letter-spacing:.06em;padding:4px 8px;border-radius:99px;background:#d9a94f22;color:var(--gold2);border:1px solid var(--goldline);white-space:nowrap}
+.g53Tag.purple{background:#7a3cff22;color:#c9aaff;border-color:#7a3cff55}
+.g53Mini{min-height:38px;border-radius:11px;border:1px solid var(--line);background:transparent;color:var(--text);font-weight:800;padding:0 11px;cursor:pointer}
+.g53ChatWrap{border:1px solid var(--line);background:var(--card);border-radius:20px;overflow:hidden;margin-top:14px}
+.g53ChatHead{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);background:#00000022}
+.g53ChatHead b{flex:1}.g53ChatHead small{color:var(--muted);display:block;font-weight:500}
+.g53Chat{height:min(52dvh,520px);min-height:300px;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:9px;scroll-behavior:smooth;background:radial-gradient(500px 300px at 90% 0,#7a3cff14,transparent 60%)}
+.g53Msg{max-width:82%;align-self:flex-start;display:flex;gap:8px;align-items:flex-end}
+.g53Msg.me{align-self:flex-end;flex-direction:row-reverse}
+.g53Bubble{background:#ffffff10;border:1px solid var(--line);border-radius:17px 17px 17px 5px;padding:9px 12px;line-height:1.45;word-break:break-word}
+.g53Msg.me .g53Bubble{background:linear-gradient(145deg,#8a6420,#6d4d14);border-color:var(--goldline);border-radius:17px 17px 5px 17px}
+.g53Who{font-size:11.5px;font-weight:900;color:var(--gold2);margin-bottom:2px}
+.g53Time{font-size:10.5px;color:var(--muted);text-align:right;margin-top:3px}
+.g53Report{border:0;background:transparent;color:var(--muted);cursor:pointer;padding:6px;font-size:13px}
+.g53Composer{position:sticky;bottom:0;display:flex;gap:8px;padding:10px;background:#0d0a07f2;border-top:1px solid var(--line)}
+.g53Composer input{flex:1;min-width:0;min-height:48px;border-radius:99px;border:1px solid var(--line);background:#00000044;color:var(--text);padding:0 16px;font-size:15px}
+.g53Send{width:52px;height:52px;flex:none;border-radius:50%;border:0;background:linear-gradient(145deg,var(--gold2),var(--gold));color:#201503;font-size:20px;font-weight:950;cursor:pointer}
+.g53Benefit{border:1px solid #7a3cff55;background:linear-gradient(145deg,#7a3cff14,#d9a94f10);border-radius:18px;padding:14px;margin-top:14px}
+.g53Limits{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.g53Limits label{font-size:11.5px;color:var(--muted);display:grid;gap:5px}
+.g53Log{font-size:12.5px;color:var(--muted);line-height:1.6}
+.g53Entry{margin:12px 16px 0;border:1px solid var(--goldline);background:linear-gradient(145deg,#d9a94f16,#7a3cff12);border-radius:17px;padding:13px 15px;display:flex;gap:12px;align-items:center;color:var(--text);width:calc(100% - 32px);text-align:left;cursor:pointer}
+.g53Entry b{display:block}.g53Entry small{color:var(--muted)}
+.fila53{border:1px solid var(--goldline);background:#d9a94f10;border-radius:16px;padding:13px 14px;margin:12px 0}
+.fila53 h3{margin:0 0 6px}.fila53 .muted{line-height:1.5}
+.fila53Row{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.fila53Row:last-child{border-bottom:0}.fila53Main{flex:1;min-width:0}.fila53Main b{display:block;word-break:break-word}.fila53Main small{color:var(--muted)}
+.g53Order{border:1px solid #7a3cff55;background:#7a3cff14;border-radius:14px;padding:10px 12px;margin-top:7px}
+.g53Order b{display:block;word-break:break-all}.g53Order small{color:var(--muted);line-height:1.5}
+.g53PenForm{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:#00000022;flex-wrap:wrap}
+.g53PenForm input{flex:1;min-width:170px;min-height:46px;border-radius:13px;border:1px solid var(--line);background:#00000033;color:var(--text);padding:0 13px}
+.g53PenForm select{min-height:46px;border-radius:13px;border:1px solid var(--line);background:#171310;color:var(--text);padding:0 10px}
+@media(min-width:760px){.g53Grid{grid-template-columns:repeat(2,1fr)}.g53Msg{max-width:68%}}
+@media(min-width:1100px){.g53Grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:430px){.g53Limits{grid-template-columns:1fr 1fr 1fr}.g53Score b{font-size:16px}.g53Chat{height:48dvh}}
+</style>
+<script>
+/* v53 guildas: chat só da guilda, efêmero e leve.
+   Honestidade: mensagem precisa passar por algum lugar pra chegar na
+   outra pessoa. No oficial o desenho é relay efêmero: texto curto,
+   últimas 50 mensagens por guilda, apaga em 24h, sem histórico pesado
+   no servidor e cache pequeno no aparelho. Sem foto/vídeo/áudio.
+   Neste teste é simulação neste aparelho, sem tempo real entre
+   aparelhos. Benefício Penélope também é simulação, sem cobrar e
+   sem ponte real. Fila do bot: status da simulação do teste, ponte
+   segue aguardando deploy + secret. */
+(function(){
+"use strict";
+var KEY53="jmg-guildas-v53",TTL53=24*60*60*1000,MAXMSG53=50,MAXLEN53=240,MAXMIN53=6;
+var crest53="🐉";
+function esc53(x){return typeof esc==="function"?esc(x):String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function me53(){return typeof ME!=="undefined"&&ME?ME:((typeof S!=="undefined"&&S.profile&&S.profile.name)||"jogador_global")}
+function now53(){return typeof serverNow==="function"?serverNow():Date.now()}
+function verified53(){return typeof isVerified==="function"?isVerified():true}
+function banned53(){return typeof isBanned==="function"?isBanned():false}
+function canAct53(){return verified53()&&!banned53()}
+function gate53(what){
+ if(banned53()){toast53("Conta banida não entra em guilda nem usa benefício.");return false}
+ if(!verified53()){
+  toast53("Pra "+what+", entra com o Google e verifica sua conta. Ver as guildas é livre.");
+  if(typeof openAccount==="function")openAccount("Pra usar guildas, entra com o Google e verifica sua conta.");
+  return false}
+ return true}
+var silent53=false;
+function toast53(m){if(!silent53&&typeof toast==="function")toast(m)}
+function memberSeed53(name,role,xp,tests,tickets){return{name:name,role:role||"membro",weekXP:xp||0,tests:tests||0,tickets:tickets||0}}
+function msgSeed53(who,text,min){return{id:"m"+Math.random().toString(36).slice(2,9),who:who,text:text,at:now53()-min*60000}}
+function benefit53(){return{active:false,payer:"",paused:false,perPersonDay:1,perWeek:3,totalCap:10,log:[],simPlan:false}}
+function seed53(){
+ var t=now53();
+ return{myGuildId:"",guilds:[
+  {id:"dragoes-do-norte",name:"Dragões do Norte",crest:"🐉",owner:"ana_teste",mods:["bia_teste"],
+   missionGoal:30,kicked:[],muted:{},reports:[],benefit:benefit53(),
+   members:[memberSeed53("ana_teste","dono",420,9,12),memberSeed53("bia_teste","moderador",310,7,4),
+    memberSeed53("leo_teste","membro",180,4,1),memberSeed53("mia_teste","membro",150,3,0)],
+   messages:[msgSeed53("ana_teste","Missão da semana: confirmar mods da fila. Quem testar posta aqui o nome.",42),
+    msgSeed53("leo_teste","Testei um de armadura hoje, funcionou no PS3.",25),
+    msgSeed53("bia_teste","Boa. Não confirma sem testar de verdade, hein.",20)]},
+  {id:"ferreiros-de-skyrim",name:"Ferreiros de Skyrim",crest:"⚒️",owner:"rafa_teste",mods:[],
+   missionGoal:20,kicked:[],muted:{},reports:[],benefit:benefit53(),
+   members:[memberSeed53("rafa_teste","dono",260,5,8),memberSeed53("nina_teste","membro",190,4,2),
+    memberSeed53("otto_teste","membro",90,2,0)],
+   messages:[msgSeed53("rafa_teste","Quem for postar versão nova, lembra da foto de prova no console.",55)]},
+  {id:"olhos-da-noite",name:"Olhos da Noite",crest:"🦉",owner:"sara_teste",mods:["tom_teste"],
+   missionGoal:25,kicked:[],muted:{},reports:[],benefit:benefit53(),
+   members:[memberSeed53("sara_teste","dono",350,8,15),memberSeed53("tom_teste","moderador",220,5,3),
+    memberSeed53("lua_teste","membro",130,3,1)],
+   messages:[msgSeed53("sara_teste","Ranking da guilda soma confirmações e XP da semana.",70)]}
+ ]}}
+var G53=seed53();
+try{var raw53=localStorage.getItem(KEY53);if(raw53){var p53=JSON.parse(raw53);
+ if(p53&&Array.isArray(p53.guilds)&&p53.guilds.length)G53=p53}}catch(e){}
+function prune53(){
+ var cut=now53()-TTL53;
+ G53.guilds.forEach(function(g){
+  g.messages=(g.messages||[]).filter(function(m){return m.at>=cut}).slice(-MAXMSG53);
+  if(!g.benefit)g.benefit=benefit53();
+  g.benefit.log=(g.benefit.log||[]).slice(-60);
+  g.reports=(g.reports||[]).slice(-30);
+ });
+}
+function save53(){prune53();try{localStorage.setItem(KEY53,JSON.stringify(G53))}catch(e){}}
+function guild53(id){return G53.guilds.filter(function(g){return g.id===id})[0]||null}
+function myGuild53(){return G53.myGuildId?guild53(G53.myGuildId):null}
+function member53(g,name){return g?g.members.filter(function(m){return m.name===name})[0]||null:null}
+function role53(g,name){
+ if(!g)return"";
+ if(g.owner===name)return"dono";
+ if((g.mods||[]).indexOf(name)>=0)return"moderador";
+ return member53(g,name)?"membro":""}
+function myContribution53(){
+ var xp=(typeof S!=="undefined"&&S.xp&&S.xp.week)||0;
+ var tests=(typeof S!=="undefined"&&S.stats&&S.stats.tests)||0;
+ return{weekXP:xp,tests:tests}}
+function score53(g){
+ return g.members.reduce(function(a,m){
+  var c=m.name===me53()?myContribution53():m;
+  return a+(c.weekXP||0)+(c.tests||0)*20},0)}
+function mission53(g){
+ var done=g.members.reduce(function(a,m){
+  return a+((m.name===me53()?myContribution53().tests:m.tests)||0)},0);
+ return{done:done,goal:g.missionGoal||20,pct:Math.min(100,Math.round(done/(g.missionGoal||20)*100))}}
+function slug53(name){
+ return String(name||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+  .replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)||("guilda-"+Date.now())}
+function create53(name,crest){
+ if(!gate53("criar guilda"))return false;
+ name=String(name||"").trim().slice(0,24);
+ if(name.length<3){toast53("Nome da guilda precisa de pelo menos 3 letras.");return false}
+ if(myGuild53()){toast53("Você já está numa guilda. Sai dela antes de criar outra.");return false}
+ if(G53.guilds.some(function(g){return g.name.toLowerCase()===name.toLowerCase()})){
+  toast53("Já existe guilda com esse nome.");return false}
+ var id=slug53(name),base=id,n=2;
+ while(guild53(id))id=base+"-"+(n++);
+ var g={id:id,name:name,crest:crest||crest53||"🐉",owner:me53(),mods:[],missionGoal:20,
+  kicked:[],muted:{},reports:[],benefit:benefit53(),
+  members:[memberSeed53(me53(),"dono",0,0,0)],
+  messages:[{id:"sys"+Date.now(),who:"Penélope",system:true,
+   text:"Guilda criada. Chat só de quem é membro, texto curto e apaga em 24h.",at:now53()}]};
+ G53.guilds.unshift(g);G53.myGuildId=id;save53();render53();
+ toast53("Guilda criada: "+name);return g}
+function join53(id){
+ if(!gate53("entrar numa guilda"))return false;
+ var g=guild53(id);if(!g)return false;
+ if((g.kicked||[]).indexOf(me53())>=0){toast53("Você foi expulso dessa guilda e não pode voltar.");return false}
+ if(myGuild53()&&G53.myGuildId!==id){toast53("Você já está numa guilda. Sai dela antes de entrar em outra.");return false}
+ if(!member53(g,me53()))g.members.push(memberSeed53(me53(),"membro",0,0,0));
+ G53.myGuildId=id;save53();render53();toast53("Você entrou em "+g.name);return true}
+function leave53(){
+ var g=myGuild53();if(!g)return false;
+ var wasOwner=g.owner===me53();
+ g.members=g.members.filter(function(m){return m.name!==me53()});
+ g.mods=(g.mods||[]).filter(function(n){return n!==me53()});
+ if(g.benefit&&g.benefit.payer===me53()){g.benefit.active=false;g.benefit.payer=""}
+ if(wasOwner){
+  if(g.members.length){
+   var next=g.members.filter(function(m){return (g.mods||[]).indexOf(m.name)>=0})[0]||g.members[0];
+   g.owner=next.name;next.role="dono";
+   g.mods=(g.mods||[]).filter(function(n){return n!==next.name});
+  }else{
+   G53.guilds=G53.guilds.filter(function(x){return x.id!==g.id});
+  }}
+ G53.myGuildId="";save53();render53();toast53("Você saiu da guilda.");return true}
+function canMod53(g){var r=role53(g,me53());return r==="dono"||r==="moderador"}
+function kick53(name){
+ var g=myGuild53();if(!g||!canMod53(g))return false;
+ if(name===g.owner||name===me53()){toast53("Não dá pra expulsar o dono nem você mesmo.");return false}
+ if(role53(g,me53())==="moderador"&&role53(g,name)==="moderador"){
+  toast53("Moderador não expulsa outro moderador.");return false}
+ g.members=g.members.filter(function(m){return m.name!==name});
+ g.mods=(g.mods||[]).filter(function(n){return n!==name});
+ if(g.kicked.indexOf(name)<0)g.kicked.push(name);
+ if(g.benefit&&g.benefit.payer===name){g.benefit.active=false;g.benefit.payer=""}
+ save53();render53();toast53(name+" foi expulso da guilda.");return true}
+function mute53(name){
+ var g=myGuild53();if(!g||!canMod53(g)||name===g.owner)return false;
+ g.muted[name]=!g.muted[name];save53();render53();
+ toast53(g.muted[name]?name+" silenciado no chat.":name+" pode falar de novo.");return true}
+function promote53(name){
+ var g=myGuild53();if(!g||g.owner!==me53()||name===me53())return false;
+ var i=(g.mods||[]).indexOf(name);
+ if(i>=0)g.mods.splice(i,1);else g.mods.push(name);
+ save53();render53();return true}
+function suspicious53(text){
+ return /(https?:\/\/|www\.|\.com\b|pix|golpe|senha|whatsapp|telegram)/i.test(text)}
+function send53(text){
+ var g=myGuild53();
+ if(!g){toast53("Entra numa guilda primeiro.");return false}
+ if(!gate53("falar no chat da guilda"))return false;
+ if(!member53(g,me53())){toast53("Chat é só pra membros da guilda.");return false}
+ if(g.muted[me53()]){toast53("Você está silenciado nesta guilda.");return false}
+ text=String(text||"").trim().slice(0,MAXLEN53);
+ if(!text)return false;
+ var penMatch=text.match(/^@pen[eé]lope\s+(.+)$/i);
+ if(penMatch)return sendToPenelope53(penMatch[1],"PS3");
+ var cut=now53()-60000;
+ var recent=g.messages.filter(function(m){return m.who===me53()&&m.at>=cut}).length;
+ if(recent>=MAXMIN53){toast53("Calma: no máximo "+MAXMIN53+" mensagens por minuto.");return false}
+ var msg={id:"m"+Date.now()+"-"+Math.random().toString(36).slice(2,7),
+  who:me53(),text:text,at:now53(),flagged:suspicious53(text)};
+ g.messages.push(msg);
+ if(msg.flagged)g.reports.push({id:"r"+Date.now(),msgId:msg.id,who:me53(),
+  reason:"link/palavra suspeita sinalizado pelo agente",at:now53(),auto:true});
+ save53();render53(true);
+ setTimeout(function(){simulateReply53()},1100);
+ return msg}
+var replyIdx53=0;
+function simulateReply53(){
+ var g=myGuild53();if(!g)return false;
+ var others=g.members.filter(function(m){return m.name!==me53()});
+ if(!others.length)return false;
+ var replies=["Boa! Depois conta se funcionou no console.",
+  "Vou testar esse também pra ajudar na missão da guilda.",
+  "Lembra de confirmar só depois de testar de verdade.",
+  "Ranking da semana tá apertado, bora confirmar mais um."];
+ var who=others[replyIdx53%others.length].name;
+ g.messages.push({id:"sim"+Date.now(),who:who,sim:true,
+  text:replies[replyIdx53%replies.length],at:now53()});
+ replyIdx53++;save53();render53(true);return true}
+function report53(msgId){
+ var g=myGuild53();if(!g)return false;
+ var m=g.messages.filter(function(x){return x.id===msgId})[0];if(!m)return false;
+ g.reports.push({id:"r"+Date.now(),msgId:msgId,who:m.who,
+  reason:"denunciado por "+me53(),at:now53()});
+ save53();render53();toast53("Mensagem denunciada pro dono/moderadores da guilda.");return true}
+/* benefício Penélope: plano mais caro marca a Penélope na guilda */
+function plan53(name){
+ var m=(typeof memberOf==="function")?memberOf(name):null;
+ if(m&&(m.infinite||/livre|infinitos/i.test(m.plan||"")))return"livre";
+ var g=myGuild53();
+ if(name===me53()&&g&&g.benefit&&g.benefit.simPlan)return"livre";
+ return m?(m.plan||""):""}
+function payerBalance53(g){
+ if(!g||!g.benefit||!g.benefit.payer)return 0;
+ if(g.benefit.payer===me53()){
+  var m=(typeof memberOf==="function")?memberOf(me53()):null;
+  return m?(m.tickets||0):0}
+ var gm=member53(g,g.benefit.payer);
+ return gm?(gm.tickets||0):0}
+function benefitUsed53(g,who,since){
+ return (g.benefit.log||[]).filter(function(l){
+  return(!who||l.who===who)&&(!since||l.at>=since)}).length}
+function benefitRemaining53(g){
+ if(!g||!g.benefit||!g.benefit.active)return 0;
+ return Math.max(0,Math.min(g.benefit.totalCap,payerBalance53(g))-benefitUsed53(g))}
+function activateBenefit53(limits){
+ var g=myGuild53();if(!g)return false;
+ if(!gate53("ativar o benefício da guilda"))return false;
+ if(plan53(me53())!=="livre"){
+  toast53("Só quem paga o plano mais caro (Livre) marca a Penélope na guilda.");return false}
+ limits=limits||{};
+ g.benefit.active=true;g.benefit.payer=me53();g.benefit.paused=false;
+ g.benefit.perPersonDay=Math.max(1,Math.min(5,parseInt(limits.perPersonDay,10)||1));
+ g.benefit.perWeek=Math.max(g.benefit.perPersonDay,Math.min(20,parseInt(limits.perWeek,10)||3));
+ g.benefit.totalCap=Math.max(1,Math.min(100,parseInt(limits.totalCap,10)||10));
+ g.messages.push({id:"sys"+Date.now(),who:"Penélope",system:true,
+  text:"Penélope marcada na guilda por "+me53()+". Membros podem usar tickets do pagador dentro dos limites.",at:now53()});
+ save53();render53();toast53("Penélope marcada na guilda.");return true}
+function pauseBenefit53(){
+ var g=myGuild53();if(!g||g.benefit.payer!==me53())return false;
+ g.benefit.paused=!g.benefit.paused;save53();render53();
+ toast53(g.benefit.paused?"Benefício pausado pelo pagador.":"Benefício liberado de novo.");return true}
+function deactivateBenefit53(){
+ var g=myGuild53();if(!g||g.benefit.payer!==me53())return false;
+ g.benefit.active=false;g.benefit.payer="";save53();render53();
+ toast53("Penélope desmarcada da guilda.");return true}
+function useBenefit53(who){
+ var g=myGuild53();who=who||me53();
+ if(!g||!g.benefit.active){toast53("Benefício da Penélope não está ativo nesta guilda.");return false}
+ if(g.benefit.paused){toast53("Pagador pausou o benefício por enquanto.");return false}
+ if(banned53()&&who===me53()){toast53("Conta banida não usa ticket da guilda.");return false}
+ if(who===me53()&&!verified53()){toast53("Só membro verificado usa ticket da guilda.");return false}
+ if(!member53(g,who)){toast53("Ticket compartilhado é só pra membro da guilda, não transfere pra fora.");return false}
+ if(!member53(g,g.benefit.payer)){toast53("Pagador saiu da guilda, benefício encerrado.");return false}
+ var day=new Date(now53());day.setHours(0,0,0,0);
+ var week=now53()-7*24*60*60*1000;
+ if(benefitUsed53(g,who,day.getTime())>=g.benefit.perPersonDay){
+  toast53("Limite de hoje batido: "+g.benefit.perPersonDay+" ticket(s) por pessoa.");return false}
+ if(benefitUsed53(g,who,week)>=g.benefit.perWeek){
+  toast53("Limite da semana batido: "+g.benefit.perWeek+" ticket(s) por pessoa.");return false}
+ if(benefitRemaining53(g)<=0){
+  toast53("Saldo compartilhado acabou ou bateu o teto do pagador.");return false}
+ g.benefit.log.push({who:who,at:now53(),amount:1,payer:g.benefit.payer});
+ save53();render53();
+ toast53("1 ticket do pagador usado na guilda (simulação, sem cobrar de verdade).");return true}
+function simPlan53(){
+ var g=myGuild53();if(!g)return false;
+ g.benefit.simPlan=!g.benefit.simPlan;save53();render53();return g.benefit.simPlan}
+
+/* mandar mod pra Penélope dentro do chat da guilda */
+function order53(id){
+ if(typeof BOT32==="undefined")return null;
+ return BOT32.queue.concat(BOT32.history).filter(function(o){return o.id===id})[0]||null}
+function ownTicket53(){
+ var m=(typeof memberOf==="function")?memberOf(me53()):null;
+ return m?(m.tickets||0):0}
+function sendToPenelope53(link,plat){
+ var g=myGuild53();
+ if(!g){toast53("Entra numa guilda primeiro.");return false}
+ if(!gate53("mandar mod pra Penélope"))return false;
+ if(!member53(g,me53())){toast53("Só membro da guilda manda mod pra Penélope aqui.");return false}
+ if(g.muted[me53()]){toast53("Você está silenciado nesta guilda.");return false}
+ link=String(link||"").trim().slice(0,300);
+ if(link.length<4){toast53("Cola o link ou nome do mod pra Penélope.");return false}
+ var ticketSource="";
+ if(g.benefit&&g.benefit.active&&!g.benefit.paused){
+  silent53=true;var used=useBenefit53(me53());silent53=false;
+  if(used)ticketSource="ticket do pagador "+g.benefit.payer;
+ }
+ if(!ticketSource){
+  if(ownTicket53()<=0){
+   toast53("Sem ticket: benefício da guilda fora do limite/inativo e você não tem ticket próprio.");
+   return false}
+  ticketSource="ticket próprio";
+ }
+ var id="job-guilda-"+Date.now()+"-"+Math.random().toString(36).slice(2,7);
+ var order={id:id,who:me53(),mod:link,link:link,plat:plat||"PS3",
+  status:"aprovado",priority:false,at:now53(),guildId:g.id,ticketSource:ticketSource};
+ if(typeof BOT32!=="undefined"){BOT32.queue.push(order);
+  if(typeof bot32Save==="function")bot32Save()}
+ if(typeof S!=="undefined"){S.botOrders=Array.isArray(S.botOrders)?S.botOrders:[];
+  S.botOrders.unshift({id:id,link:link,mod:link,plat:order.plat,at:order.at,status:"aprovado"});
+  if(typeof jmgSaveSoon==="function")jmgSaveSoon()}
+ g.messages.push({id:"pen"+Date.now(),who:"Penélope",system:true,orderId:id,
+  text:"Recebi o mod de "+me53()+" aqui na guilda. Sem precisar entrar no meu chat separado.",
+  at:now53()});
+ save53();normalize53();render53(true);renderFila53();
+ setTimeout(function(){advancePenelope53(id)},1400);
+ setTimeout(function(){advancePenelope53(id)},3800);
+ toast53("Mod mandado pra Penélope na guilda · "+ticketSource+" (simulação do teste).");
+ return order}
+function advancePenelope53(id){
+ var o=order53(id);if(!o)return false;
+ normalize53();
+ if(o.status==="convertendo"){
+  BOT32.queue=BOT32.queue.filter(function(x){return x.id!==id});
+  o.status="concluída";o.finishedAt=now53();
+  o.resultLink="#conversao-pronta-simulacao-"+id;
+  BOT32.history.unshift(o);
+  if(typeof bot32SyncOwnOrder==="function")bot32SyncOwnOrder(o);
+  if(typeof bot32Save==="function")bot32Save();
+ }else if(o.status==="aguardando"||o.status==="aprovado"){
+  normalize53();
+  if(o.status!=="convertendo"){render53(true);renderFila53();return false}
+ }else return false;
+ var g=myGuild53();
+ if(g&&o.guildId===g.id){
+  g.messages.push({id:"pen"+Date.now(),who:"Penélope",system:true,orderId:id,
+   text:o.status==="concluída"?"Pronto! Conversão terminada (simulação do teste)."
+    :"Convertendo agora aqui pela guilda.",at:now53()});
+  save53()}
+ render53(true);renderFila53();return true}
+function orderCard53(m){
+ var o=order53(m.orderId);if(!o)return"";
+ var st=status53(o);
+ return '<div class="g53Order"><b>🤖 '+esc53(o.mod||o.link)+'</b>'
+  +'<small>'+esc53(o.plat||"PS3")+' · '+esc53(statusText53(o))
+  +' · '+(o.ticketSource?esc53(o.ticketSource):"ticket da conta")
+  +'<br>Cartão leve no chat: arquivo passa pela ponte/bot, sem anexo pesado guardado aqui.'
+  +(o.status==="concluída"&&o.resultLink
+    ?'<br><a href="'+esc53(o.resultLink)+'" style="color:var(--gold2)">Baixar convertido (link de simulação)</a>':"")
+  +(o.status==="erro"&&o.reason?'<br>Erro: '+esc53(o.reason):"")
+  +'</small><div class="g53Btns">'
+  +(st.canCancel?'<button class="g53Mini" data-g53="penelope-advance" data-id="'+esc53(o.id)+'">Simular próximo passo</button>'
+   +'<button class="g53Mini" data-g53="penelope-cancel" data-id="'+esc53(o.id)+'">Cancelar</button>':"")
+  +'</div></div>'}
+/* ---------- tela ---------- */
+function ava53(name){
+ var photo="";
+ if(name===me53()&&typeof S!=="undefined"&&S.profile&&S.profile.photo)photo=S.profile.photo;
+ return '<span class="g53Ava">'+(photo?'<img src="'+esc53(photo)+'" alt="">'
+  :esc53(String(name||"?").charAt(0).toUpperCase()))+'</span>'}
+function time53(at){
+ return new Date(at).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}
+function guildCard53(g,rank){
+ var mine=G53.myGuildId===g.id,mis=mission53(g);
+ return '<article class="g53Card'+(mine?" mine":"")+'"><div class="g53Top">'
+  +'<span class="g53Crest">'+esc53(g.crest)+'</span><span><span class="g53Name">'
+  +(rank?rank+"º · ":"")+esc53(g.name)+'</span><span class="g53Sub" style="display:block">'
+  +g.members.length+' membro(s) · dono '+esc53(g.owner)+(mine?" · sua guilda":"")+'</span></span>'
+  +'<span class="g53Score"><b>'+score53(g)+'</b><small>pontos na semana</small></span></div>'
+  +'<div class="g53Bar"><i style="width:'+mis.pct+'%"></i></div>'
+  +'<div class="g53Sub">Missão da guilda: confirmar '+mis.goal+' mods na semana · '
+  +mis.done+'/'+mis.goal+(mis.done>=mis.goal?" · completa ✓":"")+'</div>'
+  +(g.benefit&&g.benefit.active?'<div class="g53Sub">🤖 Penélope na guilda · saldo compartilhado '
+   +benefitRemaining53(g)+' ticket(s)</div>':"")
+  +'<div class="g53Btns">'+(mine
+   ?'<button class="g53Btn gold" data-g53="chat">Abrir chat da guilda</button>'
+    +'<button class="g53Btn ghost" data-g53="leave">Sair</button>'
+   :'<button class="g53Btn gold" data-g53="join" data-id="'+esc53(g.id)+'">Entrar na guilda</button>')
+  +'</div></article>'}
+function benefitHTML53(g){
+ var b=g.benefit||benefit53(),isPayer=b.payer===me53(),hasPlan=plan53(me53())==="livre";
+ var h='<section class="g53Benefit"><h2 style="margin:0 0 6px;font-size:17px">🤖 Penélope na guilda</h2>';
+ if(!b.active){
+  h+='<p class="g53Sub" style="margin:0">Quem paga o plano mais caro (Livre) pode marcar a Penélope '
+   +'na guilda. Aí os membros usam tickets do pagador, dentro do limite que ele define. '
+   +'Ticket não transfere pra fora da guilda.</p>'
+   +'<div class="g53Limits"><label>Por pessoa/dia<input id="g53PerDay" type="number" min="1" max="5" value="1"></label>'
+   +'<label>Por pessoa/semana<input id="g53PerWeek" type="number" min="1" max="20" value="3"></label>'
+   +'<label>Teto total<input id="g53TotalCap" type="number" min="1" max="100" value="10"></label></div>'
+   +(hasPlan?'<button class="g53Btn gold" data-g53="benefit-on">Marcar a Penélope na guilda</button>'
+    :'<button class="g53Btn" disabled>Precisa do plano Livre</button> '
+     +'<button class="g53Btn ghost" data-g53="sim-plan">Simular plano Livre (só teste)</button>');
+ }else{
+  h+='<p class="g53Sub" style="margin:0">Pagador: <b style="color:var(--text)">'+esc53(b.payer)+'</b>'
+   +' · saldo compartilhado: <b style="color:var(--gold2)">'+benefitRemaining53(g)+' ticket(s)</b>'
+   +' · limite '+b.perPersonDay+'/dia e '+b.perWeek+'/semana por pessoa · teto total '+b.totalCap
+   +(b.paused?' · <b style="color:#ff9a9a">pausado pelo pagador</b>':"")+'</p>'
+   +'<div class="g53Btns"><button class="g53Btn gold" data-g53="benefit-use">Usar 1 ticket da guilda</button>'
+   +(isPayer?'<button class="g53Btn ghost" data-g53="benefit-pause">'+(b.paused?"Liberar":"Pausar")+'</button>'
+    +'<button class="g53Btn no" data-g53="benefit-off">Desmarcar Penélope</button>':"")+'</div>'
+   +'<div class="g53Log">'+((b.log||[]).slice(-8).reverse().map(function(l){
+     return esc53(l.who)+" usou 1 ticket · "+new Date(l.at).toLocaleString("pt-BR")}).join("<br>")
+    ||"Ninguém usou ainda. Cada uso fica registrado aqui.")+'</div>'
+   +'<p class="g53Sub">Simulação do teste: não cobra de verdade nem liga a ponte. '
+   +'No oficial, só gasta dentro do saldo/plano do pagador.</p>';
+ }
+ return h+'</section>'}
+function render53(scrollChat){
+ var box=document.getElementById("guildas");if(!box)return;
+ prune53();
+ var g=myGuild53();
+ var ranked=G53.guilds.slice().sort(function(a,b){return score53(b)-score53(a)});
+ var h='<div class="g53Head"><button class="backBtn" data-g53="back">‹ Comunidade</button>'
+  +'<h1>Guildas</h1></div>'
+  +'<div class="g53Note"><b>Chat só da guilda, sem chat geral do site.</b> '
+  +'Pra mensagem chegar na outra pessoa ela precisa passar por algum lugar, então o desenho é '
+  +'<b>efêmero e leve</b>: só texto curto (até '+MAXLEN53+' letras), últimas '+MAXMSG53
+  +' mensagens, <b>apaga em 24h</b>, sem histórico pesado no servidor e sem encher o celular. '
+  +'Sem foto, vídeo ou áudio por enquanto. Neste teste é simulação neste aparelho, '
+  +'sem tempo real entre aparelhos de verdade.</div>';
+ if(g){
+  var mis=mission53(g),role=role53(g,me53());
+  h+='<div class="g53Grid" style="grid-template-columns:1fr">'+guildCard53(g)+'</div>'
+   +benefitHTML53(g)
+   +'<section class="g53ChatWrap" id="g53ChatWrap"><div class="g53ChatHead">'
+   +'<span class="g53Crest" style="width:42px;height:42px;font-size:22px">'+esc53(g.crest)+'</span>'
+   +'<b>'+esc53(g.name)+'<small>chat só de membros · apaga em 24h · simulação do teste</small></b>'
+   +'<span class="g53Tag">'+esc53(role)+'</span></div>'
+   +'<div class="g53Chat" id="g53Chat">'
+   +(g.messages.length?g.messages.map(function(m){
+     var mine=m.who===me53();
+     return '<div class="g53Msg'+(mine?" me":"")+'">'+(mine?"":ava53(m.who))
+      +'<div class="g53Bubble">'+(mine?"":'<div class="g53Who">'+esc53(m.who)
+       +(m.system?' <span class="g53Tag purple">bot</span>':"")+'</div>')
+      +esc53(m.text)+(m.orderId?orderCard53(m):"")+(m.flagged?'<div class="g53Time">⚠ sinalizado pro agente/painel</div>':"")
+      +'<div class="g53Time">'+time53(m.at)+'</div></div>'
+      +(mine?"":'<button class="g53Report" data-g53="report" data-id="'+esc53(m.id)
+       +'" aria-label="Denunciar mensagem">⚑</button>')+'</div>'}).join("")
+    :'<p class="g53Sub">Nenhuma mensagem nas últimas 24h.</p>')
+   +'</div><form class="g53PenForm" id="g53PenForm">'
+   +'<input id="g53PenLink" placeholder="Link/nome do mod pra Penélope converter">'
+   +'<select id="g53PenPlat"><option>PS3</option><option>Xbox 360</option></select>'
+   +'<button class="g53Btn gold" type="submit">🤖 Mandar pra Penélope</button>'
+   +'<span class="g53Sub" style="flex-basis:100%">Sem entrar no chat separado dela. '
+   +'Ela responde aqui com aprovado, na fila, convertendo, pronto ou erro. '
+   +'Usa ticket do pagador se o benefício estiver ativo e dentro do limite; senão, ticket próprio.</span></form>'
+   +'<form class="g53Composer" id="g53Composer">'
+   +'<input id="g53Input" maxlength="'+MAXLEN53+'" placeholder="Mensagem pra guilda…" autocomplete="off">'
+   +'<button class="g53Send" type="submit" aria-label="Enviar">➤</button></form></section>'
+   +'<section class="g53Sec"><h2>Membros · missão '+mis.done+'/'+mis.goal+'</h2>'
+   +g.members.slice().sort(function(a,b){
+     var ca=a.name===me53()?myContribution53():a,cb=b.name===me53()?myContribution53():b;
+     return((cb.weekXP||0)+(cb.tests||0)*20)-((ca.weekXP||0)+(ca.tests||0)*20)}).map(function(m){
+     var c=m.name===me53()?myContribution53():m,r=role53(g,m.name);
+     return '<div class="g53Member">'+ava53(m.name)
+      +'<span class="g53MemberMain"><b>'+esc53(m.name)+(m.name===me53()?" (você)":"")+'</b>'
+      +'<small>'+(c.tests||0)+' confirmação(ões) · '+(c.weekXP||0)+' XP na semana'
+      +(g.muted[m.name]?" · silenciado":"")+'</small></span>'
+      +'<span class="g53Tag'+(r==="dono"?"":" purple")+'">'+esc53(r)+'</span>'
+      +(canMod53(g)&&m.name!==me53()&&m.name!==g.owner
+       ?'<button class="g53Mini" data-g53="mute" data-id="'+esc53(m.name)+'">'
+        +(g.muted[m.name]?"Desmutar":"Silenciar")+'</button>'
+        +'<button class="g53Mini" data-g53="kick" data-id="'+esc53(m.name)+'">Expulsar</button>':"")
+      +(g.owner===me53()&&m.name!==me53()
+       ?'<button class="g53Mini" data-g53="promote" data-id="'+esc53(m.name)+'">'
+        +(r==="moderador"?"Tirar mod":"Virar mod")+'</button>':"")
+      +'</div>'}).join("")
+   +(g.benefit&&g.benefit.active?'<div class="g53Member"><span class="g53Ava">🤖</span>'
+     +'<span class="g53MemberMain"><b>Penélope</b><small>bot marcado pelo pagador '
+     +esc53(g.benefit.payer)+'</small></span><span class="g53Tag purple">bot</span></div>':"")
+   +'</section>'
+   +(canMod53(g)&&g.reports.length?'<section class="g53Sec"><h2>Denúncias e sinais do agente</h2>'
+     +g.reports.slice(-10).reverse().map(function(r){
+       return '<div class="g53Log">⚑ '+esc53(r.who)+' · '+esc53(r.reason)+' · '
+        +new Date(r.at).toLocaleString("pt-BR")+'</div>'}).join("")+'</section>':"");
+ }
+ h+='<section class="g53Sec"><h2>Ranking das guildas</h2><div class="g53Grid">'
+  +ranked.map(function(x,i){return guildCard53(x,i+1)}).join("")+'</div></section>'
+  +'<section class="g53Sec"><h2>Criar guilda</h2><form class="g53Form" id="g53Create">'
+  +'<input id="g53Name" maxlength="24" placeholder="Nome da guilda">'
+  +'<div class="g53Crests">'+["🐉","⚒️","🦉","🐺","🛡️","🔥","🌙","⭐"].map(function(c){
+    return '<button type="button" data-g53="crest" data-id="'+c+'" class="'+(c===crest53?"on":"")+'">'+c+'</button>'}).join("")
+  +'</div><button class="g53Btn gold" type="submit">Criar guilda e abrir o chat dela</button>'
+  +'<span class="g53Sub">Uma guilda por pessoa. Dono e moderadores silenciam e expulsam. '
+  +'Banido não entra. Limite de '+MAXMIN53+' mensagens por minuto.</span></form></section>';
+ box.innerHTML=h;
+ var form=document.getElementById("g53Composer");
+ if(form)form.addEventListener("submit",function(e){
+  e.preventDefault();var inp=document.getElementById("g53Input");
+  if(send53(inp.value)){inp.value=""}});
+ var penForm=document.getElementById("g53PenForm");
+ if(penForm)penForm.addEventListener("submit",function(e){
+  e.preventDefault();
+  sendToPenelope53(document.getElementById("g53PenLink").value,
+   document.getElementById("g53PenPlat").value)});
+ var create=document.getElementById("g53Create");
+ if(create)create.addEventListener("submit",function(e){
+  e.preventDefault();create53(document.getElementById("g53Name").value,crest53)});
+ if(scrollChat){var chat=document.getElementById("g53Chat");
+  if(chat)chat.scrollTop=chat.scrollHeight}
+}
+function open53(){
+ if(typeof go==="function")go("guildas");
+ render53(true);
+ document.querySelectorAll("nav button").forEach(function(b){
+  b.classList.toggle("on",b.dataset.t==="comunidade")});
+}
+function inject53(){
+ var main=document.getElementById("main");
+ if(main&&!document.getElementById("guildas")){
+  var d=document.createElement("div");d.className="screen";d.id="guildas";main.appendChild(d)}
+ var com=document.getElementById("comunidade");
+ if(com&&!document.getElementById("g53Entry")){
+  var b=document.createElement("button");b.id="g53Entry";b.className="g53Entry";
+  b.setAttribute("data-g53","open");
+  b.innerHTML='<span style="font-size:26px">🛡️</span><span style="flex:1"><b>Guildas</b>'
+   +'<small>chat só da sua guilda · ranking e missão da semana</small></span><span>›</span>';
+  var title=com.querySelector(".titleRow");
+  if(title&&title.nextSibling)com.insertBefore(b,title.nextSibling);else com.appendChild(b)}
+ var menu=document.getElementById("menu44");
+ if(menu&&!document.getElementById("g53MenuRow")){
+  var r=document.createElement("button");r.id="g53MenuRow";r.className="menuRow";
+  r.setAttribute("data-g53","open");
+  r.innerHTML='<span class="ico44">🛡️</span><span class="txt44"><b>Guildas</b>'
+   +'<small>chat da guilda, ranking e missão</small></span><span class="chev">›</span>';
+  menu.appendChild(r)}
+ render53();
+}
+document.addEventListener("click",function(e){
+ var t=e.target.closest?e.target.closest("[data-g53]"):null;if(!t)return;
+ var act=t.getAttribute("data-g53"),id=t.getAttribute("data-id");
+ if(act==="open")open53();
+ else if(act==="back"&&typeof go==="function")go("comunidade");
+ else if(act==="join")join53(id);
+ else if(act==="leave")leave53();
+ else if(act==="chat"){var w=document.getElementById("g53ChatWrap");
+  if(w)w.scrollIntoView({behavior:"smooth"});render53(true)}
+ else if(act==="crest"){crest53=id;render53()}
+ else if(act==="report")report53(id);
+ else if(act==="mute")mute53(id);
+ else if(act==="kick")kick53(id);
+ else if(act==="promote")promote53(id);
+ else if(act==="sim-plan")simPlan53();
+ else if(act==="benefit-on")activateBenefit53({
+  perPersonDay:(document.getElementById("g53PerDay")||{}).value,
+  perWeek:(document.getElementById("g53PerWeek")||{}).value,
+  totalCap:(document.getElementById("g53TotalCap")||{}).value});
+ else if(act==="benefit-use")useBenefit53();
+ else if(act==="benefit-pause")pauseBenefit53();
+ else if(act==="benefit-off")deactivateBenefit53();
+ else if(act==="penelope-advance")advancePenelope53(id);
+ else if(act==="penelope-cancel")cancel53(id);
+});
+if(typeof go==="function"){
+ var _go53=go;
+ go=function(id){
+  var r=_go53.apply(this,arguments);
+  if(id==="guildas"){render53(true);
+   document.querySelectorAll("nav button").forEach(function(b){
+    b.classList.toggle("on",b.dataset.t==="comunidade")})}
+  if(id==="comunidade"||id==="perfil")inject53();
+  if(id==="bot"||id==="admin")renderFila53();
+  return r};
+}
+/* ---------- fila do bot: status real da simulação ---------- */
+function queue53(){
+ if(typeof BOT32==="undefined")return[];
+ if(typeof bot32SyncOrders==="function")bot32SyncOrders();
+ return BOT32.queue||[]}
+function active53(){return queue53().filter(function(o){return o.status==="convertendo"}).length}
+function slots53(){return typeof BOT32!=="undefined"?(BOT32.simultaneous||20):20}
+function normalize53(){
+ if(typeof BOT32==="undefined")return false;
+ var changed=false;
+ queue53().forEach(function(o){
+  if(["aprovado","aprovada","approved","aguardando aprovação","pedido registrado"].indexOf(o.status)>=0){
+   o.status="aguardando";changed=true}});
+ if(!BOT32.paused){
+  var waiting=queue53().filter(function(o){return o.status==="aguardando"});
+  waiting.forEach(function(o){
+   if(active53()<slots53()){o.status="convertendo";o.startedAt=o.startedAt||now53();changed=true;
+    if(typeof bot32SyncOwnOrder==="function")bot32SyncOwnOrder(o)}});
+ }
+ if(changed&&typeof bot32Save==="function")bot32Save();
+ return changed}
+function status53(o){
+ normalize53();
+ var st=o.status;
+ if(st==="concluída"||st==="concluida"||st==="pronto")return{key:"pronto",label:"Pronto",pos:0,canCancel:false};
+ if(st==="erro")return{key:"erro",label:"Erro",pos:0,canCancel:false};
+ if(st==="cancelada"||st==="cancelado")return{key:"cancelada",label:"Cancelada",pos:0,canCancel:false};
+ if(st==="convertendo")return{key:"convertendo",label:(o.startedAt&&now53()-o.startedAt<120000?"Começando agora · convertendo":"Convertendo agora"),pos:0,canCancel:true};
+ var waiting=queue53().filter(function(x){return x.status==="aguardando"});
+ var idx=waiting.indexOf(o);
+ if(typeof BOT32!=="undefined"&&BOT32.paused)
+  return{key:"na_fila",label:"Aprovado · na fila (bot pausado)",pos:0,canCancel:true};
+ if(active53()>=slots53())
+  return{key:"na_fila",label:"Aprovado · na fila",pos:idx+1,canCancel:true};
+ return{key:"comecando",label:"Aprovado · começando agora",pos:0,canCancel:true}}
+function statusText53(o){
+ var s=status53(o);
+ return s.label+(s.pos?" · posição "+s.pos+" na fila":"")}
+function cancel53(id){
+ if(typeof BOT32==="undefined")return false;
+ normalize53();
+ var o=queue53().filter(function(x){return x.id===id})[0];
+ if(!o||!status53(o).canCancel)return false;
+ BOT32.queue=BOT32.queue.filter(function(x){return x.id!==id});
+ o.status="cancelada";o.reason="cancelado pela pessoa";o.finishedAt=now53();
+ BOT32.history.unshift(o);
+ if(typeof bot32SyncOwnOrder==="function")bot32SyncOwnOrder(o);
+ if(typeof bot32Audit==="function")bot32Audit("Conversão cancelada",(o.mod||o.link)+" · "+o.who+" · pela pessoa");
+ if(typeof bot32Save==="function")bot32Save();
+ normalize53();renderFila53();
+ if(typeof bot32RenderAll==="function")bot32RenderAll();
+ toast53("Conversão cancelada.");return true}
+function filaRow53(o,own){
+ var s=status53(o);
+ return '<div class="fila53Row"><span class="g53Ava">⚙️</span>'
+  +'<span class="fila53Main"><b>'+esc53(o.mod||o.link||"Mod de PC")+'</b>'
+  +'<small>'+esc53(o.who||"")+' · '+esc53(o.plat||"PS3")+' · '+esc53(statusText53(o))
+  +(o.reason?" · "+esc53(o.reason):"")+'</small></span>'
+  +'<span class="g53Tag'+(s.key==="convertendo"?"":" purple")+'">'+esc53(s.label)+'</span>'
+  +(own&&s.canCancel?'<button class="g53Mini" data-fila53="cancel" data-id="'+esc53(o.id)+'">Cancelar</button>':"")
+  +'</div>'}
+function renderFila53(){
+ normalize53();
+ var converting=queue53().filter(function(o){return o.status==="convertendo"});
+ var waiting=queue53().filter(function(o){return o.status==="aguardando"});
+ var note='<p class="muted">Status da simulação do teste: aprovado → na fila → convertendo → pronto/erro. '
+  +'Posição só aparece quando as '+slots53()+' vagas estão ocupadas; com vaga livre é “começando agora”. '
+  +'Ponte segue aguardando deploy + secret, sem ligação real.</p>';
+ var sec=document.getElementById("admSec-bot");
+ if(sec){
+  var panel=document.getElementById("fila53Panel");
+  if(!panel){panel=document.createElement("div");panel.id="fila53Panel";panel.className="fila53";
+   sec.insertBefore(panel,sec.firstChild)}
+  panel.innerHTML='<h3>⚙️ Convertendo agora ('+converting.length+'/'+slots53()+')</h3>'+note
+   +(converting.length?converting.map(function(o){return filaRow53(o,false)}).join("")
+    :'<p class="muted">Nada convertendo agora.</p>')
+   +(waiting.length?'<h3 style="margin-top:12px">Na fila ('+waiting.length+')</h3>'
+     +waiting.map(function(o){return filaRow53(o,false)}).join(""):"");
+ }
+ var bot=document.getElementById("botPanel");
+ if(bot){
+  var mine=document.getElementById("fila53Mine");
+  if(!mine){mine=document.createElement("div");mine.id="fila53Mine";mine.className="fila53";bot.appendChild(mine)}
+  var ownQ=queue53().filter(function(o){return o.who===me53()});
+  var ownH=(typeof BOT32!=="undefined"?BOT32.history:[]).filter(function(o){return o.who===me53()});
+  var ownNow=ownQ.filter(function(o){return o.status==="convertendo"});
+  mine.innerHTML='<h3>🛠 Meus mods convertidos</h3>'+note
+   +'<p class="muted"><b style="color:var(--text)">Convertendo agora:</b> '
+   +(ownNow.length?ownNow.map(function(o){return esc53(o.mod||o.link)}).join(", "):"nenhum dos seus")+'</p>'
+   +((ownQ.length||ownH.length)
+     ?ownQ.map(function(o){return filaRow53(o,true)}).join("")
+      +ownH.slice(0,10).map(function(o){return filaRow53(o,true)}).join("")
+     :'<p class="muted">Nenhuma conversão ainda.</p>');
+ }
+}
+document.addEventListener("click",function(e){
+ var t=e.target.closest?e.target.closest("[data-fila53]"):null;if(!t)return;
+ if(t.getAttribute("data-fila53")==="cancel")cancel53(t.getAttribute("data-id"));
+});
+if(typeof bot32QueueRow==="function"){
+ bot32QueueRow=function(o,idx){
+  var can=typeof panelRole32==="function"&&panelRole32()==="admin";
+  var s=status53(o),actions="";
+  if(can){
+   actions='<div class="admActionBar admBotQueueActions">'
+    +'<button class="admAct purple" onclick="admBotPrioritize(\''+esc53(o.id)+'\')">'
+    +(o.priority?"★ Prioritário":"Priorizar")+'</button>'
+    +(o.status==="aguardando"
+      ?'<button class="admAct ok" onclick="admBotStart(\''+esc53(o.id)+'\')">Iniciar</button>'
+      :'<button class="admAct ok" onclick="admBotFinish(\''+esc53(o.id)+'\',true)">Pronto</button>'
+       +'<button class="admAct no" onclick="admBotFinish(\''+esc53(o.id)+'\',false)">Erro</button>')
+    +'<button class="admAct no" onclick="admBotCancel(\''+esc53(o.id)+'\')">Cancelar</button></div>';
+  }
+  return '<div><div class="admLine"><span class="admAvatar dark">'
+   +esc53(String(o.who||"?").charAt(0).toUpperCase())+'</span>'
+   +'<span class="admLineMain"><span class="admLineName"><span class="nm">'
+   +esc53(o.mod||o.link||"Mod de PC")+'</span>'
+   +'<span class="tag '+(s.key==="convertendo"?"gold":"purple")+'">'+esc53(s.label)+'</span>'
+   +(o.priority?'<span class="tag gold">PRIORIDADE</span>':"")+'</span>'
+   +'<span class="admLineSub wrap">'+esc53(o.who)+' · '+esc53(o.plat||"PS3")
+   +(s.pos?' · posição '+s.pos+' na fila':"")
+   +(o.link&&o.mod!==o.link?" · "+esc53(o.link):"")+'</span></span>'
+   +(s.pos?'<span class="admChev">#'+s.pos+'</span>':"")+'</div>'+actions+'</div>'};
+}
+if(typeof renderBotAdmin==="function"){
+ var _renderBotAdmin53=renderBotAdmin;
+ renderBotAdmin=function(){normalize53();var r=_renderBotAdmin53.apply(this,arguments);renderFila53();return r};
+}
+if(typeof jmgRenderBot==="function"){
+ var _jmgRenderBot53=jmgRenderBot;
+ jmgRenderBot=function(){normalize53();var r=_jmgRenderBot53.apply(this,arguments);renderFila53();return r};
+}
+["admBotStart","admBotFinish","admBotCancel","admBotReopen","jmgBotOrder"].forEach(function(fn){
+ if(typeof window[fn]==="function"){
+  var orig=window[fn];
+  window[fn]=function(){var r=orig.apply(this,arguments);normalize53();renderFila53();return r};
+ }});
+window.guildas53={create:create53,join:join53,leave:leave53,send:send53,report:report53,
+ kick:kick53,mute:mute53,promote:promote53,render:render53,open:open53,
+ score:score53,mission:mission53,state:function(){return G53},
+ activateBenefit:activateBenefit53,useBenefit:useBenefit53,pauseBenefit:pauseBenefit53,
+ deactivateBenefit:deactivateBenefit53,benefitRemaining:benefitRemaining53,
+ simPlan:simPlan53,simulateReply:simulateReply53,prune:prune53,
+ sendToPenelope:sendToPenelope53,advancePenelope:advancePenelope53,order:order53,
+ TTL:TTL53,MAXMSG:MAXMSG53,MAXLEN:MAXLEN53,MAXMIN:MAXMIN53};
+window.fila53={status:status53,text:statusText53,cancel:cancel53,
+ normalize:normalize53,render:renderFila53,active:active53,slots:slots53};
+prune53();inject53();renderFila53();
+setInterval(function(){inject53()},4000);
+})();
+</script>
+
 </body></html>
