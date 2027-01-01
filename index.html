@@ -8180,6 +8180,91 @@ var _renderAdmin42=renderAdmin;
 renderAdmin=function(){_renderAdmin42();renderAgente42();};
 </script>
 <script>
+/* ================= v43: ponte Bot/Agente ligada no proxy de teste =====
+   O navegador chama só /api/ponte/* no backend de teste. Base e
+   secret da ponte ficam no servidor (fora do chat); sem eles o proxy
+   responde ponte-aguardando-ligacao e nada finge sucesso.
+   Rotas documentadas: eventos, resumo, links, visto, conferir-links,
+   perguntar, evento, link, assistente, membros, fila, liberar, site.
+   Ban/desbanir, tickets, plano e ações da fila NÃO têm rota
+   documentada: continuam aguardando, sem chamada inventada. */
+var PONTE43={
+ base:"/api/ponte",
+ rotas:{
+  "eventos":["GET","/agente/eventos"],
+  "resumo":["GET","/agente/resumo"],
+  "links":["GET","/agente/links"],
+  "visto":["POST","/agente/visto"],
+  "conferir-links":["POST","/agente/conferir-links"],
+  "perguntar":["POST","/agente/perguntar"],
+  "evento":["POST","/agente/evento"],
+  "link":["POST","/agente/link"],
+  "assistente":["POST","/agente/assistente"],
+  "membros":["GET","/painel/membros"],
+  "fila":["GET","/painel/fila"],
+  "liberar":["POST","/painel/liberar"],
+  "abrir-site":["POST","/painel/site"],
+  "fechar-site":["POST","/painel/site"]
+ },
+ semRota:["banir","desbanir","tickets","plano"],
+ ligada:null,
+ idem:function(op){return "ag43-"+Date.now()+"-"+op+"-"
+  +Math.random().toString(36).slice(2,10)},
+ chamar:function(op,dados){
+  dados=dados||{};
+  if(this.semRota.indexOf(op)>=0)
+   return Promise.reject(new Error("rota-nao-documentada"));
+  var rota=this.rotas[op];
+  if(!rota)return Promise.reject(new Error("rota-nao-documentada"));
+  var method=rota[0],path=this.base+rota[1],body=null;
+  if(op==="eventos"&&dados.filtro)
+   path+="?filtro="+encodeURIComponent(dados.filtro);
+  if(method==="POST"){
+   body={idem:dados.idem||dados.idempotencyKey||this.idem(op)};
+   ["ids","pergunta","lang","tipo","titulo","gravidade","quem","prova",
+    "rotulo","url","reservaUrl","accountId"].forEach(function(k){
+     if(dados[k]!==undefined)body[k]=dados[k]});
+   if(op==="abrir-site")body.aberto=true;
+   if(op==="fechar-site")body.aberto=false;
+   if(op==="liberar"&&!body.accountId){
+    /* accountId só o que veio da ponte, nunca nome nem posição */
+    try{var sel=document.getElementById("ag42Member");
+     var m=(typeof ADM!=="undefined"&&sel)
+      ?ADM.members[parseInt(sel.value,10)]:null;
+     if(m&&m.accountId)body.accountId=m.accountId;}catch(e){}
+   }
+   if(op==="liberar"&&!body.accountId)
+    return Promise.reject(new Error("aguardando-accountId"));
+  }
+  var headers={"Content-Type":"application/json"};
+  try{
+   var adm=sessionStorage.getItem("ps3adm")
+    ||localStorage.getItem("ps3adm")||"";
+   if(adm)headers.Authorization="Bearer "+adm;
+  }catch(e){}
+  return fetch(path,{method:method,headers:headers,
+   body:body?JSON.stringify(body):undefined}).then(function(res){
+    return res.json().catch(function(){return{}}).then(function(d){
+     if(!res.ok)throw new Error((d&&d.error)||("ponte-http-"+res.status));
+     return d;
+    });
+   });
+ },
+ status:function(){
+  var self=this;
+  return fetch(this.base+"/status").then(function(r){return r.json()})
+   .then(function(d){self.ligada=!!(d&&d.ligada);return d})
+   .catch(function(){self.ligada=false;return{ligada:false}});
+ }
+};
+/* a tela v42 passa a usar o proxy; ligada() reflete o status real */
+PONTE42.base=PONTE43.base;
+PONTE42.rotas=PONTE43.rotas;
+PONTE42.ligada=function(){return PONTE43.ligada===true};
+PONTE42.chamar=function(op,dados){return PONTE43.chamar(op,dados)};
+PONTE43.status().then(function(){renderAgente42()});
+</script>
+<script>
 /* v41: todas as camadas já rodaram e a tela (Início ou aba do hash)
    já está no visual final; espera a pintura e só então revela. */
 (function jmg41Revela(){
