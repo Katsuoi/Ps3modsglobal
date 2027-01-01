@@ -14682,5 +14682,125 @@ window.NOME59={check:check59,normalize:compact59,state:st59,suspenso:suspenso59,
 setTimeout(renderNome59,0);
 })();
 </script>
+<script>
+/* v59 (cont.): Olho do Dragão ≠ Caçador de Glitches + classes novas.
+   Olho confirma que funciona, com prova no console. Caçador investiga o bug
+   a fundo: reproduz, passo a passo, conflito e ordem de carregamento.
+   Qualquer classe pode confirmar e relatar — classe só muda a missão em
+   destaque, sem vantagem de XP/ticket e com teto anti-farm de sempre. */
+(function(){
+"use strict";
+if(!window.classes57||!window.classes57.CLASSES)return;
+var CL=window.classes57.CLASSES;
+function byId(id){return CL.filter(function(c){return c.id===id})[0]}
+var olho=byId("testador"),cacador=byId("cacador");
+if(olho){olho.spec="Confirma que funciona, com prova";
+ olho.desc="Entra no console, joga o mod e confirma que funciona, com foto/vídeo de prova. É quem libera os likes."}
+if(cacador){cacador.spec="Investiga o bug a fundo";
+ cacador.desc="Não é só ver que quebrou: reproduz o erro, anota o passo a passo, testa conflito com outros mods e ordem de carregamento, e relata com prova.";
+ if(cacador.ev.indexOf("bugdeep")<0)cacador.ev.push("bugdeep")}
+var NOVAS=[
+ {id:"explorador",nome:"Explorador de Skyrim",spec:"Descobre mods e categorias",
+  desc:"Vasculha o catálogo, abre categorias novas e acha tesouro escondido pra comunidade.",
+  ev:["explore"]},
+ {id:"arquivista",nome:"Arquivista da Torre",spec:"Organiza versões e requisitos",
+  desc:"Mantém link, versão, tradução e requisito de cada mod arrumados na prateleira certa.",
+  ev:["archive"]},
+ {id:"fotografo",nome:"Fotógrafo da Guilda",spec:"Provas e galeria no console",
+  desc:"Tira a foto/vídeo rodando no console que prova o mod e deixa a galeria bonita.",
+  ev:["photo"]},
+ {id:"mentor",nome:"Mentor da Taverna",spec:"Ajuda novato e a guilda",
+  desc:"Recebe quem chegou, responde dúvida e puxa a guilda pra missão da semana.",
+  ev:["mentor"]},
+ {id:"colecionador",nome:"Colecionador de Relíquias",spec:"Biblioteca completa",
+  desc:"Monta a coleção: favoritos, biblioteca organizada e nenhum mod bom perdido.",
+  ev:["collect"]}];
+NOVAS.forEach(function(c){if(!byId(c.id))CL.push(c)});
+/* missões próprias das classes novas + Caçador a fundo */
+var daily=[
+ {id:"explore1",ev:"explore",target:1,label:"Explore uma categoria do catálogo",hint:"Abre Categorias e descobre mods de um tipo novo"},
+ {id:"arch1",ev:"archive",target:1,label:"Arquive 1 versão/requisito certinho",hint:"Versão nova, tradução ou requisito organizado no mod"},
+ {id:"photo1",ev:"photo",target:1,label:"Tire 1 prova em foto/vídeo no console",hint:"Foto rodando no PS3/Xbox, nada de foto de PC"},
+ {id:"mentor1",ev:"mentor",target:1,label:"Ajude alguém na guilda hoje",hint:"Mensagem útil pra novato ou pra guilda"},
+ {id:"collect1",ev:"collect",target:1,label:"Guarde 1 relíquia nos favoritos",hint:"Favorita um mod que merece entrar na coleção"},
+ {id:"bugdeep1",ev:"bugdeep",target:1,label:"Investigue 1 glitch a fundo",hint:"Reproduz o erro e relata o passo a passo, conflito e ordem de carregamento"}];
+var weekly=[
+ {id:"wexplore3",ev:"explore",target:3,label:"Explore em 3 dias da semana",hint:"Uma categoria nova por dia, sem repetir farm"},
+ {id:"warch2",ev:"archive",target:2,label:"Arquive 2 versões/requisitos",hint:"Organização de verdade, conferida pelo moderador"},
+ {id:"wphoto3",ev:"photo",target:3,label:"Tire 3 provas no console",hint:"Mods diferentes, foto/vídeo de cada um"},
+ {id:"wmentor3",ev:"mentor",target:3,label:"Ajude a guilda em 3 dias",hint:"Presença útil, um dia de cada vez"},
+ {id:"wcollect5",ev:"collect",target:5,label:"Guarde 5 relíquias na coleção",hint:"Mods diferentes nos favoritos"},
+ {id:"wbugdeep2",ev:"bugdeep",target:2,label:"Investigue 2 glitches a fundo",hint:"Passo a passo completo nos dois relatos"}];
+if(typeof DAILY_POOL!=="undefined")daily.forEach(function(d){
+ if(!DAILY_POOL.some(function(x){return x.id===d.id}))DAILY_POOL.push(d)});
+if(typeof WEEKLY_POOL39!=="undefined")weekly.forEach(function(d){
+ if(!WEEKLY_POOL39.some(function(x){return x.id===d.id}))WEEKLY_POOL39.push(d)});
+/* relato simples continua valendo pra qualquer classe; o a fundo é do Caçador */
+[typeof DAILY_POOL!=="undefined"?DAILY_POOL:[],typeof WEEKLY_POOL39!=="undefined"?WEEKLY_POOL39:[]]
+ .forEach(function(pool){pool.forEach(function(d){
+  if(d.id==="bug1"){d.label="Relate 1 problema com prova";d.hint="Qualquer classe pode relatar: foto/vídeo no console"}
+  if(d.id==="wbug3"){d.label="Relate 3 problemas com prova";d.hint="Bug de verdade, com foto/vídeo"}
+ })});
+function emit59(ev,extra){
+ if(window.classes57&&typeof window.classes57.emit==="function")
+  window.classes57.emit(ev,extra)}
+function hoje59(){return new Date().toISOString().slice(0,10)}
+/* fontes dos eventos novos, sempre com teto de 3 pontos/dia da classe */
+if(typeof go==="function"){
+ var _go59c=go;
+ go=function(id){var r=_go59c.apply(this,arguments);
+  if(id==="categorias")emit59("explore","categorias-"+hoje59());
+  if(id==="perfil")setTimeout(nota59,0);
+  return r}}
+if(typeof submitAtt50==="function"){
+ var _att59=submitAtt50;
+ submitAtt50=function(m,a){var r=_att59.apply(this,arguments);
+  if(r!==false)emit59("archive","versao-"+((m&&(m.n||m.nome))||"mod")+"-"+hoje59());
+  return r}}
+if(typeof submitPhoto50==="function"){
+ var _photo59=submitPhoto50;
+ submitPhoto50=function(i){var r=_photo59.apply(this,arguments);
+  if(r!==false)emit59("photo","foto-"+i+"-"+hoje59());
+  return r}}
+if(typeof submitFail55==="function"){
+ var _fail59=submitFail55;
+ submitFail55=function(){var r=_fail59.apply(this,arguments);
+  if(r!==false){emit59("bugdeep","glitch-"+hoje59());
+   emit59("photo","prova-relato-"+hoje59())}
+  return r}}
+if(window.guildas53&&typeof window.guildas53.send==="function"){
+ var _gsend59=window.guildas53.send;
+ window.guildas53.send=function(){var r=_gsend59.apply(this,arguments);
+  if(r!==false)emit59("mentor","guilda-"+hoje59());
+  return r}}
+if(typeof toggleFav==="function"){
+ var _fav59=toggleFav;
+ toggleFav=function(i,btn){
+  var antes=(typeof favs!=="undefined"&&favs)?!!favs[i]:false;
+  var r=_fav59.apply(this,arguments);
+  var depois=(typeof favs!=="undefined"&&favs)?!!favs[i]:false;
+  if(!antes&&depois)emit59("collect","fav-"+i);
+  return r}}
+/* aviso claro na caixa de classes */
+function nota59(){
+ var box=document.getElementById("classe57Box");if(!box)return;
+ if(document.getElementById("classe59Nota"))return;
+ var p=document.createElement("p");p.id="classe59Nota";
+ p.style.cssText="margin-top:10px;font-size:13px;line-height:1.5;color:var(--muted)";
+ p.innerHTML="<b style=\"color:var(--gold2)\">Classe não tranca ninguém:</b> "+
+  "qualquer classe pode confirmar mod que funciona e relatar problema. "+
+  "O <b>Olho do Dragão</b> confirma com prova no console; o <b>Caçador de Glitches</b> "+
+  "investiga a fundo, com passo a passo e conflito/ordem de carregamento. "+
+  "A classe só muda qual missão aparece em destaque.";
+ box.appendChild(p);
+}
+if(window.classes57&&typeof window.classes57.render==="function"){
+ var _render59=window.classes57.render;
+ window.classes57.render=function(){var r=_render59.apply(this,arguments);
+  nota59();return r}}
+setTimeout(nota59,0);
+window.CLASSES59={novas:NOVAS.map(function(c){return c.id}),nota:nota59};
+})();
+</script>
 
 </body></html>
