@@ -9069,6 +9069,115 @@ if(typeof renderWaitAdmin==="function"){
  if(comm)comm.textContent="Testou no console? Confirme e libere os likes do mod.";
 })();
 </script>
+<style id="v47-vitrine-automatica">
+/* v47: vitrine passa sozinha (Zyrt: "quero que esse mods passem pro
+   lado sozinhos aí quando acabar os da semana vai prós mês").
+   Só animação do cartão e das bolinhas; interface limpa da v46 fica. */
+.showCard36{will-change:transform,opacity}
+.showCard36.auto47-out{transition:transform .22s ease,opacity .22s ease;
+  transform:translateX(-24px);opacity:0}
+.showCard36.auto47-in{animation:jmg47in .36s ease both}
+@keyframes jmg47in{
+  from{transform:translateX(28px);opacity:0}
+  to{transform:translateX(0);opacity:1}
+}
+.showDots36 button{transition:width .3s ease,background .3s ease,opacity .3s ease}
+.showSeg36 button{transition:background .3s ease,color .3s ease}
+@media (prefers-reduced-motion:reduce){
+  .showCard36.auto47-out{transition:none;transform:none;opacity:1}
+  .showCard36.auto47-in{animation:none}
+  .showDots36 button,.showSeg36 button{transition:none}
+}
+</style>
+<script>
+/* v47: avanço automático da vitrine Semana -> Mês -> Semana.
+   A cada 4,5s passa pro próximo mod deslizando; acabando os da
+   Semana troca sozinho pra Mês, acabando os do Mês volta pra
+   Semana. Seletor e bolinhas acompanham (render existente).
+   Deslizar, tocar no seletor/bolinha ou interagir pausa por 9s
+   pra pessoa olhar, depois retoma. Aba escondida, Início fora da
+   tela ou vitrine fora da vista: não avança, sem gastar bateria. */
+(function(){
+"use strict";
+var INTERVAL47=4500,PAUSE47=9000;
+function decide47(s){
+  if(!s||s.hidden||!s.active||s.paused||s.reduced||!s.count)
+    return {action:"wait",period:s?s.period:"semana",index:s?s.index:0};
+  if(s.index<s.count-1)
+    return {action:"next",period:s.period,index:s.index+1};
+  return {action:"period",period:s.period==="semana"?"mes":"semana",index:0};
+}
+if(typeof window!=="undefined"){
+  window.JMG47={decide:decide47,interval:INTERVAL47,pauseMs:PAUSE47};
+}
+if(typeof document==="undefined"||typeof document.querySelector!=="function")return;
+var hero=document.querySelector("#inicio .hero.showcase36");
+if(!hero)return;
+var pauseUntil47=0,animating47=false,programmatic47=false,heroVisible47=true;
+var reduced47=!!(window.matchMedia&&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+function pause47(ms){
+  pauseUntil47=Math.max(pauseUntil47,Date.now()+(ms||PAUSE47));
+}
+/* pessoa interagindo: pausa pra olhar, retoma sozinho depois */
+["pointerdown","touchstart","wheel","keydown","focusin"].forEach(function(ev){
+  hero.addEventListener(ev,function(){pause47()},{passive:true});
+});
+hero.addEventListener("click",function(){
+  if(!programmatic47)pause47();
+},true);
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden)pause47(1500);
+});
+if(typeof IntersectionObserver!=="undefined"){
+  new IntersectionObserver(function(entries){
+    heroVisible47=!!(entries[0]&&entries[0].isIntersecting);
+  },{threshold:.35}).observe(hero);
+}
+function state47(){
+  var seg=hero.querySelector(".showSeg36 button.on");
+  var dots=hero.querySelectorAll(".showDots36 button");
+  var index=0;
+  dots.forEach(function(d,i){if(d.classList.contains("on"))index=i});
+  var inicio=document.getElementById("inicio");
+  return {
+    period:seg?seg.dataset.period:"semana",
+    index:index,count:dots.length,
+    hidden:!!document.hidden,
+    active:!!(inicio&&inicio.classList.contains("active")&&heroVisible47),
+    paused:Date.now()<pauseUntil47||animating47,
+    reduced:reduced47
+  };
+}
+function click47(el){
+  if(!el)return;
+  programmatic47=true;
+  try{el.click()}finally{programmatic47=false}
+}
+function tick47(){
+  var decision=decide47(state47());
+  if(decision.action==="wait")return;
+  var card=document.getElementById("showCard36");
+  var target=decision.action==="next"
+    ?document.getElementById("showNext36")
+    :hero.querySelector('.showSeg36 button[data-period="'+decision.period+'"]');
+  if(!target)return;
+  animating47=true;
+  if(card)card.classList.add("auto47-out");
+  setTimeout(function(){
+    click47(target);
+    var fresh=document.getElementById("showCard36");
+    if(fresh){
+      fresh.classList.remove("auto47-out");
+      fresh.classList.add("auto47-in");
+      setTimeout(function(){fresh.classList.remove("auto47-in")},380);
+    }
+    animating47=false;
+  },230);
+}
+setInterval(tick47,INTERVAL47);
+})();
+</script>
 <script>
 /* v41: todas as camadas já rodaram e a tela (Início ou aba do hash)
    já está no visual final; espera a pintura e só então revela. */
