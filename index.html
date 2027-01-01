@@ -8732,6 +8732,191 @@ if(typeof creditXP==="function"){
 }
 (function jmgInit44Foto(){try{renderPerfil44()}catch(e){}})();
 </script>
+<style id="v45-postar-mod">
+/* v45: postar mod visível (Zyrt não achou a opção). Botão claro no
+   Início, Catálogo, Comunidade e Perfil, sem tapar conteúdo nem a
+   navegação de baixo. Sem conta/verificação cai no convite Google +
+   verificação; verificado abre o formulário que já existia. */
+.postar45{display:inline-flex;align-items:center;justify-content:center;gap:7px;
+ border:0;cursor:pointer;white-space:nowrap;color:#201503;font-weight:950;
+ background:linear-gradient(145deg,#f6dd9a,#e3b95e 55%,#c08f36);
+ box-shadow:0 8px 22px rgba(217,169,79,.28),inset 0 1px 0 #fff8;
+ border-radius:999px;font-family:inherit}
+.postar45:active{transform:scale(.98)}
+.postar45:focus-visible{outline:3px solid rgba(242,212,136,.65);outline-offset:2px}
+.postar45 .plus45{font-size:17px;line-height:1;font-weight:950}
+/* Início: pílula dourada no topo, junto dos ícones */
+#inicio .top .postar45{min-height:40px;padding:0 13px;font-size:12.5px;flex:none}
+#inicio .topIcons{gap:7px}
+/* Catálogo: botão no título, sem empurrar busca/filtros */
+#catalogo .titleRow .postar45{margin-left:auto;min-height:42px;padding:0 15px;font-size:13px;flex:none}
+/* Comunidade: faixa larga logo no topo, antes da fila */
+.postarFaixa45{display:flex;align-items:center;gap:12px;width:calc(100% - 28px);
+ margin:12px 14px 2px;padding:12px 14px;border-radius:18px;text-align:left;
+ min-height:58px;box-sizing:border-box}
+.postarFaixa45 .ico45{width:38px;height:38px;flex:none;display:grid;place-items:center;
+ border-radius:12px;background:rgba(32,21,3,.16);font-size:21px;font-weight:950}
+.postarFaixa45 .tx45{flex:1;min-width:0}
+.postarFaixa45 .tx45 b{display:block;font-size:15.5px;line-height:1.15}
+.postarFaixa45 .tx45 small{display:block;margin-top:2px;font-size:11.5px;
+ font-weight:750;color:rgba(32,21,3,.72);line-height:1.3}
+.postarFaixa45 .chev45{font-size:20px;font-weight:950;flex:none}
+/* Perfil sem conta: botão claro logo depois do convite */
+#perfil .postarSemConta45{display:flex;width:calc(100% - 32px);margin:12px 16px 0;
+ min-height:52px;padding:0 16px;font-size:14px;box-sizing:border-box}
+/* formulário fala a língua do Zyrt */
+#enviar .postarNota45{margin:10px 0 0;font-size:12.5px;line-height:1.45}
+@media (max-width:380px){
+ #inicio .brand b,#inicio .brand span{font-size:13px}
+ #inicio .top .postar45{padding:0 10px;font-size:12px}
+ #catalogo .titleRow .postar45{padding:0 11px;font-size:12px}
+}
+@media (min-width:700px){
+ #inicio .top .postar45{min-height:42px;padding:0 16px;font-size:13px}
+ #catalogo .titleRow .postar45{margin-right:12px}
+ .postarFaixa45{width:calc(100% - 52px);margin-left:26px;margin-right:26px}
+ #perfil .postarSemConta45{width:calc(100% - 52px);margin-left:26px;margin-right:26px}
+}
+</style>
+<script>
+/* v45: postar mod visível em todo caminho, com a trava de sempre */
+var POSTAR45_ORIGEM="perfil";
+function postar45Rotulo(origem){
+ return {inicio:"‹ Início",catalogo:"‹ Catálogo",comunidade:"‹ Comunidade",
+  perfil:"‹ Perfil"}[origem]||"‹ Perfil";
+}
+function openPostarMod45(origem){
+ POSTAR45_ORIGEM=origem||POSTAR45_ORIGEM||"perfil";
+ if(typeof requireVerified==="function"&&!requireVerified("postar mod"))return false;
+ go("enviar");
+ return true;
+}
+/* qualquer caminho pra tela de envio passa pela mesma trava:
+   link direto #enviar e botões antigos inclusive */
+var _go45=go;
+go=function(id,fromHash){
+ if(id==="enviar"&&typeof requireVerified==="function"
+    &&!requireVerified("postar mod"))return;
+ _go45(id,fromHash);
+ if(id==="enviar"){
+  var back=document.querySelector("#enviar .backBtn");
+  if(back){
+   back.textContent=postar45Rotulo(POSTAR45_ORIGEM);
+   back.onclick=function(){go(POSTAR45_ORIGEM||"perfil")};
+  }
+  var titulo=document.querySelector("#enviar h1.title");
+  if(titulo)titulo.textContent="Postar mod";
+ }
+ if(id==="perfil")postar45PerfilSemConta();
+};
+function postar45Botao(origem,classe,rotulo){
+ var b=document.createElement("button");
+ b.type="button";b.className=classe;b.dataset.postar45=origem;
+ b.setAttribute("aria-label","Postar mod");
+ b.innerHTML='<span class="plus45" aria-hidden="true">＋</span>'+rotulo;
+ b.onclick=function(){openPostarMod45(origem)};
+ return b;
+}
+function postar45PerfilSemConta(){
+ var prof=document.getElementById("perfil");if(!prof)return;
+ var sem=(typeof semConta39==="function")?semConta39()
+  :!(typeof isLogged==="function"&&isLogged());
+ var antigo=prof.querySelector(".postarSemConta45");
+ if(!sem){if(antigo)antigo.remove();return}
+ if(antigo)return;
+ var b=postar45Botao("perfil","postar45 postarSemConta45","Postar mod");
+ var convite=prof.querySelector("#accountBox")||prof.querySelector(".panel");
+ if(convite&&convite.parentNode)convite.parentNode.insertBefore(b,convite.nextSibling);
+ else prof.appendChild(b);
+}
+/* menu do perfil com conta: Postar mod é o primeiro item, bem claro */
+if(typeof perfil44Menu==="function"){
+ var _perfil44Menu45=perfil44Menu;
+ perfil44Menu=function(o){
+  var sub=(o&&o.estado==="verificada")
+   ?"enviar mod convertido pra aprovação"
+   :"precisa conta verificada";
+  return '<button class="menuRow" onclick="openPostarMod45(\'perfil\')">'
+   +'<span class="ico44">＋</span><span class="txt44"><b>Postar mod</b>'
+   +'<small>'+sub+'</small></span><span class="chev">›</span></button>'
+   +_perfil44Menu45(o);
+ };
+}
+/* enviar também fala "postar mod" na trava */
+if(typeof submitMod==="function"){
+ var _submitMod45=submitMod;
+ submitMod=function(){
+  if(typeof requireVerified==="function"&&!requireVerified("postar mod"))return false;
+  return _submitMod45();
+ };
+}
+/* fila vazia da Comunidade: mesmo botão, mesma língua */
+if(typeof renderWaitAdmin==="function"){
+ var _renderWaitAdmin45=renderWaitAdmin;
+ renderWaitAdmin=function(){
+  var r=_renderWaitAdmin45();
+  document.querySelectorAll("#comunidade button").forEach(function(b){
+   if(/ENVIAR MOD/.test(b.textContent||"")&&!b.dataset.postar45){
+    b.textContent="＋ POSTAR MOD";
+    b.onclick=function(){openPostarMod45("comunidade")};
+   }
+  });
+  return r;
+ };
+}
+/* montagem v45: entradas visíveis, sem duplicar em re-render */
+(function jmgInit45(){
+ /* Início: pílula no topo */
+ var topIcons=document.querySelector("#inicio .topIcons");
+ if(topIcons&&!topIcons.querySelector("[data-postar45]"))
+  topIcons.insertBefore(postar45Botao("inicio","postar45","Postar"),topIcons.firstChild);
+ /* Catálogo: botão no título */
+ var catTitle=document.querySelector("#catalogo .titleRow");
+ if(catTitle&&!catTitle.querySelector("[data-postar45]"))
+  catTitle.appendChild(postar45Botao("catalogo","postar45","Postar mod"));
+ /* Comunidade: faixa no topo; o botão antigo lá embaixo sai pra não poluir */
+ var comm=document.getElementById("comunidade");
+ if(comm&&!comm.querySelector(".postarFaixa45")){
+  var faixa=document.createElement("button");
+  faixa.type="button";faixa.className="postar45 postarFaixa45";
+  faixa.dataset.postar45="comunidade";
+  faixa.setAttribute("aria-label","Postar mod");
+  faixa.innerHTML='<span class="ico45" aria-hidden="true">＋</span>'
+   +'<span class="tx45"><b>Postar mod</b>'
+   +'<small>Envie seu mod convertido pra aprovação da comunidade</small></span>'
+   +'<span class="chev45" aria-hidden="true">›</span>';
+  faixa.onclick=function(){openPostarMod45("comunidade")};
+  var tabs=comm.querySelector(".tabs");
+  if(tabs&&tabs.parentNode)tabs.parentNode.insertBefore(faixa,tabs.nextSibling);
+  else comm.insertBefore(faixa,comm.children[1]||null);
+ }
+ if(comm){
+  comm.querySelectorAll("button").forEach(function(b){
+   if(b.dataset.postar45)return;
+   if(/ENVIAR MOD/.test(b.textContent||"")&&b.getAttribute("onclick")==="go('enviar')"){
+    var pai=b.parentElement;
+    if(pai&&pai.children.length===1)pai.remove();else b.remove();
+   }
+  });
+ }
+ /* formulário: título e botão final na mesma língua */
+ var titulo=document.querySelector("#enviar h1.title");
+ if(titulo)titulo.textContent="Postar mod";
+ var form=document.querySelector("#enviar .panel");
+ if(form&&!form.querySelector(".postarNota45")){
+  var nota=document.createElement("p");
+  nota.className="muted postarNota45";
+  nota.textContent="Postar precisa de conta verificada. O mod entra aguardando aprovação no painel; depois de aprovado, outra pessoa testa e confirma.";
+  form.insertBefore(nota,form.firstChild);
+ }
+ form&&form.querySelectorAll("button").forEach(function(b){
+  if(/ENVIAR PRA APROVAÇÃO/.test(b.textContent||""))b.textContent="POSTAR PRA APROVAÇÃO";
+ });
+ postar45PerfilSemConta();
+ if(typeof renderPerfil44==="function")try{renderPerfil44()}catch(e){}
+ postar45PerfilSemConta();
+})();
+</script>
 <script>
 /* v41: todas as camadas já rodaram e a tela (Início ou aba do hash)
    já está no visual final; espera a pintura e só então revela. */
