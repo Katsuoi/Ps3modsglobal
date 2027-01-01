@@ -7334,6 +7334,11 @@ body[data-conta39="sem"] #config details.panel{display:none!important}
 #accountBox .convite39 p{color:var(--muted);line-height:1.55;margin:0 0 12px}
 #accountBox .convite39 .googleBtn{width:100%}
 @media (min-width:700px){#accountBox .convite39{max-width:560px;margin:0 auto}}
+.missionRow.rare39{border:1px solid rgba(242,212,136,.75);border-radius:14px;padding:10px;
+ background:linear-gradient(135deg,rgba(217,169,79,.16),rgba(124,58,237,.18));
+ box-shadow:0 0 18px rgba(217,169,79,.22)}
+.rareTag39{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:900;
+ letter-spacing:.07em;color:#201503;background:linear-gradient(90deg,#f2d488,#b794f6)}
 </style>
 <script>
 /* ================= v39: sem conta, sem perfil ================= */
@@ -7416,7 +7421,15 @@ var _jmgRenderHomeStrip39=jmgRenderHomeStrip;
 jmgRenderHomeStrip=function(){
  aplicarConta39();
  var box=$("homeStrip");if(!box)return;
- if(!semConta39()){_jmgRenderHomeStrip39();return}
+ if(!semConta39()){
+  _jmgRenderHomeStrip39();
+  /* contagem do Início é das 3 comuns; rara é bônus à parte */
+  var slot=jmgMissionSlot("daily");
+  var done=dailyCommon39(jmgToday()).filter(function(d){return slot.claimed[d.id]}).length;
+  if(box)box.innerHTML=box.innerHTML.replace(/\d+\/3 completas/,done+"/3 completas"
+   +(rareDaily39(jmgToday())?" · ★ rara hoje":""));
+  return;
+ }
  var wait=(typeof MODS!=="undefined"?MODS:[]).filter(function(m){
   return m.s==="wait"&&!m.removedAdm&&!m.hiddenAdm}).length;
  box.innerHTML='<button class="stripCard" onclick="openAccount()"><span class="xpTag">sem conta</span>'
@@ -7539,6 +7552,230 @@ logoutSite=function(){
  _logoutSite39();
  aplicarConta39();renderAccountBox();jmgRenderFicha();jmgRenderHomeStrip();jmgRenderBot();jmgRenderConfig();
 };
+/* missões: mais tipos + raras (pedido do Zyrt 01/01/2027).
+   Diárias renovam todo dia à meia-noite, sorteadas 3 do conjunto sem
+   repetir exatamente as mesmas 3 do dia anterior; cada comum +15 XP
+   uma vez por dia e as 3 comuns completas em 7 dias diferentes rendem
+   1 ticket no baú. Semanais renovam na segunda, 3 do conjunto, +60 XP.
+   Só contribuição de verdade: nada de XP por baixar, curtir, entrar,
+   ver página ou ação no próprio mod. Rara aparece de vez em quando,
+   por conta e data (não todo dia nem pra todo mundo junto), marcada
+   RARA, recompensa maior dentro do teto diário de 200 XP e sem ticket
+   novo. Sem conta/verificação, missão não completa nem dá XP. */
+DAILY_POOL=[
+ {id:"test1",ev:"test",target:1,label:"Teste 1 mod aguardando",hint:"Relate se funcionou no seu console"},
+ {id:"test2",ev:"test",target:2,label:"Teste 2 mods aguardando",hint:"Um de cada vez, respeitando o ritmo de confirmação"},
+ {id:"testold7",ev:"testold",target:1,label:"Ajude um mod aguardando há +7 dias",hint:"Mod antigo da fila, confirmado de verdade"},
+ {id:"testnewcat",ev:"testnewcat",target:1,label:"Teste uma categoria diferente da de ontem",hint:"Saia da sua zona de conforto"},
+ {id:"testcat2",ev:"testcat",target:2,label:"Teste mods de 2 categorias hoje",hint:"Categorias diferentes contam"},
+ {id:"rate1",ev:"rate",target:1,label:"Avalie 1 mod confirmado que ainda não avaliou",hint:"Nota de 1 a 5 depois de testar"},
+ {id:"rate2",ev:"rate",target:2,label:"Avalie 2 mods confirmados que ainda não avaliou",hint:"Nota honesta, depois de testar"},
+ {id:"favcat2",ev:"favcat",target:2,label:"Favorite mods de 2 categorias diferentes",hint:"Monte sua lista pra baixar depois"},
+ {id:"submitfull",ev:"submitfull",target:1,label:"Envie 1 mod com capa e galeria completas",hint:"Capa + 3 fotos in-game de Skyrim"},
+ {id:"ownconfirmed",ev:"ownconfirmed",target:1,label:"Tenha 1 mod seu confirmado por outra pessoa",hint:"Outra conta testa e confirma"},
+ {id:"ownlike3",ev:"ownlike",target:3,label:"Receba 3 likes num mod seu confirmado",hint:"Like de outras contas, sem farm"},
+ {id:"ownrate2",ev:"ownrate",target:2,label:"Receba 2 notas 4–5 num mod seu",hint:"Avaliação de quem testou"}];
+var WEEKLY_POOL39=[
+ {id:"wtest3",ev:"test",target:3,label:"Confirme 3 mods de outras pessoas",hint:"Teste e relate cada um"},
+ {id:"wcat3",ev:"testcat",target:3,label:"Teste mods de 3 categorias",hint:"Categorias diferentes contam"},
+ {id:"wown1",ev:"ownconfirmed",target:1,label:"Envie 1 mod e ele ser confirmado",hint:"Outra pessoa testa e confirma o seu"},
+ {id:"wtestold2",ev:"testold",target:2,label:"Ajude 2 mods aguardando há +7 dias",hint:"Tire mod antigo da fila"},
+ {id:"wsubmitfull2",ev:"submitfull",target:2,label:"Envie 2 mods com capa e galeria completas",hint:"Capa + 3 fotos in-game em cada um"},
+ {id:"wownlike10",ev:"ownlike",target:10,label:"Receba 10 likes em mods seus confirmados",hint:"Comunidade curtindo seu trabalho"},
+ {id:"wownrate5",ev:"ownrate",target:5,label:"Receba 5 notas 4–5 em mods seus",hint:"Qualidade reconhecida"},
+ {id:"wstreak3",ev:"teststreak",target:3,label:"Teste mods em 3 dias seguidos",hint:"Um teste válido por dia mantém a sequência"},
+ {id:"wrate5",ev:"rate",target:5,label:"Avalie 5 mods confirmados que ainda não avaliou",hint:"Ajude quem vem depois de você"}];
+var RARE_DAILY39=[
+ {id:"rancient21",ev:"testancient",target:1,rare:true,xp:45,label:"Confirme um mod aguardando há +21 dias",hint:"O mais esquecido da fila, confirmado de verdade"},
+ {id:"rtestcat3",ev:"testcat",target:3,rare:true,xp:45,label:"Teste 3 mods de categorias diferentes hoje",hint:"Respeitando o limite e o ritmo de confirmação"},
+ {id:"rownrated",ev:"ownrated",target:1,rare:true,xp:45,label:"Mod seu confirmado e bem avaliado",hint:"Confirmado por outra pessoa e com nota 4–5"}];
+var RARE_WEEKLY39=[
+ {id:"rwancient2",ev:"testancient",target:2,rare:true,xp:120,label:"Confirme 2 mods aguardando há +21 dias",hint:"Resgate os esquecidos da fila nesta semana"},
+ {id:"rwtestcat5",ev:"testcat",target:5,rare:true,xp:120,label:"Teste mods de 5 categorias na semana",hint:"Explorador de verdade"},
+ {id:"rwnownrated",ev:"ownrated",target:1,rare:true,xp:120,label:"Mod seu confirmado e bem avaliado na semana",hint:"Confirmado por outra pessoa e com nota 4–5"}];
+function hash39(str){var h=0;for(var i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))>>>0;return h}
+function rareDaily39(dateStr){
+ if(hash39(ME+":"+dateStr+":rara-dia")%7!==0)return null;
+ return RARE_DAILY39[hash39(ME+":"+dateStr+":qual-rara")%RARE_DAILY39.length];
+}
+function rareWeekly39(weekKey){
+ if(hash39(ME+":"+weekKey+":rara-semana")%4!==0)return null;
+ return RARE_WEEKLY39[hash39(ME+":"+weekKey+":qual-rara-semana")%RARE_WEEKLY39.length];
+}
+var _dailyDefsCache39={};
+function dailyCommon39(dateStr){
+ if(_dailyDefsCache39[dateStr])return _dailyDefsCache39[dateStr];
+ var parts=dateStr.split("-"),target=new Date(+parts[0],+parts[1]-1,+parts[2]);
+ var anchor=new Date(2026,0,1),prev=null,out=null;
+ if(target<anchor)anchor=new Date(target.getFullYear()-1,0,1);
+ for(var d=new Date(anchor);d<=target;d.setDate(d.getDate()+1)){
+  var key=jmgToday(d);
+  out=jmgSeedPick(DAILY_POOL,3,"dia:"+key);
+  if(prev){
+   var ids=out.map(function(x){return x.id}).sort().join(",");
+   var prevIds=prev.map(function(x){return x.id}).sort().join(",");
+   if(ids===prevIds){
+    var fora=DAILY_POOL.filter(function(x){return ids.split(",").indexOf(x.id)<0});
+    if(fora.length)out=out.slice(0,2).concat([fora[0]]);
+   }
+  }
+  prev=out;
+ }
+ _dailyDefsCache39[dateStr]=out;
+ return out;
+}
+function dailyDefs39(dateStr){
+ var out=dailyCommon39(dateStr).slice();
+ var rare=rareDaily39(dateStr);
+ if(rare)out.push(rare);
+ return out;
+}
+dailyDefs=function(){return dailyDefs39(jmgToday())};
+function weeklyDefs39(weekKey){
+ var out=jmgSeedPick(WEEKLY_POOL39,3,"semana:"+weekKey);
+ var d=new Date(weekKey+"T12:00:00");d.setDate(d.getDate()-7);
+ var prev=jmgSeedPick(WEEKLY_POOL39,3,"semana:"+jmgToday(d));
+ var ids=out.map(function(x){return x.id}).sort().join(",");
+ if(ids===prev.map(function(x){return x.id}).sort().join(",")){
+  var fora=WEEKLY_POOL39.filter(function(x){return ids.split(",").indexOf(x.id)<0});
+  if(fora.length)out=out.slice(0,2).concat([fora[0]]);
+ }
+ var rare=rareWeekly39(weekKey);
+ if(rare)out.push(rare);
+ return out;
+}
+function refreshWeekly39(){WEEKLY_DEFS=weeklyDefs39(jmgWeekKey());return WEEKLY_DEFS}
+/* baú conta só as 3 comuns do dia; rara não trava o ticket dos 7 dias */
+jmgDailyChest=function(){
+ var slot=jmgMissionSlot("daily"),defs=dailyCommon39(jmgToday());
+ if(!defs.every(function(d){return slot.claimed[d.id]}))return;
+ S.missions.dailyDoneDays[jmgToday()]=1;
+ var days=Object.keys(S.missions.dailyDoneDays).length;
+ var chestN=Math.floor(days/7);
+ if(chestN>0&&!S.missions.chestClaimed[chestN]){
+  S.missions.chestClaimed[chestN]=Date.now();
+  if(awardPrize(ME,1,"baú de 7 dias de missões completas","chest:"+ME+":"+chestN))
+   jmgNotify("🎟 Baú aberto!","7 dias de missões completas: +1 ticket do bot.");
+ }
+ jmgSaveSoon();
+};
+/* recompensa rara maior, dentro do teto diário de 200 XP */
+if(typeof XP_SOURCE_CAPS!=="undefined"){
+ XP_SOURCE_CAPS.mission_daily=45;XP_SOURCE_CAPS.mission_weekly=120;
+}
+if(typeof XP_REPEATABLE!=="undefined"){
+ XP_REPEATABLE.mission_daily=1;XP_REPEATABLE.mission_weekly=1;
+}
+var _missionEvent39=missionEvent;
+missionEvent=function(ev,amount,extra){
+ refreshWeekly39();
+ var before={daily:Object.assign({},jmgMissionSlot("daily").claimed),
+  weekly:Object.assign({},jmgMissionSlot("weekly").claimed)};
+ var r=_missionEvent39(ev,amount,extra);
+ /* bônus da rara por cima da base, uma vez só, respeitando o teto */
+ [["daily",dailyDefs(),15],["weekly",WEEKLY_DEFS,60]].forEach(function(cfg){
+  var slot=jmgMissionSlot(cfg[0]);
+  cfg[1].forEach(function(def){
+   if(def.rare&&slot.claimed[def.id]&&!before[cfg[0]][def.id]){
+    var bonus=creditXP("mission_"+cfg[0],(def.xp||cfg[2])-cfg[2]);
+    if(bonus>0)toast("★ Missão RARA completa: +"+bonus+" XP de bônus (total "+(cfg[2]+bonus)+" XP).");
+   }
+  });
+ });
+ /* eventos derivados só de contribuição verificada */
+ if(ev==="test"&&typeof isVerified==="function"&&isVerified()&&extra){
+  var m=(typeof MODS!=="undefined"?MODS:[]).filter(function(x){return modKey(x)===extra})[0];
+  if(m){
+   var age=(typeof modAgeDays==="function")?modAgeDays(m):null;
+   if(m.s==="ok"&&age!=null&&age>7)missionEvent("testold",1,extra);
+   if(m.s==="ok"&&age!=null&&age>21)missionEvent("testancient",1,extra);
+   S.missions.testCats39=S.missions.testCats39||{};
+   var hoje=jmgToday(),ontemD=new Date();ontemD.setDate(ontemD.getDate()-1);
+   var ontem=jmgToday(ontemD);
+   var catsOntem=S.missions.testCats39[ontem]||{};
+   if(!catsOntem[m.c])missionEvent("testnewcat",1,extra);
+   S.missions.testCats39[hoje]=S.missions.testCats39[hoje]||{};
+   S.missions.testCats39[hoje][m.c]=1;
+   S.missions.testDays39=S.missions.testDays39||{};
+   S.missions.testDays39[hoje]=1;
+   var seq=0,dd=new Date();
+   while(S.missions.testDays39[jmgToday(dd)]){seq++;dd.setDate(dd.getDate()-1)}
+   if(seq>=2)missionEvent("teststreak",seq,hoje);
+  }
+ }
+ return r;
+};
+/* favoritar conta por categoria diferente, não por clique repetido */
+var _toggleFav39=toggleFav;
+toggleFav=function(i,btn){
+ var before=favs[i];_toggleFav39(i,btn);
+ if(!before&&favs[i]&&MODS[i]&&typeof isVerified==="function"&&isVerified())
+  missionEvent("favcat",1,MODS[i].c);
+};
+/* like/nota recebidos no próprio mod alimentam missão semanal/diária */
+var _gainLike39=gainLikeReceivedXP;
+gainLikeReceivedXP=function(){
+ var r=_gainLike39();
+ if(typeof isVerified==="function"&&isVerified())
+  missionEvent("ownlike",1,"like-"+Date.now()+"-"+Math.random());
+ return r;
+};
+var _gainRating39=gainRatingReceivedXP;
+gainRatingReceivedXP=function(stars){
+ var r=_gainRating39(stars);
+ if(stars>=4&&typeof isVerified==="function"&&isVerified()){
+  missionEvent("ownrate",1,"nota-"+Date.now()+"-"+Math.random());
+  var ownOk=(typeof MODS!=="undefined"?MODS:[]).some(function(m){
+   return m.s==="ok"&&(m.sender||"catalogo")===ME});
+  if(ownOk)missionEvent("ownrated",1,"ownrated-"+jmgWeekKey());
+ }
+ return r;
+};
+/* enviar completo: capa + 3 fotos da galeria no formulário */
+(function injectSubmitFields39(){
+ var form=document.querySelector("#enviar .panel");
+ if(!form||$("envCover39"))return;
+ var d=document.createElement("div");
+ d.innerHTML='<label class="fieldLabel" for="envCover39">Capa do mod (link da foto in-game)</label>'
+  +'<input class="fieldInput" id="envCover39" type="text" placeholder="https://…/capa.jpg">'
+  +'<label class="fieldLabel" for="envGal39">Galeria: 3 fotos in-game, um link por linha</label>'
+  +'<textarea class="fieldInput" id="envGal39" rows="3" placeholder="https://…/foto1.jpg&#10;https://…/foto2.jpg&#10;https://…/foto3.jpg"></textarea>'
+  +'<p class="muted">Capa e galeria completas contam pra missão de envio. Foto de Skyrim, conferida uma a uma.</p>';
+ form.appendChild(d);
+})();
+var _submitMod39=submitMod;
+submitMod=function(){
+ var name=($("envName")?$("envName").value:"").trim();
+ var cover=($("envCover39")?$("envCover39").value:"").trim();
+ var gal=($("envGal39")?$("envGal39").value:"").split(/\s+/).filter(function(x){return /^https?:\/\//.test(x)});
+ var uniq={};gal.forEach(function(x){uniq[x]=1});
+ var before=weekSent,r=_submitMod39();
+ if(weekSent>before&&cover&&Object.keys(uniq).length>=3
+  &&typeof isVerified==="function"&&isVerified())
+  missionEvent("submitfull",1,name);
+ return r;
+};
+/* tela de Missões: conjunto, hoje/semana e rara destacada */
+function missionRows39(defs,slot,baseXp){
+ return defs.map(function(def){
+  var p=Math.min(def.target,slot.progress[def.id]||0),done=!!slot.claimed[def.id];
+  return '<div class="missionRow'+(done?" done":"")+(def.rare?" rare39":"")+'">'
+   +'<span class="check">'+(done?"✓":def.rare?"★":"")+'</span>'
+   +'<div class="mi"><b>'+(def.rare?'<span class="rareTag39">RARA</span> ':"")+esc(def.label)+'</b>'
+   +'<small>'+esc(def.hint)+' · '+p+"/"+def.target+'</small>'
+   +'<div class="progress"><div class="bar" style="width:'+Math.round(p/def.target*100)+'%"></div></div></div>'
+   +'<span class="rew">+'+(def.xp||baseXp)+' XP</span></div>'}).join("");
+}
+var _jmgRenderMissions39b=jmgRenderMissions;
+jmgRenderMissions=function(){
+ if(semConta39()){_jmgRenderMissions39b();return}
+ refreshWeekly39();
+ if($("dailyMissions"))$("dailyMissions").innerHTML=missionRows39(dailyDefs(),jmgMissionSlot("daily"),15);
+ if($("weeklyMissions"))$("weeklyMissions").innerHTML=missionRows39(WEEKLY_DEFS,jmgMissionSlot("weekly"),60);
+ if($("dailyWhen"))$("dailyWhen").textContent="RENOVA À MEIA-NOITE · "+DAILY_POOL.length+" TIPOS NO CONJUNTO"+(rareDaily39(jmgToday())?" · ★ RARA HOJE":"");
+ if($("weeklyWhen"))$("weeklyWhen").textContent="RENOVA NA SEGUNDA · "+WEEKLY_POOL39.length+" TIPOS NO CONJUNTO"+(rareWeekly39(jmgWeekKey())?" · ★ RARA NA SEMANA":"");
+};
+refreshWeekly39();
 /* montagem v39 */
 (function jmgInit39(){
  aplicarConta39();
