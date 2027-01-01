@@ -10574,5 +10574,73 @@ renderDetail51();
 enhanceSenderRows51();
 })();
 </script>
+<style id="v51-topo-sem-sobreposicao">
+/* v51 correção print 13:24: Postar sobrepunha "Global".
+   Topo em grade: linha 1 logo + nome inteiro + sino/perfil;
+   linha 2 fina Postar + Skyrim. No largo, tudo numa linha com respiro. */
+#inicio .top{display:grid!important;grid-template-columns:auto minmax(max-content,1fr) auto;
+ align-items:center;column-gap:9px;row-gap:8px}
+#inicio .brand{min-width:max-content;flex:none}
+#inicio .brand b,#inicio .brand span{white-space:nowrap}
+#inicio .topIcons{margin-left:0;flex:none}
+#inicio .topActions51{grid-column:1/-1;display:flex;align-items:center;
+ justify-content:space-between;gap:10px;min-width:0}
+#inicio .topActions51 .postar45,#inicio .topActions51 .gameChip49{
+ flex:none;min-height:38px;white-space:nowrap}
+#inicio .topActions51 .postar45{padding:0 15px}
+#inicio .topActions51 .gameChip49{padding:0 13px}
+/* outras abas: mesmo aperto não volta */
+.screen:not(#inicio) .titleRow{flex-wrap:wrap;row-gap:8px;min-width:0}
+.screen:not(#inicio) .titleRow h1.title{min-width:0}
+.screen:not(#inicio) .titleRow .postar45,
+.screen:not(#inicio) .titleRow .logoImg,
+.screen:not(#inicio) .titleRow .ticketPill,
+.screen:not(#inicio) .titleRow .iconBtn{flex:none}
+.gameBar49{margin:0 14px;min-width:0}
+.gameBar49>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gameBar49 .gameChip49{flex:none}
+@media(min-width:700px){
+ #inicio .top{grid-template-columns:auto minmax(190px,1fr) auto auto;row-gap:0}
+ #inicio .topIcons{grid-column:4;grid-row:1}
+ #inicio .topActions51{grid-column:3;grid-row:1;justify-content:flex-end;gap:8px}
+ .gameBar49{margin-left:26px;margin-right:26px}
+}
+@media(max-width:380px){
+ #inicio .top{column-gap:7px}
+ #inicio .brand b,#inicio .brand span{font-size:14.5px!important}
+ #inicio .topActions51 .postar45{padding:0 13px}
+ #inicio .topActions51 .gameChip49{padding:0 11px}
+}
+</style>
+<script>
+/* v51: Postar e Skyrim saem da linha do nome e ganham linha própria */
+(function(){
+"use strict";
+function arrangeTop51(){
+ var top=document.querySelector("#inicio .top");
+ if(!top)return;
+ var actions=top.querySelector(".topActions51");
+ if(!actions){
+  actions=document.createElement("div");
+  actions.className="topActions51";
+  top.appendChild(actions);
+ }
+ var postar=top.querySelector(".postar45");
+ var chip=top.querySelector(".gameChip49");
+ if(postar&&postar.parentNode!==actions)actions.appendChild(postar);
+ if(chip&&chip.parentNode!==actions)actions.appendChild(chip);
+}
+window.arrangeTop51=arrangeTop51;
+if(typeof go==="function"){
+ var _goTop51=go;
+ go=function(id){
+  var r=_goTop51.apply(this,arguments);
+  if(id==="inicio")arrangeTop51();
+  return r;
+ };
+}
+arrangeTop51();
+})();
+</script>
 
 </body></html>
