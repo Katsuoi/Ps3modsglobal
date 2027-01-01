@@ -3941,4 +3941,365 @@ go=function(id,fromHash){
  }
 })();
 </script>
+<style>
+/* v28: anti-farm de confirmação */
+.guardNote{margin:10px 14px 0;background:#ffb02e14;border:1px solid #ffb02e55;border-radius:12px;padding:9px 11px;font-size:12.5px;line-height:1.5;color:var(--text)}
+.guardNote.ok{background:#3ddc8414;border-color:#3ddc8455}
+.doubleTag.warn{background:linear-gradient(145deg,#8a5a12,#5c3d08)}
+.doubleTag.off{background:#2a2a33;color:var(--muted)}
+.btnOk:disabled{opacity:.45;cursor:not-allowed}
+.checkItem{display:flex;gap:10px;align-items:flex-start;background:#ffffff08;border:1px solid var(--line);border-radius:13px;padding:12px;margin-top:9px;font-size:14px;line-height:1.45;cursor:pointer}
+.checkItem input{width:22px;height:22px;flex:none;accent-color:#d9a94f;margin:0}
+.segRow{display:flex;gap:8px;margin-top:7px}
+.segRow button{flex:1;min-height:48px;border-radius:13px;border:1px solid var(--line);background:#ffffff08;color:var(--muted);font-family:inherit;font-weight:900;font-size:14px;cursor:pointer}
+.segRow button.on{background:linear-gradient(180deg,#f3d27a,#d9a94f);color:#201503;border-color:transparent}
+#confirmGuardNote{margin:12px 0 0}
+</style>
+<div class="modal" id="confirmModal"><div class="sheet">
+ <h2 id="confirmTitle" style="margin:0 0 6px">Confirmar teste</h2>
+ <p class="muted" id="confirmSub" style="margin:0"></p>
+ <div id="confirmDlOk" class="okBox" style="display:none;margin-top:12px">⬇️ Download registrado na sua conta. Só falta dizer o console onde testou.</div>
+ <label class="fieldLabel">Em qual console você testou?</label>
+ <div class="segRow" id="confirmConsole">
+  <button type="button" data-c="PS3" onclick="confirmPickConsole(this)">PS3</button>
+  <button type="button" data-c="Xbox 360" onclick="confirmPickConsole(this)">Xbox 360</button>
+ </div>
+ <div id="confirmChecklist">
+  <label class="fieldLabel" for="confirmWhere">Onde você encontrou / usou no jogo?</label>
+  <input class="fieldInput" id="confirmWhere" type="text" maxlength="90" placeholder="Ex.: forjei na forja de Whiterun e vesti">
+  <label class="checkItem"><input type="checkbox" id="chkInstalled"><span>Instalei o mod no meu console</span></label>
+  <label class="checkItem"><input type="checkbox" id="chkFound"><span>Encontrei / usei o conteúdo do mod no jogo</span></label>
+  <label class="checkItem"><input type="checkbox" id="chkWorked"><span>Funcionou, sem travar nem quebrar o save</span></label>
+ </div>
+ <div class="authError" id="confirmError"></div>
+ <p class="muted" id="confirmRule" style="font-size:12.5px;line-height:1.55"></p>
+ <div class="actions"><button class="btnGold" id="confirmSubmit" onclick="submitConfirmChecklist()">CONFIRMAR TESTE</button>
+ <button class="btnGhost" onclick="closeConfirmChecklist()">CANCELAR</button></div>
+</div></div>
+<script>
+/* ================= v28: anti-farm de confirmação =================
+   Confirmar não é toque livre: conta + download ou checklist de teste,
+   ritmo de 1 a cada 2 min, teto de 10/dia, 3 primeiras de conta nova
+   aguardam segunda confirmação. Admin é ação separada, sem XP.
+   Contadores moram no progresso da conta (sincroniza entre aparelhos);
+   validação independente no servidor é passo do oficial. */
+var CONFIRM_RULES={cooldownMs:2*60*1000,dailyMax:10,newAccountFirst:3,xpDailyCap:200};
+var _confirmNowOverride=null,_confirmIdx=null,_confirmConsole="";
+function guardNow(){return _confirmNowOverride!=null?_confirmNowOverride:Date.now()}
+function confirmGuardEnsure(){
+ if(!S.confirmGuard)S.confirmGuard={log:[],total:(S.stats&&S.stats.tests)||0,lastAt:0,pendingSecond:{}};
+ var g=S.confirmGuard;
+ if(!Array.isArray(g.log))g.log=[];
+ if(!g.pendingSecond)g.pendingSecond={};
+ if(g.total==null)g.total=g.log.length;
+ if(g.lastAt==null)g.lastAt=g.log.length?g.log[g.log.length-1].at:0;
+ return g;
+}
+function guardPrune(){
+ var g=confirmGuardEnsure(),cut=guardNow()-7*864e5;
+ g.log=g.log.filter(function(e){return e.at>=cut}).slice(-80);
+}
+function guardTodayCount(now){
+ var g=confirmGuardEnsure(),day=jmgToday(new Date(now||guardNow()));
+ return g.log.filter(function(e){return jmgToday(new Date(e.at))===day}).length;
+}
+function confirmBlockInfo(now){
+ now=now||guardNow();var g=confirmGuardEnsure();
+ var today=guardTodayCount(now);
+ if(today>=CONFIRM_RULES.dailyMax){
+  var end=new Date(now);end.setHours(24,0,0,0);
+  return {blocked:true,kind:"daily",today:today,waitMs:end-now,
+   msg:"Limite de hoje atingido: "+today+"/"+CONFIRM_RULES.dailyMax+" confirmações. Volta amanhã pra confirmar de novo — o mod continua na fila."};}
+ var left=g.lastAt?CONFIRM_RULES.cooldownMs-(now-g.lastAt):0;
+ if(left>0)return {blocked:true,kind:"cooldown",today:today,waitMs:left,
+  msg:"Calma aí: 1 confirmação a cada 2 minutos, pra dar tempo de testar de verdade. Libera em "+fmtWait(left)+"."};
+ return {blocked:false,today:today,waitMs:0,msg:""};
+}
+function fmtWait(ms){
+ var s=Math.ceil(ms/1000);
+ if(s<60)return s+"s";
+ var m=Math.floor(s/60),r=s%60;
+ if(m<60)return m+"min"+(r?" "+r+"s":"");
+ return Math.floor(m/60)+"h "+(m%60)+"min";
+}
+function xpCapLeftToday(){
+ var rec=(S.xp.byDay||{})[jmgToday()];
+ return Math.max(0,CONFIRM_RULES.xpDailyCap-((rec&&rec.repeat)||0));
+}
+function pendingOf(m){return confirmGuardEnsure().pendingSecond[modKey(m)]||null}
+function hasDownloaded(i){
+ var m=MODS[i];if(!m)return false;
+ return downloads.indexOf(i)>-1||(S.downloads||[]).indexOf(modKey(m))>-1;
+}
+function rewardSealHTML(m){
+ var rew=queueReward(m),block=confirmBlockInfo(),cap=xpCapLeftToday(),pend=pendingOf(m);
+ if(pend)return '<span class="doubleTag warn">◐ AGUARDANDO 2ª CONFIRMAÇÃO · teste de '+esc(pend.by)+'</span>';
+ if(block.kind==="daily")return '<span class="doubleTag off">LIMITE DE HOJE: '+block.today+"/"+CONFIRM_RULES.dailyMax+' confirmações — volta amanhã</span>';
+ if(block.kind==="cooldown")return '<span class="doubleTag warn">⏳ CONFIRMAR LIBERA EM '+fmtWait(block.waitMs)+'</span>';
+ if(cap<=0)return '<span class="doubleTag off">SEM XP HOJE (limite diário) — confirmar ainda vale</span>';
+ var gain=Math.min(rew+10,cap);
+ if(gain<rew+10)return '<span class="doubleTag warn">⚡ RECOMPENSA · +'+gain+' XP hoje (limite diário)</span>';
+ if(rew>20)return '<span class="doubleTag">⚡ RECOMPENSA '+(rew>=60?"TRIPLICADA":"DOBRADA")+' · +'+rew+' XP</span>';
+ return "";
+}
+function guardNoteHTML(){
+ var block=confirmBlockInfo(),g=confirmGuardEnsure();
+ if(block.blocked)return '<div class="guardNote">🛑 '+esc(block.msg)+'</div>';
+ var left=CONFIRM_RULES.dailyMax-block.today;
+ var nova=g.total<CONFIRM_RULES.newAccountFirst
+  ?" Conta nova: suas "+CONFIRM_RULES.newAccountFirst+" primeiras confirmações aguardam segunda confirmação antes de liberar likes/nota.":"";
+ return '<div class="guardNote ok">✓ Você pode confirmar: '+left+" de "+CONFIRM_RULES.dailyMax+" confirmações restantes hoje · 1 a cada 2 minutos."+nova+"</div>";
+}
+/* ---------- fila com selo honesto, pendência e bloqueio visível ---------- */
+var _renderWaitAdmin28=renderWaitAdmin;
+renderWaitAdmin=function(){
+ _renderWaitAdmin28();
+ var wait=queueList(),block=confirmBlockInfo();
+ var bar=$("queueBar");
+ if(bar){
+  var pendN=wait.filter(function(x){return pendingOf(x.m)}).length;
+  var count=bar.querySelector(".qCount");
+  if(count)count.textContent="◐ "+wait.length+" aguardando teste"+(pendN?" · "+pendN+" aguardando 2ª confirmação":"");
+ }
+ if($("waitList")&&wait.length){
+  $("waitList").innerHTML=wait.slice(0,60).map(function(x){
+   var m=x.m,i=x.i,age=modAgeDays(m),rew=queueReward(m),pend=pendingOf(m),cap=xpCapLeftToday();
+   var ageTxt=age==null?"na fila (ordem do catálogo)":age===0?"chegou hoje":age===1?"aguardando há 1 dia":"aguardando há "+age+" dias";
+   var gainTxt=cap<=0?"sem XP hoje (limite diário), confirmar ainda vale"
+    :"testar e relatar vale <b style=\"color:var(--gold2)\">+"+Math.min(rew+10,cap)+" XP</b>"+(cap<rew+10?" hoje (limite diário)":" · primeiro a confirmar ganha +10 XP e fica na página do mod");
+   var mine=pend&&pend.by===ME;
+   var btn=mine?'<button class="btnOk" disabled>◐ Aguardando 2ª</button>'
+    :'<button class="btnOk" '+(block.blocked?"disabled":"")+' onclick="confirmByTester('+i+')">✓ Funcionou</button>';
+   return '<article class="waitCard"><div class="waitCover" onclick="openMod('+i+')">'+
+    '<span class="seal">'+(pend?"AGUARDANDO 2ª CONFIRMAÇÃO":"AGUARDANDO TESTE")+'</span><img loading="lazy" src="'+esc(m.img)+'" alt="" onerror="jmgImgFallback(this)">'+
+    '<div class="waitMeta"><div class="who"><h3>'+esc(m.n)+'</h3><small>'+esc(m.c)+' · '+esc(m.p)+'</small></div>'+
+    '<span class="waitLikes">'+HEART+'0</span></div></div>'+
+    rewardSealHTML(m)+
+    '<div class="waitAge">'+ageTxt+' · '+gainTxt+'</div>'+
+    (pend?'<div class="guardNote">◐ Teste de <b>'+esc(pend.by)+'</b> registrado. Likes e nota liberam quando outra conta ou o admin confirmar também.</div>':"")+
+    '<div class="senderRow">enviado por <b>'+esc(senderOf(i))+'</b>'+(senderTester(i)?testerSeal()+'<span class="testerTag">Testador</span>':"")+'</div>'+
+    '<div class="testBtns">'+btn+
+    '<button class="btnNo" onclick="document.getElementById(\'fail-'+i+'\').style.display=\'block\'">✗ Não funcionou</button></div>'+
+    (isAdmin?'<div class="waitAdminBtn"><button class="btnAdmin" onclick="confirmAsAdmin('+i+')">🛡 Confirmar como admin (sem XP)</button></div>':"")+
+    '<div class="failBox" id="fail-'+i+'"><textarea rows="2" placeholder="Qual foi o problema?"></textarea>'+
+    '<button class="btnGold" onclick="sendFail(this)">ENVIAR RELATO</button></div></article>'}).join("")
+   +guardNoteHTML()
+   +(wait.length>60?'<p class="muted" style="padding:12px 18px">Mostrando 60 de '+wait.length+' aguardando teste. Qualquer mod da fila confirma também pela página dele no catálogo.</p>':"");
+ }
+};
+/* card do catálogo mostra pendência */
+var _cardHTML28=cardHTML;
+cardHTML=function(m,novo){
+ var html=_cardHTML28(m,novo);
+ if(m.s!=="ok"&&pendingOf(m))html=html.replace("AGUARDANDO TESTE","AGUARDANDO 2ª CONFIRMAÇÃO");
+ return html;
+};
+/* ---------- checklist de teste ---------- */
+function confirmPickConsole(btn){
+ _confirmConsole=btn.dataset.c;
+ document.querySelectorAll("#confirmConsole button").forEach(function(b){b.classList.toggle("on",b===btn)});
+}
+function confirmError(msg){var e=$("confirmError");if(e){e.textContent=msg||"";e.style.display=msg?"block":"none"}}
+function openConfirmChecklist(i){
+ var m=MODS[i];if(!m||m.s==="ok")return false;
+ if(!requireAccount("confirmar mod e ganhar XP"))return false;
+ if((m.sender||"catalogo")===ME){toast("Você não confirma o próprio mod — precisa do teste de outra conta.");return false}
+ var pend=pendingOf(m);
+ if(pend&&pend.by===ME){toast("Seu teste já está registrado. Agora precisa da segunda confirmação, de outra conta ou do admin.");return false}
+ var block=confirmBlockInfo();
+ if(block.blocked){toast("🛑 "+block.msg);renderWaitAdmin();if(cur===i)renderDetailState();return false}
+ _confirmIdx=i;_confirmConsole="";
+ document.querySelectorAll("#confirmConsole button").forEach(function(b){b.classList.remove("on")});
+ ["chkInstalled","chkFound","chkWorked"].forEach(function(id){if($(id))$(id).checked=false});
+ if($("confirmWhere"))$("confirmWhere").value="";
+ confirmError("");
+ var dl=hasDownloaded(i);
+ $("confirmTitle").textContent="Confirmar teste: "+m.n;
+ $("confirmSub").textContent=pend
+  ?"Você é a segunda confirmação (teste de "+pend.by+" já registrado). Confirmando, likes e nota liberam."
+  :"Confirmar libera likes e nota pra todo mundo, então precisa ser teste de verdade no console.";
+ $("confirmDlOk").style.display=dl?"block":"none";
+ $("confirmChecklist").style.display=dl?"none":"block";
+ var g=confirmGuardEnsure();
+ $("confirmRule").textContent="Regras: 1 confirmação a cada 2 minutos · até "+CONFIRM_RULES.dailyMax+" por dia · ninguém confirma o próprio mod."
+  +(g.total<CONFIRM_RULES.newAccountFirst&&!pend?" Conta nova: as "+CONFIRM_RULES.newAccountFirst+" primeiras aguardam segunda confirmação antes de liberar likes/nota e XP.":"")
+  +(xpCapLeftToday()<=0?" Limite diário de XP já atingido: a confirmação vale, mas sem XP hoje.":"");
+ $("confirmModal").classList.add("open");
+ return true;
+}
+function closeConfirmChecklist(){$("confirmModal").classList.remove("open");_confirmIdx=null}
+function submitConfirmChecklist(){
+ var i=_confirmIdx;if(i==null)return false;
+ var dl=hasDownloaded(i);
+ if(!_confirmConsole){confirmError("Escolhe o console onde você testou: PS3 ou Xbox 360.");return false}
+ var where=($("confirmWhere").value||"").trim();
+ if(!dl){
+  if(where.length<3){confirmError("Conta onde encontrou / usou o mod no jogo (ex.: forjei em Whiterun e vesti).");return false}
+  if(!$("chkInstalled").checked||!$("chkFound").checked||!$("chkWorked").checked){
+   confirmError("Marca as 3 caixas do teste pra confirmar. Sem download pelo site, é essa declaração que vale.");return false}
+ }
+ var decl={console:_confirmConsole,where:dl?"":where.slice(0,90),via:dl?"download":"checklist"};
+ closeConfirmChecklist();
+ return doConfirmMember(i,decl);
+}
+/* ---------- confirmação de membro com anti-farm ---------- */
+function xpMessage(got,expected){
+ if(got>0&&got>=expected)return "+"+got+" XP";
+ if(got>0)return "+"+got+" XP (limite diário de XP quase no teto; era +"+expected+")";
+ return "limite diário de XP atingido, confirmação valeu mas sem XP hoje";
+}
+function doConfirmMember(i,decl){
+ var m=MODS[i];if(!m||m.s==="ok")return false;
+ if(!requireAccount("confirmar mod e ganhar XP"))return false;
+ if((m.sender||"catalogo")===ME){toast("Você não confirma o próprio mod — precisa do teste de outra conta.");return false}
+ if(!decl||!decl.console||(decl.via!=="download"&&decl.via!=="checklist")){
+  toast("Pra confirmar precisa ter baixado pelo site ou declarar o teste no checklist.");return false}
+ var g=confirmGuardEnsure(),pend=pendingOf(m);
+ if(pend&&pend.by===ME){toast("Seu teste já está registrado. Agora precisa da segunda confirmação, de outra conta ou do admin.");return false}
+ var block=confirmBlockInfo();
+ if(block.blocked){toast("🛑 "+block.msg);renderWaitAdmin();if(cur===i)renderDetailState();return false}
+ var now=guardNow(),rew=queueReward(m);
+ g.log.push({k:modKey(m),at:now,by:ME,console:decl.console,via:decl.via,
+  where:(decl.where||"").slice(0,90),second:!!pend});
+ g.total=(g.total||0)+1;g.lastAt=now;guardPrune();
+ var isNewFirst=!pend&&g.total<=CONFIRM_RULES.newAccountFirst;
+ if(isNewFirst){
+  g.pendingSecond[modKey(m)]={by:ME,at:now,console:decl.console,via:decl.via,xp:rew+10};
+  S.stats.tests++;missionEvent("test",1);missionEvent("testcat",1,m.c);
+  jmgNotify("◐ Teste registrado","“"+m.n+"” aguarda segunda confirmação. Likes, nota e XP liberam quando outra conta ou o admin confirmar.");
+  toast("◐ Teste registrado! Conta nova: suas "+CONFIRM_RULES.newAccountFirst+" primeiras confirmações aguardam segunda confirmação — likes, nota e XP liberam quando confirmar de vez.");
+  refreshCards();renderWaitAdmin();if(cur===i)renderDetailState();jmgSave();
+  return true;
+ }
+ /* confirmação final (normal ou segunda) */
+ var firstBy=pend?pend.by:ME;
+ if(pend)delete g.pendingSecond[modKey(m)];
+ m.s="ok";m.confirmedSession=true;m.byAdmin=false;m.confirmedBy=ME;
+ if(!m.firstBy){m.firstBy=firstBy;m.firstAt=new Date(now).toLocaleDateString("pt-BR")}
+ var tm=memberOf(ME);
+ if(tm){tm.tests=(tm.tests||0)+1;tm.tester=true;tm.testedCats=tm.testedCats||{};tm.testedCats[m.c]=true;
+  earnBadge(5,ME);if(Object.keys(tm.testedCats).length>=3)earnBadge(13,ME);if(tm.tests>=100)earnBadge(18,ME)}
+ var expected=rew+(pend?0:10),got=0;
+ if(!S.xp.tested[modKey(m)]){
+  S.xp.tested[modKey(m)]=now;
+  got=creditXP("test_other",rew)+(pend?0:creditXP("first_confirm",10));
+ }
+ S.stats.tests++;missionEvent("test",1);missionEvent("testcat",1,m.c);
+ var msg=xpMessage(got,expected);
+ jmgNotify("✅ Mod confirmado","Você confirmou “"+m.n+"” — "+msg+". Likes e nota liberados.");
+ toast("✅ Confirmado! "+msg+" · likes e nota liberados.");
+ rebuildRanks();syncProfile();refreshCards();renderWaitAdmin();
+ if(cur===i)renderDetailState();
+ jmgRenderDetailExtras();jmgSave();
+ return true;
+}
+confirmByTester=function(i){return openConfirmChecklist(i)};
+testResult=function(ok){
+ if(ok)return openConfirmChecklist(cur);
+ if(!requireAccount("relatar teste"))return false;
+ if(!$("failReason").value.trim()){toast("Conta rapidinho qual foi o problema.");return false}
+ registerFail(MODS[cur].n,$("failReason").value.trim());
+ toast("Relato enviado: entrou nas denúncias do Painel Admin e um moderador olha o motivo.");
+ $("failBox").style.display="none";
+ return true;
+};
+/* ---------- admin separado, rotulado, sem XP ---------- */
+confirmAsAdmin=function(i){
+ var m=MODS[i];if(!m||m.s==="ok")return false;
+ if(!isAdmin){toast("Só conta de admin confirma direto. Membro comum precisa do teste de outra conta verificada.");return false}
+ var g=confirmGuardEnsure(),pend=pendingOf(m);
+ if(pend)delete g.pendingSecond[modKey(m)];
+ m.s="ok";m.confirmedSession=true;m.byAdmin=true;m.confirmedBy="Admin";
+ if(!m.firstBy){m.firstBy="Admin";m.firstAt=new Date().toLocaleDateString("pt-BR")}
+ if((m.sender||"catalogo")===ME){S.stats.ownConfirmed++;missionEvent("ownconfirmed",1)}
+ jmgNotify("🛡 Confirmado pelo admin","“"+m.n+"” liberado pra likes e nota. Confirmação de admin, sem XP.");
+ toast("🛡 Confirmado pelo admin, sem XP: likes e nota liberados pra "+m.n+".");
+ rebuildRanks();syncProfile();refreshCards();renderWaitAdmin();renderAdmin();
+ if(cur===i)renderDetailState();
+ jmgRenderDetailExtras();jmgSave();
+ return true;
+};
+confirmMod=function(i,byAdmin){return byAdmin?confirmAsAdmin(i):openConfirmChecklist(i)};
+/* ---------- página do mod: pendência + bloqueio visíveis ---------- */
+var _renderDetailState28=renderDetailState;
+renderDetailState=function(){
+ _renderDetailState28();
+ var m=MODS[cur];if(!m)return;
+ var panel=$("testPanel");
+ if(panel&&!$("confirmGuardNote")){
+  var d=document.createElement("div");d.id="confirmGuardNote";panel.appendChild(d);
+ }
+ var note=$("confirmGuardNote"),pend=m.s!=="ok"?pendingOf(m):null,block=confirmBlockInfo();
+ var okBtn=panel?panel.querySelector(".btnOk"):null;
+ if(m.s!=="ok"&&pend){
+  $("dStatus").textContent="◐ Aguardando segunda confirmação — teste de "+pend.by+" registrado; likes e nota liberam quando outra conta ou o admin confirmar.";
+  $("dTest").textContent="Aguardando 2ª";
+  $("dTester").innerHTML=esc(pend.by)+' <span class="testerTag">1º teste</span>';
+  $("testPanelTitle").textContent=pend.by===ME?"Seu teste está registrado ◐":"Você é a segunda confirmação?";
+  $("testRuleText").textContent=pend.by===ME
+   ?"Conta nova: as "+CONFIRM_RULES.newAccountFirst+" primeiras confirmações aguardam segunda confirmação. Likes, nota e seu XP liberam quando outra conta ou o admin confirmar."
+   :"O teste de "+pend.by+" já está registrado. Se você também testou no console, sua confirmação libera likes e nota de vez.";
+ }
+ if(note){
+  if(m.s==="ok")note.innerHTML="";
+  else if(pend&&pend.by===ME)note.innerHTML='<div class="guardNote">◐ Aguardando segunda confirmação de outra conta ou do admin.</div>';
+  else note.innerHTML=guardNoteHTML().replace('class="guardNote','class="guardNote');
+ }
+ if(okBtn&&m.s!=="ok"){
+  okBtn.disabled=!!(block.blocked||(pend&&pend.by===ME));
+  okBtn.textContent=pend&&pend.by===ME?"◐ Aguardando 2ª":(pend?"✓ Também funcionou":"✓ Funcionou");
+ }
+ var admBtn=$("adminConfirmBtn");
+ if(admBtn)admBtn.textContent="🛡 Confirmar como admin (sem XP)";
+};
+/* ---------- contadores no progresso da conta ---------- */
+var _progressSections28=progressSections;
+progressSections=function(){
+ var s=_progressSections28();s.confirmGuard=confirmGuardEnsure();return s;
+};
+function mergeGuard(a,b){
+ a=a||{log:[],total:0,lastAt:0,pendingSecond:{}};
+ b=b||{log:[],total:0,lastAt:0,pendingSecond:{}};
+ var seen={},log=[];
+ [].concat(a.log||[],b.log||[]).forEach(function(e){
+  var k=e.k+"|"+e.at+"|"+e.by;if(!seen[k]){seen[k]=1;log.push(e)}});
+ log.sort(function(x,y){return x.at-y.at});
+ var pend={},key;
+ for(key in (a.pendingSecond||{}))pend[key]=a.pendingSecond[key];
+ for(key in (b.pendingSecond||{})){
+  if(!pend[key]||b.pendingSecond[key].at<pend[key].at)pend[key]=b.pendingSecond[key];}
+ return {log:log.slice(-80),
+  total:Math.max(a.total||0,b.total||0),
+  lastAt:Math.max(a.lastAt||0,b.lastAt||0,
+   log.length?log[log.length-1].at:0),
+  pendingSecond:pend};
+}
+var _mergeProgress28=mergeProgress;
+mergeProgress=function(local,server){
+ var m=_mergeProgress28(local,server);
+ if(m)m.confirmGuard=mergeGuard(local&&local.confirmGuard,server&&server.confirmGuard);
+ return m;
+};
+var _applyMerged28=applyMerged;
+applyMerged=function(m){
+ if(m&&m.confirmGuard)S.confirmGuard=mergeGuard(S.confirmGuard,m.confirmGuard);
+ _applyMerged28(m);
+ confirmGuardEnsure();renderWaitAdmin();refreshCards();
+ if(cur!=null&&MODS[cur])renderDetailState();
+};
+/* relógio do bloqueio: atualiza selos/notas sem recarregar */
+var _lastBlockKind=confirmBlockInfo().kind||"livre";
+setInterval(function(){
+ var kind=confirmBlockInfo().kind||"livre";
+ if(kind===_lastBlockKind)return;
+ _lastBlockKind=kind;
+ var c=document.querySelector(".screen.active");
+ if(c&&c.id==="comunidade")renderWaitAdmin();
+ if(c&&c.id==="detalhe"&&cur!=null)renderDetailState();
+},5000);
+/* montagem v28 */
+confirmGuardEnsure();guardPrune();
+renderWaitAdmin();refreshCards();
+if(cur!=null&&MODS[cur])renderDetailState();
+</script>
 </body></html>
