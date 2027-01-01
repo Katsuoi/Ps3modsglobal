@@ -46,7 +46,7 @@ window.__jmg41Teto=setTimeout(function(){
    teto de 4s revelava no meio do parse em celular lento; a foto do hero
    ainda era trocada no fim do arquivo. Agora: hero já nasce com a foto
    final, revelação só no fim de tudo e guarda de versão contra cache. */
-window.JMG60={versao:"20270101-v60",
+window.JMG60={versao:"20270101-v61",
  decide:function(atual,remota,urlV){
   if(!remota||remota===atual)return null;
   if(remota<atual)return null;
@@ -14825,6 +14825,301 @@ if(window.classes57&&typeof window.classes57.render==="function"){
   nota59();return r}}
 setTimeout(nota59,0);
 window.CLASSES59={novas:NOVAS.map(function(c){return c.id}),nota:nota59};
+})();
+</script>
+
+
+<script>
+/* v61: missões e classes da opinião da Penélope, aprovadas pelo Zyrt
+   01/01/2027 14:58 -03, com correção 14:59: classe troca a cada 30 dias.
+   Missão só ajuda real verificável; XP só na confirmação de outro/sistema. */
+(function(){
+"use strict";
+var DAY61=86400000,CHANGE_MS61=30*DAY61;
+var SYSTEM_EV61=["test","testcat","testold","testancient","testnewcat","ownconfirmed"];
+var PEER_EV61=["bugvalid","transapproved","convertconfirmed","catalogfix","guildsolution"];
+var ALLOWED61=SYSTEM_EV61.concat(PEER_EV61);
+var DAILY61=[
+ {id:"test1",ev:"test",target:1,label:"Teste 1 mod aguardando com prova",hint:"Checklist e foto/vídeo rodando no console"},
+ {id:"test2",ev:"test",target:2,label:"Teste 2 mods aguardando com prova",hint:"Mods diferentes, respeitando o ritmo anti-farm"},
+ {id:"testold7",ev:"testold",target:1,label:"Confirme 1 mod aguardando há +7 dias",hint:"Prova no console libera o mod antigo"},
+ {id:"testnewcat",ev:"testnewcat",target:1,label:"Confirme mod de categoria nova pra você",hint:"Teste de verdade, com prova no console"},
+ {id:"testcat2",ev:"testcat",target:2,label:"Confirme mods de 2 categorias",hint:"Categorias diferentes, prova em cada um"},
+ {id:"bugvalid1",ev:"bugvalid",target:1,label:"Relate 1 bug que o moderador confirme",hint:"Foto/vídeo, passo a passo e o que acontece"},
+ {id:"ownconfirmed1",ev:"ownconfirmed",target:1,label:"Tenha 1 mod seu aprovado e confirmado por outra pessoa",hint:"Postar sozinho não conta: precisa outra pessoa confirmar"},
+ {id:"transapproved1",ev:"transapproved",target:1,label:"Tenha 1 tradução/patch aprovado e confirmado",hint:"Prova no console e olhada do moderador"},
+ {id:"convertconfirmed1",ev:"convertconfirmed",target:1,label:"Converta 1 mod e confirme no console",hint:"Converter sozinho não conta: precisa rodar e confirmar"},
+ {id:"catalogfix1",ev:"catalogfix",target:1,label:"Corrija 1 informação do catálogo aceita",hint:"Requisito, onde encontra, categoria, capa ou versão"},
+ {id:"guildsolution1",ev:"guildsolution",target:1,label:"Resolva 1 dúvida da guilda marcada como solução",hint:"Quem perguntou ou moderador marca a solução"}];
+var WEEKLY61=[
+ {id:"wtest3",ev:"test",target:3,label:"Confirme 3 mods de outras pessoas com prova",hint:"Teste cada um no console"},
+ {id:"wcat3",ev:"testcat",target:3,label:"Confirme mods de 3 categorias",hint:"Prova no console em cada categoria"},
+ {id:"wown1",ev:"ownconfirmed",target:1,label:"Envie 1 mod aprovado e confirmado por outra pessoa",hint:"A confirmação de outra pessoa é que conta"},
+ {id:"wtestold2",ev:"testold",target:2,label:"Confirme 2 mods aguardando há +7 dias",hint:"Tire mod antigo da fila com prova"},
+ {id:"wbugvalid2",ev:"bugvalid",target:2,label:"Relate 2 bugs confirmados pelo moderador",hint:"Relato completo, com prova e passo a passo"},
+ {id:"wtrans2",ev:"transapproved",target:2,label:"Tenha 2 traduções/patches aprovados e confirmados",hint:"Prova no console nos dois"},
+ {id:"wconvert2",ev:"convertconfirmed",target:2,label:"Converta e confirme 2 mods no console",hint:"Rodando no PS3/Xbox, não só convertido"},
+ {id:"wcatalog2",ev:"catalogfix",target:2,label:"Corrija 2 informações do catálogo aceitas",hint:"Correção aceita pelo moderador"},
+ {id:"wguild2",ev:"guildsolution",target:2,label:"Resolva 2 dúvidas da guilda marcadas como solução",hint:"Ajuda que resolve de verdade"}];
+var RARE_DAILY61=[
+ {id:"rancient21",ev:"testancient",target:1,rare:true,xp:45,label:"Confirme um mod aguardando há +21 dias",hint:"O mais esquecido da fila, com prova no console"},
+ {id:"rbugvalid",ev:"bugvalid",target:1,rare:true,xp:45,label:"Ache um bug difícil confirmado pelo moderador",hint:"Reproduz, passo a passo, conflito e ordem de carregamento"},
+ {id:"rcatalogfix",ev:"catalogfix",target:1,rare:true,xp:45,label:"Corrija uma informação importante do catálogo",hint:"Requisito ou onde encontra que estava errado"}];
+var RARE_WEEKLY61=[
+ {id:"rwancient2",ev:"testancient",target:2,rare:true,xp:120,label:"Confirme 2 mods aguardando há +21 dias",hint:"Resgate os esquecidos da fila com prova"},
+ {id:"rwguild3",ev:"guildsolution",target:3,rare:true,xp:120,label:"Resolva 3 dúvidas da guilda marcadas como solução",hint:"Três ajudas que resolveram de verdade"},
+ {id:"rwtrans2",ev:"transapproved",target:2,rare:true,xp:120,label:"Tenha 2 traduções aprovadas e confirmadas na semana",hint:"Prova no console e confirmação de outro"}];
+function replacePool61(pool,defs){if(!Array.isArray(pool))return;pool.length=0;defs.forEach(function(d){pool.push(d)})}
+if(typeof DAILY_POOL!=="undefined")replacePool61(DAILY_POOL,DAILY61);
+if(typeof WEEKLY_POOL39!=="undefined")replacePool61(WEEKLY_POOL39,WEEKLY61);
+if(typeof RARE_DAILY39!=="undefined")replacePool61(RARE_DAILY39,RARE_DAILY61);
+if(typeof RARE_WEEKLY39!=="undefined")replacePool61(RARE_WEEKLY39,RARE_WEEKLY61);
+if(typeof refreshWeekly39==="function")refreshWeekly39();
+/* baú/streak/login não são missão: sem ticket por abrir baú ou entrar */
+if(typeof jmgDailyChest!=="undefined")jmgDailyChest=function(){return false};
+function me61(){return typeof ME!=="undefined"?ME:""}
+function state61(){
+ if(typeof S==="undefined")return{confirmers:{},seen:{},insignias:{}};
+ if(!S.missoes61)S.missoes61={};
+ var st=S.missoes61;
+ st.confirmers=st.confirmers||{};st.seen=st.seen||{};
+ st.insignias=st.insignias||{};
+ ["fotografo","colecionador"].forEach(function(k){
+  if(!st.insignias[k])st.insignias[k]={count:0,seen:{},earnedAt:0};
+  st.insignias[k].seen=st.insignias[k].seen||{}});
+ return st}
+var INSIGNIAS61=[
+ {id:"fotografo",nome:"Fotógrafo da Guilda",req:"25 provas em foto/vídeo no console conferidas por moderador",target:25},
+ {id:"colecionador",nome:"Colecionador de Relíquias",req:"30 mods confirmados guardados na biblioteca e testados por você",target:30}];
+function recordInsignia61(id,distinct,count){
+ var st=state61(),ins=st.insignias[id];if(!ins||!distinct)return false;
+ if(ins.seen[distinct])return false;
+ ins.seen[distinct]=Date.now();
+ ins.count=Math.max(ins.count||0,count||0,(ins.count||0)+1);
+ var def=INSIGNIAS61.filter(function(x){return x.id===id})[0];
+ if(def&&ins.count>=def.target&&!ins.earnedAt){
+  ins.earnedAt=Date.now();
+  if(typeof jmgNotify==="function")jmgNotify("🏅 Insígnia conquistada",def.nome+" — "+def.req+".");
+  if(typeof celebrate==="function")celebrate("🏅","Insígnia nova!",def.nome+" conquistada.")}
+ if(typeof jmgSaveSoon==="function")jmgSaveSoon();
+ renderInsignias61();return true}
+function week61(){return typeof jmgWeekKey==="function"?jmgWeekKey():"semana"}
+var token61=null;
+function verified61(ev,distinct,confirmer){
+ if(PEER_EV61.indexOf(ev)<0)return false;
+ if(!distinct||!confirmer||confirmer===me61())return false;
+ var st=state61(),key=ev+":"+distinct;
+ if(st.seen[key])return false;
+ var wk=week61();st.confirmers[wk]=st.confirmers[wk]||{};
+ if((st.confirmers[wk][confirmer]||0)>=2)return false; /* mesmo amigo no máximo 2/semana */
+ st.seen[key]=Date.now();
+ st.confirmers[wk][confirmer]=(st.confirmers[wk][confirmer]||0)+1;
+ token61={ev:ev,distinct:String(distinct)};
+ try{if(typeof missionEvent==="function")missionEvent(ev,1,String(distinct))}finally{token61=null}
+ if(typeof jmgSaveSoon==="function")jmgSaveSoon();
+ return true}
+if(typeof missionEvent==="function"){
+ var _missionEvent61=missionEvent;
+ missionEvent=function(ev,amount,extra){
+  if(ALLOWED61.indexOf(ev)<0)return false; /* abrir/ver/favoritar/curtir/nota/baixar/streak/baú e envio sem confirmação não contam */
+  if(!extra)return false;
+  if(PEER_EV61.indexOf(ev)>-1&&!(token61&&token61.ev===ev&&token61.distinct===String(extra)))return false;
+  return _missionEvent61.apply(this,arguments)}}
+/* gatilhos verificados que já existem no teste */
+function panelWho61(){
+ if(typeof panelRole32==="function"){var r=panelRole32();if(r==="admin"||r==="moderador")return r+":"+me61()}
+ return me61()}
+if(typeof approveTrans55==="function"){
+ var _approveTrans61=approveTrans55;
+ approveTrans55=function(id){
+  var before=null;
+  try{var f=(typeof findTrans55==="function")?findTrans55(id):null;before=f&&f.trans}catch(e){}
+  var was=before&&before.state,by=before&&before.by;
+  var r=_approveTrans61.apply(this,arguments);
+  if(r&&was!=="approved"&&by===me61())verified61("transapproved",id,panelWho61());
+  return r}}
+if(typeof approveAtt50==="function"){
+ var _approveAtt61=approveAtt50;
+ approveAtt50=function(id){
+  var before=null;
+  try{var f=(typeof findAtt50==="function")?findAtt50(id):null;before=f&&f.att}catch(e){}
+  var was=before&&before.state,by=before&&before.by;
+  var r=_approveAtt61.apply(this,arguments);
+  if(r&&was!=="current"&&by===me61())verified61("catalogfix",id,panelWho61());
+  return r}}
+if(typeof admResolveReport==="function"){
+ var _resolve61=admResolveReport;
+ admResolveReport=function(i){
+  var rep=(typeof ADM!=="undefined"&&ADM.reports)?ADM.reports[i]:null;
+  var was=rep&&rep.open,by=rep&&rep.by,target=rep&&(rep.target||i);
+  var r=_resolve61.apply(this,arguments);
+  if(was&&by===me61())verified61("bugvalid","relato-"+i+"-"+target,panelWho61());
+  return r}}
+/* classes: só função real; Aventureiro+Explorador viram entrada única */
+var CL61=(window.classes57&&window.classes57.CLASSES)||[];
+function classById61(id){return CL61.filter(function(c){return c.id===id})[0]||null}
+var EV61={
+ aventureiro:ALLOWED61.slice(),
+ testador:["test","testold","testcat","testancient","testnewcat"],
+ criador:["ownconfirmed"],
+ tradutor:["transapproved"],
+ conversor:["convertconfirmed"],
+ cacador:["bugvalid"],
+ guardiao:["guildsolution"],
+ arquivista:["catalogfix"],
+ mentor:["guildsolution"]};
+var DESC61={
+ aventureiro:["Aventureiro Errante","Classe de entrada: um pouco de tudo","Explora o catálogo e pega missão verificável de todo tipo, sem especialidade."],
+ testador:["Olho do Dragão","Confirma que funciona, com prova","Entra no console, joga o mod e confirma que funciona, com foto/vídeo de prova. É quem libera os likes."],
+ criador:["Forjador de Mods","Posta mod que outra pessoa confirma","Forja o cadastro completo; a missão conta quando aprovado e confirmado por outra pessoa."],
+ tradutor:["Língua dos Dragões","Tradução aprovada e confirmada","Traduz, mostra prova no console e conta quando moderador aprova/confirma."],
+ conversor:["Alquimista de Conversão","Converte e confirma no console","Manda pra Penélope transformar; conta quando roda no console e é confirmado."],
+ cacador:["Caçador de Glitches","Bug confirmado pelo moderador","Reproduz o erro, anota passo a passo, conflito e ordem de carregamento, com prova."],
+ guardiao:["Guardião da Guilda","Resolve dúvida da guilda","Ajuda a guilda e conta quando a ajuda vira solução marcada."],
+ arquivista:["Arquivista da Torre","Correção do catálogo aceita","Arruma requisito, onde encontra, categoria, capa e versão; conta quando aceito."],
+ mentor:["Mentor da Taverna","Solução marcada pra novato","Recebe quem chegou e conta quando a resposta resolve e é marcada."]};
+CL61.forEach(function(c){
+ if(EV61[c.id])c.ev=EV61[c.id].slice();
+ if(DESC61[c.id]){c.nome=DESC61[c.id][0];c.spec=DESC61[c.id][1];c.desc=DESC61[c.id][2]}});
+["explorador","fotografo","colecionador"].forEach(function(id){
+ for(var i=CL61.length-1;i>=0;i--)if(CL61[i].id===id)CL61.splice(i,1)});
+function classeState61(){
+ if(typeof S==="undefined")return{id:"aventureiro",progress:{},history:[]};
+ if(!S.classe57)S.classe57={id:"aventureiro",chosenAt:0,lastChangeAt:0,progress:{},history:[]};
+ var st=S.classe57;st.progress=st.progress||{};st.history=st.history||[];
+ return st}
+function migrate61(now){
+ now=now||Date.now();
+ var st=classeState61(),map={explorador:"aventureiro",fotografo:"testador",colecionador:"aventureiro"};
+ if(map[st.id]){
+  var from=st.id,to=map[from];
+  var old=st.progress[from]||{points:0,byDay:{},seen:{}};
+  var cur=st.progress[to]||(st.progress[to]={points:0,byDay:{},seen:{}});
+  cur.points=(cur.points||0)+(old.points||0); /* progresso não some */
+  if(from==="fotografo"||from==="colecionador"){
+   var ins=state61().insignias[from];
+   ins.count=Math.max(ins.count||0,old.points||0);
+   var def=INSIGNIAS61.filter(function(x){return x.id===from})[0];
+   if(def&&ins.count>=def.target&&!ins.earnedAt)ins.earnedAt=now}
+  st.history.unshift({from:from,to:to,at:now,migrated61:true});
+  st.id=to;st.migrated61=from;
+  /* migração não pune nem reinicia o relógio dos 30 dias */}
+ if(st.locked!==undefined){ /* regra antiga pra sempre sai */
+  if(!st.lastChangeAt)st.lastChangeAt=st.chosenAt||0;
+  st.locked=false}
+ return st}
+migrate61();
+function canChange61(now){
+ now=now||Date.now();var st=migrate61(now);
+ if(!st.chosenAt)return{ok:true,first:true,waitDays:0,nextAt:0};
+ var last=st.lastChangeAt||st.chosenAt,next=last+CHANGE_MS61;
+ if(now>=next)return{ok:true,first:false,waitDays:0,nextAt:next};
+ return{ok:false,first:false,waitDays:Math.ceil((next-now)/DAY61),nextAt:next}}
+function choose61(id,now,opts){
+ now=now||Date.now();opts=opts||{};
+ var c=classById61(id);if(!c)return false;
+ var st=migrate61(now);
+ if(st.chosenAt&&st.id===id)return true; /* mesma classe não gasta troca */
+ var can=canChange61(now);
+ if(!can.ok&&!opts.admin){
+  if(typeof toast==="function")toast("Troca de classe libera em "+can.waitDays+" dia(s). Progresso da classe atual fica guardado.");
+  return false}
+ if(!opts.confirmed&&typeof confirm==="function"){
+  var msg=can.first
+   ?"Escolher "+c.nome+" ("+c.spec+")?\n\nDepois, trocar de classe só a cada 30 dias. Progresso antigo fica guardado."
+   :"Trocar pra "+c.nome+" ("+c.spec+")?\n\nNova troca só daqui a 30 dias. Progresso da classe antiga fica guardado.";
+  if(!confirm(msg))return false}
+ st.history.unshift({from:st.id,to:c.id,at:now,admin:!!opts.admin});
+ st.id=c.id;
+ if(!st.chosenAt)st.chosenAt=now;
+ if(!opts.admin)st.lastChangeAt=now; /* admin corrigindo erro não reinicia o relógio */
+ st.locked=false;
+ if(typeof jmgSave==="function")jmgSave();
+ if(typeof toast==="function")toast("Classe: "+c.nome+" · "+c.spec+". Trocar de novo só daqui a 30 dias, sem vantagem de XP/ticket.");
+ renderClasses61();
+ if(typeof jmgRenderMissions==="function")jmgRenderMissions();
+ if(typeof jmgRenderFicha==="function")jmgRenderFicha();
+ return true}
+function adminChoose61(id,now){
+ var role=(typeof panelRole32==="function")?panelRole32():((typeof isAdmin!=="undefined"&&isAdmin)?"admin":"membro");
+ if(role!=="admin"){if(typeof toast==="function")toast("Só admin corrige a classe de alguém.");return false}
+ return choose61(id,now,{admin:true,confirmed:true})}
+function renderClasses61(){
+ if(window.classes57&&typeof window.classes57._render61==="function")window.classes57._render61();
+ var box=document.getElementById&&document.getElementById("classe57Box");
+ if(!box)return false;
+ var can=canChange61(),st=classeState61();
+ box.querySelectorAll("[data-classe57]").forEach(function(b){
+  var id=b.getAttribute("data-classe57"),same=st.chosenAt&&id===st.id;
+  b.disabled=!can.ok&&!same;
+  b.style.opacity=b.disabled?".45":"";
+  b.innerHTML=b.innerHTML.replace(/ 🔒/g,"")});
+ var p=box.querySelector("p");
+ if(p){
+  var txt=can.first
+   ?"Primeira escolha livre. Depois, trocar de classe só a cada 30 dias, com progresso antigo guardado. "
+   :(can.ok?"Troca de classe liberada agora. Depois de trocar, nova troca só daqui a 30 dias. "
+     :"Troca de classe libera em "+can.waitDays+" dia(s). Progresso antigo fica guardado. ");
+  p.innerHTML=p.innerHTML
+   .replace(/Escolha feita <b>pra sempre<\/b> — sem trocar depois\. Só admin corrige se foi erro\. /g,txt)
+   .replace(/Escolhe com calma: é <b>uma vez só, pra sempre<\/b>\. Depois não dá pra trocar \(só admin corrige erro\)\. /g,txt)}
+ var nota=document.getElementById("classe59Nota");
+ if(nota)nota.innerHTML="<b style=\"color:var(--gold2)\">Classe não tranca ninguém:</b> qualquer classe pode confirmar mod e relatar problema. <b>Olho do Dragão</b> confirma com prova; <b>Caçador de Glitches</b> investiga bug confirmado. Fotógrafo e Colecionador viraram insígnias. Trocar de classe só a cada 30 dias.";
+ return true}
+if(window.classes57){
+ window.classes57._render61=window.classes57.render;
+ window.classes57.render=renderClasses61;
+ window.classes57.choose=choose61;
+ window.classes57.canChange=canChange61;
+ window.classes57.adminChoose=adminChoose61}
+document.addEventListener("click",function(e){
+ var t=e.target&&e.target.closest?e.target.closest("[data-classe57]"):null;
+ if(!t)return;
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ choose61(t.getAttribute("data-classe57"))},true);
+if(typeof computeClass==="function"){
+ var _computeClass61=computeClass;
+ computeClass=function(st){
+  var c=classById61(classeState61().id);
+  return classeState61().chosenAt&&c?c.nome:_computeClass61(st)}}
+function esc61(s){return String(s==null?"":s).replace(/[&<>\"']/g,function(c){
+ return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function renderInsignias61(){
+ var host=document.getElementById&&document.getElementById("badgeCats");
+ if(!host)return false;
+ var old=document.getElementById("insignias61");if(old)old.remove();
+ var st=state61();
+ var sec=document.createElement("section");sec.id="insignias61";sec.className="badgeCat";
+ sec.innerHTML='<div class="badgeCatHead"><h2>Prova e coleção</h2><span>2 insígnias</span></div>'
+  +'<p class="badgeCatDesc">Fotógrafo e Colecionador não são classe: são insígnias, sem missão farmável.</p>'
+  +'<div class="badgeRows">'+INSIGNIAS61.map(function(d){
+    var ins=st.insignias[d.id],on=!!ins.earnedAt;
+    return '<div class="badgeRow '+(on?"earned":"locked")+'"><span class="art" style="display:grid;place-items:center;font-size:24px">'
+     +(d.id==="fotografo"?"◉":"◆")+'</span><span class="info"><b>'+esc61(d.nome)+'</b><small>'+esc61(d.req)
+     +'</small><span class="rew">Insígnia</span><span class="quase">Progresso: '
+     +Math.min(ins.count||0,d.target)+"/"+d.target+'</span></span><span class="st">'
+     +(on?"✓ CONQUISTADA":"🔒 BLOQUEADA")+'</span></div>'}).join("")+'</div>';
+ host.appendChild(sec);return true}
+if(typeof renderBadges==="function"){
+ var _renderBadges61=renderBadges;
+ renderBadges=function(){var r=_renderBadges61.apply(this,arguments);renderInsignias61();return r}}
+/* texto da tela de missões: regra nova visível */
+function notaMissoes61(){
+ var scr=document.getElementById&&document.getElementById("missoes");
+ if(!scr||document.getElementById("missoes61Nota"))return;
+ var p=document.createElement("p");p.id="missoes61Nota";p.className="muted";
+ p.style.cssText="padding:8px 18px 0;margin:0;line-height:1.5";
+ p.innerHTML="<b style=\"color:var(--gold2)\">Missão só conta ajuda de verdade:</b> testar/confirmar com prova, bug confirmado, postar/traduzir aprovado e confirmado por outra pessoa, converter e confirmar no console, corrigir catálogo aceito e resolver dúvida da guilda. Abrir, ver, favoritar, curtir, dar nota, baixar, entrar todo dia e abrir baú não dão missão nem XP.";
+ var title=scr.querySelector(".titleRow");
+ if(title&&title.nextSibling)scr.insertBefore(p,title.nextSibling);else scr.appendChild(p)}
+notaMissoes61();renderClasses61();renderInsignias61();
+window.missoes61={daily:DAILY61,weekly:WEEKLY61,rareDaily:RARE_DAILY61,rareWeekly:RARE_WEEKLY61,
+ allowed:ALLOWED61.slice(),verified:verified61,state:state61,insignias:INSIGNIAS61,
+ recordInsignia:recordInsignia61,
+ confirmConversion:function(id,confirmer){return verified61("convertconfirmed",id,confirmer||"bot:penelope")},
+ markGuildSolution:function(id,marker){return verified61("guildsolution",id,marker)},
+ acceptCatalogFix:function(id,moderator){return verified61("catalogfix",id,moderator)}};
+window.classes61={list:CL61,canChange:canChange61,choose:choose61,adminChoose:adminChoose61,migrate:migrate61,render:renderClasses61};
 })();
 </script>
 
