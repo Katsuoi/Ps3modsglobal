@@ -7168,4 +7168,154 @@ setInterval(function(){
   setInterval(apply37,1500);
 })();
 </script>
+<style id="v38-catalogo-mobile">
+/* v38: topo do Catálogo no mobile igual ao PC — compacto e bonito em
+   qualquer largura. Nada de pílula gigante empilhada: busca fina,
+   plataforma e ordenação em chips pequenos na mesma linha, categorias
+   pequenas deslizando, faixa do catálogo fina e cards proporcionais. */
+#catalogo .titleRow{padding:calc(env(safe-area-inset-top) + 12px) 14px 0!important}
+#catalogo h1.title{font-size:21px!important;line-height:1.1}
+#catalogo .search{height:42px!important;min-height:42px!important;
+  margin:8px 14px 0!important;padding:0 12px!important;border-radius:999px!important}
+#catalogo .search input{font-size:13.5px!important}
+#catalogo .search svg{width:17px;height:17px}
+#catalogo .catBar{display:flex!important;flex-wrap:nowrap!important;gap:6px!important;
+  align-items:center;margin:8px 14px 0!important;overflow-x:auto;scrollbar-width:none;
+  -webkit-overflow-scrolling:touch}
+#catalogo .catBar::-webkit-scrollbar{display:none}
+#catalogo .catBar .seg{flex:none!important;margin:0!important;padding:2px!important;
+  border-radius:999px!important}
+#catalogo .catBar .seg button{flex:none!important;padding:5px 9px!important;
+  min-height:28px!important;border-radius:999px!important;font-size:11px!important;
+  white-space:nowrap}
+#catalogo .catBar .sortSeg{margin-left:auto!important}
+#catalogo .chips{padding:8px 14px 2px!important;gap:6px!important;
+  overflow-x:auto;-webkit-overflow-scrolling:touch}
+#catalogo .chip{padding:5px 10px!important;min-height:29px!important;font-size:11.5px!important}
+#catalogo .cacheBar{margin:8px 14px 0!important;padding:6px 10px!important;
+  border-radius:10px!important;font-size:11px!important;gap:8px!important}
+#catalogo .cacheBar button{min-height:28px!important;padding:4px 10px!important;
+  font-size:10.5px!important;border-radius:999px!important}
+#catalogo section{padding:10px 14px 2px!important}
+#catalogo .secHead h2{font-size:16px!important}
+#catalogo #count{font-size:12px!important;margin:2px 0 0!important}
+#catalogo .grid{gap:10px!important;margin-top:10px!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#catalogo .card{border-radius:15px!important}
+#catalogo .cover{height:104px!important}
+#catalogo .cover img{object-fit:cover;object-position:top center}
+#catalogo .card .body{padding:9px 10px 10px!important}
+#catalogo .card .body h3{font-size:12.5px!important;min-height:32px!important;margin:3px 0 7px!important}
+#catalogo .card .verMod{min-height:30px!important;padding:0 10px!important;font-size:10px!important}
+/* mesmo acabamento compacto nos topos das outras abas */
+.screen:not(#inicio) .titleRow{padding-top:calc(env(safe-area-inset-top) + 12px)}
+.screen:not(#inicio) h1.title{font-size:21px}
+.screen:not(#inicio) .search{height:42px;min-height:42px;margin-top:8px}
+.screen:not(#inicio) .chips{padding-top:8px;gap:6px}
+.screen:not(#inicio) .chip{min-height:29px;padding:5px 10px;font-size:11.5px}
+@media (min-width:700px){
+  #catalogo .titleRow{padding-left:26px;padding-right:26px!important}
+  #catalogo .search{margin-left:26px!important;margin-right:26px!important}
+  #catalogo .catBar{margin-left:26px!important;margin-right:26px!important}
+  #catalogo .chips{padding-left:26px!important;padding-right:26px!important}
+  #catalogo .cacheBar{margin-left:26px!important;margin-right:26px!important}
+  #catalogo section{padding-left:26px!important;padding-right:26px!important}
+  #catalogo .grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  #catalogo .cover{height:116px!important}
+}
+@media (min-width:1200px){
+  #catalogo .grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+</style>
+<style id="v38-detalhes-larga">
+/* v38 detalhes tela larga: missões/fila sem espaço vazio dentro do
+   cartão e pontinhos da vitrine visíveis sem poluir. */
+@media (min-width:700px){
+  #inicio .homeStrip{grid-template-columns:minmax(0,340px) minmax(0,340px)!important;
+    justify-content:start}
+  #inicio .stripCard small{white-space:normal!important;display:-webkit-box!important;
+    -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+}
+.showDots36 button:before{width:8px!important;height:8px!important;
+  background:rgba(255,248,232,.78)!important;
+  box-shadow:0 1px 6px rgba(0,0,0,.85),0 0 0 1px rgba(0,0,0,.35)}
+.showDots36 button.on:before{width:22px!important;
+  background:linear-gradient(90deg,#f6dd9a,#d9a94f)!important;
+  box-shadow:0 1px 8px rgba(0,0,0,.85),0 0 10px rgba(242,212,136,.55)}
+.showHint36{color:rgba(255,248,232,.9)!important}
+</style>
+<style id="v38-inicio-mobile">
+/* v38: topo do Início no mobile igual ao PC — compacto e bonito em
+   qualquer largura. A parte do dragão também: foto com qualidade, de
+   ponta a ponta, sem cara de card cortado e sem botão tapando a foto,
+   mas sem ocupar a tela toda. Destaques já na primeira tela. */
+#inicio .top{padding:calc(env(safe-area-inset-top) + 10px) 14px 0!important;gap:8px}
+#inicio .logoImg{width:36px;height:36px}
+#inicio .brand b,#inicio .brand span{font-size:14.5px;line-height:1.05}
+#inicio .topIcons{gap:7px}
+#inicio .iconBtn{width:34px;height:34px;border-radius:11px}
+#inicio .iconBtn svg{width:18px;height:18px}
+#inicio .search{height:40px!important;min-height:40px!important;
+  margin:9px 14px 0!important;padding:0 5px 0 12px!important}
+#inicio .search input{font-size:13.5px}
+#inicio .search>svg{width:17px;height:17px}
+#inicio .slidersBtn{width:31px;height:31px;border-radius:999px}
+#inicio .hero.showcase36{height:clamp(238px,32dvh,272px)!important;max-height:272px;
+  margin:6px 0 0;border:0!important;border-radius:0!important}
+#inicio .hero.showcase36>img.dragon36{object-position:70% 28%}
+.showTop36{top:12px;left:14px;right:14px;gap:8px}
+.showTop36 small{font-size:8.5px;letter-spacing:.2em}
+.showTop36 h2{font-size:21px!important;margin:2px 0}
+.showTop36 p{font-size:10.5px;max-width:175px}
+.showSeg36{padding:2px}
+.showSeg36 button{min-height:30px;padding:0 11px;font-size:11.5px}
+.showCard36{left:14px;right:14px;bottom:30px;gap:10px;
+  grid-template-columns:48px minmax(0,1fr)}
+.showCard36 img{width:48px;height:62px;border-radius:10px}
+.showSeal36{min-height:18px;padding:1px 7px;font-size:8.5px}
+.showInfo36 h3{font-size:15px!important;margin:4px 0 2px}
+.showMeta36{font-size:10.5px}
+.showActions36{margin-top:6px;gap:8px}
+.showVer36{min-height:33px;padding:0 13px;font-size:11.5px}
+.showCount36{font-size:10.5px}
+.showFoot36{left:14px;right:14px;bottom:5px;gap:8px}
+.showDots36{gap:4px}
+.showDots36 button{width:18px;height:18px}
+.showHint36{font-size:10px}
+.showArrows36{gap:6px}
+.showArrows36 button{width:28px;height:28px;border-radius:9px;font-size:16px}
+#inicio .homeStrip{gap:8px;margin:8px 14px 0}
+#inicio .stripCard{padding:8px 10px;border-radius:14px}
+#inicio .stripCard .xpTag{margin:0 0 3px;font-size:9px;padding:1px 6px}
+#inicio .stripCard b{font-size:12.5px}
+#inicio .stripCard small{font-size:10px}
+#inicio .catChips{padding:9px 14px 2px;gap:6px}
+#inicio .catChip{min-height:33px;height:33px;padding:0 11px;font-size:11.5px;gap:6px}
+#inicio .catChip svg{width:14px;height:14px}
+#inicio section{padding:10px 14px 2px}
+#inicio .secHead h2{font-size:16.5px}
+#inicio .secHead a{font-size:11.5px}
+#inicio .grid{gap:10px;margin-top:9px;
+  grid-template-columns:repeat(2,minmax(0,1fr))}
+#inicio .cover{height:104px!important}
+@media (min-width:700px){
+  #inicio .top{padding-left:26px!important;padding-right:26px!important}
+  #inicio .search{margin-left:26px!important;margin-right:26px!important}
+  #inicio .hero.showcase36{height:clamp(300px,38dvh,360px)!important;max-height:360px}
+  .showTop36{left:26px;right:26px;top:16px}
+  .showTop36 h2{font-size:29px!important}
+  .showCard36{left:26px;right:auto;max-width:560px;bottom:34px;
+    grid-template-columns:56px minmax(0,1fr)}
+  .showCard36 img{width:56px;height:72px}
+  .showFoot36{left:26px;right:26px}
+  #inicio .homeStrip{margin-left:26px;margin-right:26px}
+  #inicio .catChips{padding-left:26px;padding-right:26px}
+  #inicio section{padding-left:26px;padding-right:26px}
+  #inicio .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #inicio .cover{height:116px!important}
+}
+@media (min-width:1200px){
+  #inicio .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+</style>
 </body></html>
