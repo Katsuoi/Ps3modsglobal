@@ -15112,7 +15112,10 @@ function notaMissoes61(){
  p.innerHTML="<b style=\"color:var(--gold2)\">Missão só conta ajuda de verdade:</b> testar/confirmar com prova, bug confirmado, postar/traduzir aprovado e confirmado por outra pessoa, converter e confirmar no console, corrigir catálogo aceito e resolver dúvida da guilda. Abrir, ver, favoritar, curtir, dar nota, baixar, entrar todo dia e abrir baú não dão missão nem XP.";
  var title=scr.querySelector(".titleRow");
  if(title&&title.nextSibling)scr.insertBefore(p,title.nextSibling);else scr.appendChild(p)}
-notaMissoes61();renderClasses61();renderInsignias61();
+notaMissoes61();
+(document.querySelectorAll?document.querySelectorAll("#missoes p"):[]).forEach(function(p){
+ p.textContent=p.textContent.replace("Completar as 3 em 7 dias diferentes rende 1 ticket do bot.","Sem baú e sem ticket por só entrar: missão só conta ajuda verificável.")});
+renderClasses61();renderInsignias61();
 window.missoes61={daily:DAILY61,weekly:WEEKLY61,rareDaily:RARE_DAILY61,rareWeekly:RARE_WEEKLY61,
  allowed:ALLOWED61.slice(),verified:verified61,state:state61,insignias:INSIGNIAS61,
  recordInsignia:recordInsignia61,
