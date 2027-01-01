@@ -46,7 +46,7 @@ window.__jmg41Teto=setTimeout(function(){
    teto de 4s revelava no meio do parse em celular lento; a foto do hero
    ainda era trocada no fim do arquivo. Agora: hero já nasce com a foto
    final, revelação só no fim de tudo e guarda de versão contra cache. */
-window.JMG60={versao:"20270101-v61",
+window.JMG60={versao:"20270101-v62",
  decide:function(atual,remota,urlV){
   if(!remota||remota===atual)return null;
   if(remota<atual)return null;
@@ -15123,6 +15123,254 @@ window.missoes61={daily:DAILY61,weekly:WEEKLY61,rareDaily:RARE_DAILY61,rareWeekl
  markGuildSolution:function(id,marker){return verified61("guildsolution",id,marker)},
  acceptCatalogFix:function(id,moderator){return verified61("catalogfix",id,moderator)}};
 window.classes61={list:CL61,canChange:canChange61,choose:choose61,adminChoose:adminChoose61,migrate:migrate61,render:renderClasses61};
+})();
+</script>
+
+<style>
+/* v62: prova foto/vídeo visível e obrigatória — funcionou e não funcionou */
+.prova62{margin:14px 0 4px;border:1.5px dashed #d9a94f88;border-radius:16px;padding:14px;background:#d9a94f0d;box-sizing:border-box}
+.prova62 *{box-sizing:border-box}
+.prova62.erro62{border-color:#ff5a5a;box-shadow:0 0 0 3px #ff5a5a33}
+.prova62 b{color:#f2d488;font-size:15px}
+.prova62 p{margin:6px 0 12px;font-size:13px;line-height:1.5;color:var(--muted)}
+.prova62Pick{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:14px;background:linear-gradient(180deg,#f3d27a,#d9a94f);color:#201503;font-weight:900;font-size:15px;cursor:pointer;touch-action:manipulation;text-align:center;padding:10px}
+.prova62Pick:active{transform:scale(.985)}
+.prova62 input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.prova62Prev{display:none;margin-top:12px}
+.prova62Prev img,.prova62Prev video{width:100%;max-height:230px;object-fit:cover;border-radius:13px;display:block;background:#000}
+.prova62File{font-size:12.5px;color:var(--muted);margin-top:7px;word-break:break-all}
+.prova62Btns{display:flex;gap:8px;margin-top:10px}
+.prova62Btns button,.prova62Btns label{flex:1;min-height:46px;display:flex;align-items:center;justify-content:center;border-radius:12px;border:1px solid var(--line);background:#ffffff08;color:var(--text);font-family:inherit;font-weight:800;font-size:13.5px;cursor:pointer;touch-action:manipulation}
+.prova62Hint{display:none;margin-top:10px;font-size:13px;font-weight:800;color:#ffb0b0;text-align:center}
+#confirmSubmit.semProva62{opacity:.45;filter:grayscale(.4)}
+.r55ProofTop{margin:14px 0}
+</style>
+<script>
+/* v62: confirmar teste (funcionou) pede foto/vídeo de prova no console,
+   visível no topo da tela, obrigatória — mesmo padrão do relato
+   "não funcionou" (v55) e de postar mod. Sem prova o botão fica barrado
+   com aviso; a prova entra pra moderador conferir e prova falsa cai na
+   regra do selo de penalidade. No relato, a prova sobe pro topo da tela,
+   sem ficar escondida embaixo. */
+(function(){
+"use strict";
+var proof62=null,proofUrl62="";
+function validate62(proof){
+ if(!proof)return{ok:false,msg:"Sem prova não confirma: anexa foto ou vídeo curto do mod rodando no seu console."};
+ var type=String(proof.type||""),size=Number(proof.size||0);
+ if(!/^(image|video)\//.test(type))
+  return{ok:false,msg:"A prova precisa ser foto ou vídeo do console."};
+ if(/^image\//.test(type)&&size>8*1024*1024)
+  return{ok:false,msg:"Foto muito grande: manda uma de até 8 MB."};
+ if(/^video\//.test(type)&&size>25*1024*1024)
+  return{ok:false,msg:"Vídeo muito grande: manda um vídeo curto de até 25 MB."};
+ return{ok:true,msg:""};
+}
+function esc62(x){return typeof esc==="function"?esc(x):String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function box62(){return document.getElementById("prova62")}
+function render62(){
+ var box=box62();if(!box)return false;
+ var prev=document.getElementById("prova62Prev");
+ var pick=document.getElementById("prova62Pick");
+ var hint=document.getElementById("prova62Hint");
+ var btn=document.getElementById("confirmSubmit");
+ if(proof62){
+  box.classList.remove("erro62");
+  if(pick)pick.style.display="none";
+  if(prev){
+   prev.style.display="block";
+   prev.innerHTML=(/^video\//.test(proof62.type)
+     ?'<video controls playsinline src="'+proofUrl62+'"></video>'
+     :'<img src="'+proofUrl62+'" alt="Foto de prova no console">')
+    +'<div class="prova62File">'+esc62(proof62.name)+' · '
+    +Math.max(1,Math.round(proof62.size/1024))+' KB · prova pronta, moderador confere</div>'
+    +'<div class="prova62Btns"><label for="prova62File">Trocar foto/vídeo</label>'
+    +'<button type="button" id="prova62Remove">Remover</button></div>';
+   var rm=document.getElementById("prova62Remove");
+   if(rm)rm.addEventListener("click",function(){clear62();render62()});
+  }
+  if(hint)hint.style.display="none";
+  if(btn){btn.classList.remove("semProva62");btn.removeAttribute("aria-disabled")}
+ }else{
+  if(pick)pick.style.display="flex";
+  if(prev){prev.style.display="none";prev.innerHTML=""}
+  if(hint){hint.style.display="block";hint.textContent="Falta a foto/vídeo de prova pra liberar o CONFIRMAR TESTE."}
+  if(btn){btn.classList.add("semProva62");btn.setAttribute("aria-disabled","true")}
+ }
+ return true;
+}
+function clear62(){
+ proof62=null;
+ if(proofUrl62&&window.URL&&URL.revokeObjectURL)URL.revokeObjectURL(proofUrl62);
+ proofUrl62="";
+ var f=document.getElementById("prova62File");if(f)f.value="";
+}
+function setProof62(file){
+ var meta=file?{name:file.name,type:file.type,size:file.size}:null;
+ var check=validate62(meta);
+ if(!check.ok){
+  if(typeof confirmError==="function")confirmError(check.msg);
+  var box=box62();if(box)box.classList.add("erro62");
+  return false;
+ }
+ clear62();
+ proof62=meta;
+ proofUrl62=window.URL&&URL.createObjectURL&&file.size?URL.createObjectURL(file):"";
+ if(typeof confirmError==="function")confirmError("");
+ render62();
+ return true;
+}
+function inject62(){
+ var modal=document.getElementById("confirmModal");
+ if(!modal||box62())return !!box62();
+ var sheet=modal.querySelector(".sheet");if(!sheet)return false;
+ var d=document.createElement("div");
+ d.id="prova62";d.className="prova62";
+ d.innerHTML='<b>Foto ou vídeo de prova no console</b>'
+  +'<p>Mostra o mod rodando no seu PS3 ou Xbox 360. Foto de PC/Nexus não vale. '
+  +'Sem prova não confirma — o moderador confere a prova e prova falsa dá selo de penalidade.</p>'
+  +'<label class="prova62Pick" id="prova62Pick" for="prova62File">Escolher foto ou vídeo de prova</label>'
+  +'<input id="prova62File" type="file" accept="image/*,video/*">'
+  +'<div class="prova62Prev" id="prova62Prev"></div>'
+  +'<div class="prova62Hint" id="prova62Hint"></div>';
+ var anchor=document.getElementById("confirmDlOk");
+ if(anchor&&anchor.parentNode===sheet)sheet.insertBefore(d,anchor.nextSibling);
+ else{
+  var sub=document.getElementById("confirmSub");
+  if(sub&&sub.parentNode===sheet)sheet.insertBefore(d,sub.nextSibling);
+  else sheet.insertBefore(d,sheet.firstChild);
+ }
+ var file=document.getElementById("prova62File");
+ if(file)file.addEventListener("change",function(){
+  var f=file.files&&file.files[0];if(!f)return;
+  if(!setProof62(f))file.value="";
+ });
+ render62();
+ return true;
+}
+function semProva62(){
+ var check=validate62(proof62);
+ if(check.ok)return false;
+ inject62();
+ var box=box62();if(box){box.classList.add("erro62");
+  if(box.scrollIntoView)box.scrollIntoView({behavior:"smooth",block:"center"})}
+ if(typeof confirmError==="function")confirmError(check.msg);
+ render62();
+ return true;
+}
+/* abrir a tela: prova visível no topo, sempre zerada */
+if(typeof openConfirmChecklist==="function"){
+ var _open62=openConfirmChecklist;
+ openConfirmChecklist=function(i){
+  var ok=_open62(i);
+  if(ok){inject62();clear62();render62();
+   var sheet=document.querySelector("#confirmModal .sheet");
+   if(sheet)sheet.scrollTop=0;}
+  return ok;
+ };
+}
+if(typeof closeConfirmChecklist==="function"){
+ var _close62=closeConfirmChecklist;
+ closeConfirmChecklist=function(){clear62();return _close62()};
+}
+/* botão barrado sem prova, com aviso */
+if(typeof submitConfirmChecklist==="function"){
+ var _submit62=submitConfirmChecklist;
+ submitConfirmChecklist=function(){
+  if(semProva62())return false;
+  return _submit62();
+ };
+}
+/* caminho direto também não passa sem prova; prova vai pro moderador */
+if(typeof doConfirmMember==="function"){
+ var _do62=doConfirmMember;
+ doConfirmMember=function(i,decl){
+  decl=decl||{};
+  if(!decl.proof&&proof62)decl.proof={name:proof62.name,type:proof62.type,size:proof62.size};
+  var check=validate62(decl.proof);
+  if(!check.ok){
+   if(semProva62())return false;
+   if(typeof toast==="function")toast(check.msg);
+   return false;
+  }
+  var m=(typeof MODS!=="undefined")?MODS[i]:null;
+  var ok=_do62(i,decl);
+  if(ok&&m){
+   try{
+    var g=(typeof confirmGuardEnsure==="function")?confirmGuardEnsure():null;
+    if(g&&g.log&&g.log.length)g.log[g.log.length-1].proof=decl.proof;
+    if(g&&g.pendingSecond&&typeof modKey==="function"&&g.pendingSecond[modKey(m)])
+     g.pendingSecond[modKey(m)].proof=decl.proof;
+    if(typeof ADM!=="undefined"){
+     ADM.reports=ADM.reports||[];
+     ADM.reports.unshift({kind:"prova de confirmação",target:m.n,open:true,
+      at:Date.now(),by:(typeof ME!=="undefined"?ME:"jogador_global"),
+      status:"esperando a olhada do moderador",
+      platform:decl.console||"",proof:decl.proof,
+      reason:"Confirmou que funcionou em "+(decl.console||"console")
+       +" · prova no console: "+decl.proof.name+" ("+decl.proof.type+", "
+       +Math.max(1,Math.round(decl.proof.size/1024))
+       +" KB) · moderador confere; prova falsa dá selo de penalidade"});
+     if(typeof renderReports==="function")renderReports();
+     if(typeof renderAdminCounts==="function")renderAdminCounts();
+    }
+    if(typeof jmgSave==="function")jmgSave();
+   }catch(e){}
+  }
+  return ok;
+ };
+}
+/* relato "não funcionou": prova sobe pro topo, trocar/remover visíveis */
+function relatoTopo62(){
+ var scr=document.getElementById("relato55");if(!scr)return false;
+ var proofBox=scr.querySelector(".r55Proof");if(!proofBox)return false;
+ var wrap=proofBox.parentNode;
+ var grid=scr.querySelector(".r55Grid");
+ if(wrap&&grid&&wrap!==grid){
+  wrap.classList.add("r55ProofTop");
+  grid.parentNode.insertBefore(wrap,grid);
+ }
+ var pick=scr.querySelector(".r55Pick");
+ var has=!!scr.querySelector(".r55Preview .r55File");
+ if(pick&&has)pick.textContent="Trocar foto ou vídeo de prova";
+ if(has&&!scr.querySelector("#r55Remove62")){
+  var rm=document.createElement("button");
+  rm.type="button";rm.id="r55Remove62";rm.textContent="Remover prova";
+  rm.style.cssText="width:100%;min-height:46px;margin-top:8px;border-radius:12px;border:1px solid var(--line);background:#ffffff08;color:var(--text);font-family:inherit;font-weight:800;cursor:pointer;touch-action:manipulation";
+  rm.addEventListener("click",function(){
+   if(window.relato55&&relato55.state){
+    var st=relato55.state();
+    st.proof=null;
+    if(st.proofUrl&&window.URL&&URL.revokeObjectURL)URL.revokeObjectURL(st.proofUrl);
+    st.proofUrl="";
+   }
+   if(window.relato55&&relato55.render)relato55.render();
+   relatoTopo62();
+  });
+  proofBox.appendChild(rm);
+ }
+ return true;
+}
+if(window.relato55&&typeof relato55.render==="function"){
+ var _render55_62=relato55.render;
+ relato55.render=function(){var r=_render55_62();relatoTopo62();return r};
+}
+if(typeof openFail55==="function"){
+ var _openFail62=openFail55;
+ openFail55=function(idx,back){
+  var r=_openFail62(idx,back);relatoTopo62();
+  var scr=document.getElementById("relato55");
+  if(scr)scr.scrollTop=0;
+  return r;
+ };
+ if(window.relato55)relato55.open=openFail55;
+}
+inject62();
+window.prova62={validate:validate62,inject:inject62,render:render62,
+ setProof:setProof62,clear:function(){clear62();render62()},
+ hasProof:function(){return !!proof62},
+ proof:function(){return proof62},
+ relatoTopo:relatoTopo62};
 })();
 </script>
 
