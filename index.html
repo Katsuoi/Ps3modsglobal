@@ -10643,4 +10643,380 @@ arrangeTop51();
 })();
 </script>
 
+<style id="v52-avaliacao-24h">
+/* v52: convite discreto de avaliação 24h depois do download */
+.review52{margin:12px 16px 0;padding:13px 14px;border:1px solid #d4af3766;border-radius:16px;
+ background:linear-gradient(140deg,#241d12,#17131f);color:var(--text,#fff)}
+.review52 .r52top{display:flex;gap:11px;align-items:center;min-width:0}
+.review52 img{width:46px;height:46px;border-radius:11px;object-fit:cover;flex:none}
+.review52 .r52txt{min-width:0;flex:1}
+.review52 b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.review52 small{display:block;color:var(--muted,#b8b0a4);font-size:12.5px;line-height:1.45;margin-top:2px}
+.review52 .r52acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+.review52 button,.review52Modal button{min-height:42px;border-radius:999px;padding:0 15px;
+ border:1px solid #ffffff2b;background:#ffffff10;color:inherit;font-weight:700;cursor:pointer}
+.review52 .r52gold,.review52Modal .r52gold{background:linear-gradient(135deg,#f2d27c,#c9962e);
+ color:#1c1405;border-color:transparent}
+.review52 .r52ghost,.review52Modal .r52ghost{font-weight:600;color:var(--muted,#b8b0a4)}
+.review52Modal .r52cover{width:100%;height:150px;object-fit:cover;border-radius:14px}
+.review52Modal .r52stars{display:flex;gap:6px;justify-content:center;margin:14px 0 4px}
+.review52Modal .r52stars button{width:48px;height:48px;padding:0;font-size:25px;line-height:1;
+ color:#8d8577;background:#ffffff0d}
+.review52Modal .r52stars button.on{color:#f2c94c;border-color:#f2c94c88;background:#f2c94c1c}
+.review52Modal .r52row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.review52Modal .r52like.on{color:#ff8fab;border-color:#ff8fab77}
+@media(min-width:700px){.review52{margin-left:26px;margin-right:26px}}
+</style>
+<script>
+/* ================= v52: avaliação 24h depois do download =================
+   Pedido do Zyrt (01/01/2027): pelo menos 24 horas depois de baixar, o
+   site pergunta se gostou, com notificação interna, XP bem pouco só por
+   avaliar e sem obrigação. Sem anúncio em notificação e sem bloquear a
+   tela: o convite fica discreto no Início/Perfil e a pessoa abre se quiser.
+   Anti-farm: conta verificada, download real registrado com data, uma vez
+   por mod/versão, +3 XP, no máximo 3 avaliações premiadas por dia (9 XP),
+   dentro do teto diário de 200 XP das ações repetíveis. Mod aguardando
+   teste não libera like/nota: pergunta se funcionou e leva pra confirmação. */
+(function(){
+"use strict";
+var DAY52=24*60*60*1000,XP52=3,MAXDIA52=3;
+function now52(){return typeof serverNow==="function"?serverNow():Date.now()}
+function today52(){return typeof jmgToday==="function"?jmgToday(new Date(now52())):
+ new Date(now52()).toISOString().slice(0,10)}
+function esc52(x){return typeof esc==="function"?esc(x):
+ String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;")
+ .replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function ensure52(){
+ if(typeof S==="undefined")return{downloads:{},rewardedByDay:{}};
+ if(!S.review52||typeof S.review52!=="object")S.review52={downloads:{},rewardedByDay:{}};
+ if(!S.review52.downloads||typeof S.review52.downloads!=="object")S.review52.downloads={};
+ if(!S.review52.rewardedByDay||typeof S.review52.rewardedByDay!=="object")S.review52.rewardedByDay={};
+ var now=now52();
+ Object.keys(S.review52.downloads).forEach(function(k){
+  var d=S.review52.downloads[k];
+  if(!d||typeof d!=="object"||!d.modKey){delete S.review52.downloads[k];return}
+  d.at=Math.min(Number(d.at)||0,now+5*60*1000);
+  if(!d.at){delete S.review52.downloads[k];return}
+  d.version=String(d.version||"1.0").slice(0,40);
+  if(["pending","evaluated","never","own"].indexOf(d.state)<0)d.state="pending";
+  d.snoozeUntil=Number(d.snoozeUntil)||0;
+  d.notifiedAt=Number(d.notifiedAt)||0;
+ });
+ Object.keys(S.review52.rewardedByDay).forEach(function(day){
+  S.review52.rewardedByDay[day]=Math.max(0,Math.min(MAXDIA52,
+   Math.round(Number(S.review52.rewardedByDay[day])||0)));
+ });
+ return S.review52;
+}
+function modByKey52(key){
+ return (typeof MODS!=="undefined"?MODS:[]).filter(function(m){
+  return typeof modKey==="function"&&modKey(m)===key})[0]||null;
+}
+function versionOf52(m){
+ var att=(typeof selectedAtt50!=="undefined"&&selectedAtt50)?selectedAtt50:null;
+ return String((att&&att.version)||(m&&(m.versao||m.version))||"1.0").slice(0,40);
+}
+function key52(m,version){return modKey(m)+"|v:"+version}
+function own52(m){
+ if(typeof isOwnMod==="function")return isOwnMod(m);
+ return !!m&&typeof ME!=="undefined"&&(m.sender||"catalogo")===ME;
+}
+function register52(m,version,at){
+ if(!m||typeof modKey!=="function")return null;
+ if(typeof isVerified!=="function"||!isVerified())return null;
+ if(typeof isBanned==="function"&&isBanned())return null;
+ var st=ensure52(),ver=String(version||versionOf52(m)).slice(0,40),k=key52(m,ver);
+ var old=st.downloads[k];
+ if(old)return old; /* baixar de novo não reinicia nem duplica a pergunta */
+ st.downloads[k]={modKey:modKey(m),version:ver,at:Number(at)||now52(),
+  state:own52(m)?"own":"pending",snoozeUntil:0,notifiedAt:0};
+ if(typeof jmgSaveSoon==="function")jmgSaveSoon();
+ render52();
+ return st.downloads[k];
+}
+function due52(at){
+ var st=ensure52(),now=Number(at)||now52(),out=[];
+ if(typeof isVerified!=="function"||!isVerified())return out;
+ if(typeof isBanned==="function"&&isBanned())return out;
+ Object.keys(st.downloads).forEach(function(k){
+  var d=st.downloads[k],m=modByKey52(d.modKey);
+  if(!m||own52(m))return;
+  if(d.state!=="pending")return;
+  if(now-d.at<DAY52)return;                 /* antes de 24h nunca pergunta */
+  if(d.snoozeUntil&&now<d.snoozeUntil)return;
+  out.push({key:k,download:d,mod:m});
+ });
+ return out.sort(function(a,b){return a.download.at-b.download.at});
+}
+function notifyDue52(){
+ var due=due52(),changed=false;
+ due.forEach(function(x){
+  if(x.download.notifiedAt)return;
+  x.download.notifiedAt=now52();changed=true;
+  if(typeof jmgNotify==="function")
+   jmgNotify("⭐ Gostou do mod?",
+    "Você baixou “"+x.mod.n+"” há mais de 24 horas. Avaliar é opcional e dá +"+
+    XP52+" XP uma vez só. Toque em Avaliar no Início ou no Perfil quando quiser.");
+ });
+ if(changed&&typeof jmgSaveSoon==="function")jmgSaveSoon();
+ return due;
+}
+function inviteHTML52(x,total){
+ var m=x.mod,waiting=m.s!=="ok";
+ return '<div class="r52top"><img src="'+esc52(m.img)+'" alt="">'+
+  '<div class="r52txt"><b>'+(waiting?"Funcionou no seu console?":"Gostou de "+esc52(m.n)+"?")+'</b>'+
+  '<small>'+esc52(m.n)+' · versão '+esc52(x.download.version)+
+  ' · baixado há mais de 24 horas. '+
+  (waiting?"Confirmar ajuda a liberar likes e nota.":"Avaliação opcional, +"+XP52+" XP uma vez só.")+
+  (total>1?" · "+total+" mods esperando avaliação.":"")+'</small></div></div>'+
+  '<div class="r52acts"><button type="button" class="r52gold" data-review52-open="'+
+   esc52(x.key)+'">'+(waiting?"Responder":"Avaliar")+'</button>'+
+  '<button type="button" data-review52-snooze="'+esc52(x.key)+'">Agora não</button>'+
+  '<button type="button" class="r52ghost" data-review52-never="'+esc52(x.key)+
+   '">Não perguntar de novo deste mod</button></div>';
+}
+function place52(id,anchor,before){
+ var box=document.getElementById(id);
+ if(!box){
+  box=document.createElement("div");box.id=id;box.className="review52";
+  var a=document.getElementById(anchor);
+  if(a&&a.parentNode)a.parentNode.insertBefore(box,before?a:a.nextSibling);
+  else if(document.body)document.body.appendChild(box);
+ }
+ return box;
+}
+function render52(){
+ var due=notifyDue52();
+ [["review52Home","siteNotice",false],["review52Profile","dlPanel",true]]
+ .forEach(function(cfg){
+  var box=place52(cfg[0],cfg[1],cfg[2]);if(!box)return;
+  if(!due.length){box.style.display="none";box.innerHTML="";return}
+  box.style.display="";box.innerHTML=inviteHTML52(due[0],due.length);
+ });
+ return due;
+}
+function snooze52(key){
+ var d=ensure52().downloads[key];if(!d||d.state!=="pending")return false;
+ d.snoozeUntil=now52()+DAY52;
+ if(typeof jmgSaveSoon==="function")jmgSaveSoon();
+ if(typeof toast==="function")toast("Tudo bem, pergunto de novo amanhã. Avaliar não é obrigatório.");
+ render52();close52();return true;
+}
+function never52(key){
+ var d=ensure52().downloads[key];if(!d||d.state!=="pending")return false;
+ d.state="never";
+ if(typeof jmgSaveSoon==="function")jmgSaveSoon();
+ if(typeof toast==="function")toast("Pronto, não pergunto de novo deste mod.");
+ render52();close52();return true;
+}
+var openKey52=null,stars52=0,like52=false;
+function modal52(){
+ var modal=document.getElementById("review52Modal");
+ if(!modal){
+  modal=document.createElement("div");modal.id="review52Modal";
+  modal.className="modal review52Modal";
+  modal.innerHTML='<div class="sheet" id="review52Sheet"></div>';
+  document.body.appendChild(modal);
+  modal.addEventListener("click",function(e){if(e.target===modal)close52()});
+ }
+ return modal;
+}
+function open52(key){
+ var x=due52().filter(function(y){return y.key===key})[0];
+ if(!x){render52();return false}
+ openKey52=key;stars52=0;like52=false;
+ var m=x.mod,waiting=m.s!=="ok",sheet=document.getElementById("review52Sheet");
+ modal52();
+ sheet=document.getElementById("review52Sheet");
+ if(waiting){
+  sheet.innerHTML='<img class="r52cover" src="'+esc52(m.img)+'" alt="">'+
+   '<h2>Funcionou no seu console?</h2>'+
+   '<p class="muted">“'+esc52(m.n)+'” ainda está aguardando teste, então like e nota '+
+   'continuam travados. Se funcionou, a confirmação libera os dois pra comunidade. '+
+   'Responder dá +'+XP52+' XP uma vez só, e não é obrigatório.</p>'+
+   '<div class="r52row"><button type="button" class="r52gold" data-review52-worked="1">✓ Funcionou</button>'+
+   '<button type="button" data-review52-worked="0">✕ Não funcionou</button></div>'+
+   '<div class="r52row"><button type="button" data-review52-snooze="'+esc52(key)+'">Agora não</button>'+
+   '<button type="button" class="r52ghost" data-review52-never="'+esc52(key)+
+   '">Não perguntar de novo deste mod</button></div>';
+ }else{
+  var idx=MODS.indexOf(m),already=typeof likedMods!=="undefined"&&!!likedMods[idx];
+  sheet.innerHTML='<img class="r52cover" src="'+esc52(m.img)+'" alt="">'+
+   '<h2>Gostou de '+esc52(m.n)+'?</h2>'+
+   '<p class="muted">Você baixou a versão '+esc52(x.download.version)+
+   ' há mais de 24 horas. Dê sua nota se quiser: +'+XP52+
+   ' XP uma vez só por mod/versão, sem obrigação.</p>'+
+   '<div class="r52stars" role="radiogroup" aria-label="Nota de 1 a 5 estrelas">'+
+   [1,2,3,4,5].map(function(n){
+    return '<button type="button" data-review52-star="'+n+'" aria-label="Dar nota '+n+'">★</button>'
+   }).join("")+'</div>'+
+   '<div class="r52row"><button type="button" id="review52Like" class="r52like" '+
+   (already?"disabled":"")+' data-review52-like="1">'+(already?"♥ Já curtiu":"♥ Curtir também")+'</button>'+
+   '<button type="button" id="review52Send" class="r52gold" disabled data-review52-send="1">Enviar avaliação</button></div>'+
+   '<div class="r52row"><button type="button" data-review52-snooze="'+esc52(key)+'">Agora não</button>'+
+   '<button type="button" class="r52ghost" data-review52-never="'+esc52(key)+
+   '">Não perguntar de novo deste mod</button></div>';
+ }
+ modal52().classList.add("open");
+ return true;
+}
+function close52(){
+ var modal=document.getElementById("review52Modal");
+ if(modal)modal.classList.remove("open");
+ openKey52=null;
+}
+function creditReviewXP52(d){
+ var st=ensure52(),day=today52(),used=st.rewardedByDay[day]||0;
+ if(used>=MAXDIA52)return 0;
+ var got=0;
+ if(typeof creditXP==="function")got=creditXP("review_after_download",XP52)||0;
+ if(got>0){st.rewardedByDay[day]=used+1;d.xpDay=day;d.xpGot=got}
+ return got;
+}
+function finish52(key,msg){
+ var d=ensure52().downloads[key];
+ d.state="evaluated";d.evaluatedAt=now52();
+ var got=creditReviewXP52(d);
+ if(typeof jmgSaveSoon==="function")jmgSaveSoon();
+ close52();render52();
+ if(typeof toast==="function")
+  toast(msg+(got>0?" +"+got+" XP.":
+   " Hoje o XP de avaliação já bateu o limite de "+MAXDIA52+" por dia."));
+ return got;
+}
+function evaluate52(key,stars,wantLike){
+ var x=due52().filter(function(y){return y.key===key})[0];
+ if(!x)return false;
+ var m=x.mod;
+ if(m.s!=="ok")return false; /* aguardando: só worked52, sem like/nota */
+ stars=Math.round(Number(stars)||0);
+ if(stars<1||stars>5)return false;
+ var idx=MODS.indexOf(m);
+ if(typeof cur!=="undefined")cur=idx;
+ if(typeof rate==="function")rate(stars);
+ if(wantLike&&typeof likedMods!=="undefined"&&!likedMods[idx]&&typeof like==="function"){
+  var lb=document.getElementById("likeBtn");
+  like(lb||{textContent:""});
+ }
+ return finish52(key,"Avaliação registrada. Obrigado!");
+}
+function worked52(key,worked){
+ var x=due52().filter(function(y){return y.key===key})[0];
+ if(!x||x.mod.s==="ok")return false;
+ var idx=MODS.indexOf(x.mod);
+ var got=finish52(key,worked?"Obrigado! Agora confirma rapidinho pra liberar likes e nota.":
+  "Obrigado por avisar. Conta o problema pra moderação olhar.");
+ if(typeof openMod==="function")openMod(idx);
+ if(worked){
+  if(typeof testResult==="function")testResult(true);
+ }else{
+  var box=document.getElementById("failBox"),reason=document.getElementById("failReason");
+  if(box)box.style.display="block";
+  if(reason&&reason.focus)reason.focus();
+ }
+ return got;
+}
+/* XP conhecido e limitado também nas camadas anti-burla */
+if(typeof XP_SOURCE_CAPS!=="undefined")XP_SOURCE_CAPS.review_after_download=XP52;
+if(typeof XP_CAPS!=="undefined")XP_CAPS.review_after_download=XP52*MAXDIA52;
+if(typeof XP_REPEATABLE!=="undefined")XP_REPEATABLE.review_after_download=1;
+/* registrar download real com data, em qualquer caminho */
+if(typeof goOfficialDownload==="function"){
+ var _goDl52=goOfficialDownload;
+ goOfficialDownload=function(){
+  var m=(typeof MODS!=="undefined"&&typeof cur!=="undefined")?MODS[cur]:null;
+  var version=m?versionOf52(m):null;
+  var r=_goDl52.apply(this,arguments);
+  if(r!==false&&m)register52(m,version);
+  return r;
+ };
+}
+if(typeof recordDownload==="function"){
+ var _record52=recordDownload;
+ recordDownload=function(){
+  var m=(typeof MODS!=="undefined"&&typeof cur!=="undefined")?MODS[cur]:null;
+  var version=m?versionOf52(m):null;
+  var r=_record52.apply(this,arguments);
+  if(r!==false&&m&&typeof downloads!=="undefined"&&downloads.indexOf(cur)>-1)
+   register52(m,version);
+  return r;
+ };
+}
+/* progresso mora na conta, junto do resto */
+function merge52(a,b){
+ a=a||{downloads:{},rewardedByDay:{}};b=b||{downloads:{},rewardedByDay:{}};
+ var out={downloads:{},rewardedByDay:{}};
+ [a,b].forEach(function(src){
+  Object.keys(src.downloads||{}).forEach(function(k){
+   var d=src.downloads[k],old=out.downloads[k];
+   if(!old){out.downloads[k]=Object.assign({},d);return}
+   var rank={pending:0,own:1,never:2,evaluated:3};
+   var keep=(rank[d.state]||0)>(rank[old.state]||0)?d:old;
+   out.downloads[k]=Object.assign({},old,d,keep,{
+    at:Math.min(old.at||d.at,d.at||old.at),
+    snoozeUntil:Math.max(old.snoozeUntil||0,d.snoozeUntil||0),
+    notifiedAt:Math.max(old.notifiedAt||0,d.notifiedAt||0)});
+  });
+  Object.keys(src.rewardedByDay||{}).forEach(function(day){
+   out.rewardedByDay[day]=Math.max(out.rewardedByDay[day]||0,
+    Math.min(MAXDIA52,Number(src.rewardedByDay[day])||0));
+  });
+ });
+ return out;
+}
+if(typeof progressSections==="function"){
+ var _sections52=progressSections;
+ progressSections=function(){var s=_sections52();s.review52=ensure52();return s};
+}
+if(typeof mergeProgress==="function"){
+ var _merge52=mergeProgress;
+ mergeProgress=function(local,server){
+  var m=_merge52(local,server);
+  if(m)m.review52=merge52(local&&local.review52,server&&server.review52);
+  return m;
+ };
+}
+if(typeof applyMerged==="function"){
+ var _apply52=applyMerged;
+ applyMerged=function(m){
+  if(m&&m.review52&&typeof S!=="undefined")S.review52=merge52(S.review52,m.review52);
+  var r=_apply52.apply(this,arguments);
+  ensure52();render52();return r;
+ };
+}
+/* convite aparece ao navegar, sem bloquear nenhuma tela */
+if(typeof go==="function"){
+ var _go52=go;
+ go=function(id){var r=_go52.apply(this,arguments);
+  if(id==="inicio"||id==="perfil")render52();return r};
+}
+document.addEventListener("click",function(e){
+ var t=e.target;
+ function attr(name){return t&&t.getAttribute?t.getAttribute(name):null}
+ var key;
+ if((key=attr("data-review52-open")))open52(key);
+ else if((key=attr("data-review52-snooze")))snooze52(key);
+ else if((key=attr("data-review52-never")))never52(key);
+ else if(attr("data-review52-star")){
+  stars52=Number(attr("data-review52-star"));
+  document.querySelectorAll("[data-review52-star]").forEach(function(b){
+   b.classList.toggle("on",Number(b.getAttribute("data-review52-star"))<=stars52)});
+  var send=document.getElementById("review52Send");if(send)send.disabled=false;
+ }
+ else if(attr("data-review52-like")){
+  like52=!like52;t.classList.toggle("on",like52);
+  t.textContent=like52?"♥ Vai curtir também":"♥ Curtir também";
+ }
+ else if(attr("data-review52-send")&&openKey52)evaluate52(openKey52,stars52,like52);
+ else if(attr("data-review52-worked")!=null&&openKey52)
+  worked52(openKey52,attr("data-review52-worked")==="1");
+});
+window.review52={register:register52,due:due52,render:render52,open:open52,
+ close:close52,snooze:snooze52,never:never52,evaluate:evaluate52,worked:worked52,
+ ensure:ensure52,merge:merge52,XP:XP52,MAXDIA:MAXDIA52,DAY:DAY52};
+ensure52();render52();
+setInterval(render52,60000);
+})();
+</script>
+
 </body></html>
