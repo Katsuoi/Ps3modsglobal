@@ -6671,4 +6671,425 @@ startVerification=function(){
 })();
 </script>
 
+<style id="v36-vitrine-estilo">
+/* v36: vitrine Mods da Semana/Mês no dragão + estilo novo do topo do Início.
+   Zyrt gostou da foto do dragão; o que não agradou foi o estilo de pilha de
+   cartões. Acabamento de aplicativo: preto, dourado e roxo, hierarquia clara. */
+#inicio{
+  background:
+    radial-gradient(560px 300px at 88% -40px,rgba(124,58,237,.24),transparent 62%),
+    radial-gradient(520px 280px at -10% 120px,rgba(217,169,79,.14),transparent 60%),
+    linear-gradient(180deg,#0b0812 0,#070503 340px);
+}
+#inicio .top{padding:calc(env(safe-area-inset-top) + 14px) 16px 2px;gap:11px}
+#inicio .logoImg{width:46px;height:46px;border:1px solid rgba(242,212,136,.65);
+  box-shadow:0 0 0 3px rgba(217,169,79,.12),0 10px 24px rgba(0,0,0,.55),0 0 22px rgba(124,58,237,.28)}
+#inicio .brand b{font-size:18px;font-weight:900;letter-spacing:-.02em;line-height:1.02}
+#inicio .brand span{font-size:18px;font-weight:900;letter-spacing:-.02em;line-height:1.02;
+  background:linear-gradient(90deg,#f2d488,#d9a94f 55%,#b794f6);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+#inicio .topIcons{gap:8px}
+#inicio .iconBtn{width:42px;height:42px;border-radius:14px;
+  background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));
+  border:1px solid rgba(242,212,136,.22);box-shadow:0 8px 20px rgba(0,0,0,.35);backdrop-filter:blur(10px)}
+#inicio .search{height:52px;min-height:52px;margin:13px 16px 0;padding:0 8px 0 15px;border-radius:18px;
+  background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.025));
+  border:1px solid rgba(242,212,136,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 14px 30px rgba(0,0,0,.32);
+  backdrop-filter:blur(12px)}
+#inicio .search:focus-within{border-color:rgba(242,212,136,.72);box-shadow:0 0 0 3px rgba(217,169,79,.14),0 14px 30px rgba(0,0,0,.32)}
+#inicio .search input{font-size:15px;font-weight:650}
+#inicio .search input::placeholder{color:#9d9688}
+#inicio .slidersBtn{width:38px;height:38px;border-radius:13px;flex:none;
+  background:linear-gradient(160deg,#f2d488,#d9a94f);color:#241703;border:0;
+  box-shadow:0 8px 18px rgba(217,169,79,.28)}
+/* vitrine: dragão é a peça principal; mod em destaque numa faixa de vidro embaixo */
+#inicio .hero.showcase36{height:clamp(342px,44dvh,394px)!important;min-height:0!important;max-height:394px;
+  margin:14px 16px 0;border-radius:26px;border:1px solid rgba(242,212,136,.42);isolation:isolate;
+  box-shadow:0 24px 54px rgba(0,0,0,.58),0 0 0 1px rgba(0,0,0,.7),0 18px 44px rgba(124,58,237,.18);
+  touch-action:pan-y;cursor:grab;outline:none}
+#inicio .hero.showcase36:active{cursor:grabbing}
+#inicio .hero.showcase36:focus-visible{box-shadow:0 0 0 3px rgba(242,212,136,.55),0 24px 54px rgba(0,0,0,.58)}
+#inicio .hero.showcase36>img.dragon36{position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;object-position:center 27%;filter:saturate(1.08) contrast(1.03);
+  user-select:none;-webkit-user-select:none;-webkit-user-drag:none;will-change:transform}
+#inicio .hero.showcase36:after{z-index:1;
+  background:linear-gradient(180deg,rgba(5,3,10,.42) 0,transparent 34%,rgba(5,3,10,.18) 52%,rgba(5,3,10,.88) 100%),
+             linear-gradient(90deg,rgba(5,3,10,.55),transparent 58%)}
+.showTop36{position:absolute;z-index:3;top:15px;left:16px;right:16px;
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.showTop36 small{display:block;color:#f2d488;font-size:10px;font-weight:950;letter-spacing:.16em;
+  text-shadow:0 2px 10px #000}
+.showTop36 h2{margin:4px 0 3px;font-size:clamp(24px,6.4vw,31px);line-height:1.02;font-weight:950;
+  letter-spacing:-.025em;text-shadow:0 3px 16px rgba(0,0,0,.85)}
+.showTop36 p{margin:0;color:rgba(255,248,232,.86);font-size:12px;font-weight:700;line-height:1.35;
+  text-shadow:0 2px 10px #000;max-width:210px}
+.showSeg36{display:flex;flex:none;padding:3px;border-radius:999px;
+  background:rgba(8,6,14,.62);border:1px solid rgba(242,212,136,.34);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 24px rgba(0,0,0,.35);backdrop-filter:blur(12px)}
+.showSeg36 button{min-height:38px;padding:0 15px;border:0;border-radius:999px;background:transparent;
+  color:#e9e1cf;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer}
+.showSeg36 button.on{background:linear-gradient(160deg,#f6dc96,#d9a94f);color:#241703;
+  box-shadow:0 7px 16px rgba(217,169,79,.32)}
+.showCard36{position:absolute;z-index:3;left:13px;right:13px;bottom:43px;
+  display:grid;grid-template-columns:82px minmax(0,1fr);gap:12px;align-items:center;
+  padding:10px;border-radius:20px;cursor:pointer;will-change:transform;
+  background:linear-gradient(150deg,rgba(24,18,34,.82),rgba(10,8,15,.78));
+  border:1px solid rgba(242,212,136,.30);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 18px 36px rgba(0,0,0,.45);backdrop-filter:blur(16px)}
+.showCard36 img{width:82px;height:104px;border-radius:14px;object-fit:cover;object-position:top center;
+  display:block;background:#1b1426;border:1px solid rgba(255,255,255,.10)}
+.showInfo36{min-width:0}
+.showSeal36{display:inline-flex;align-items:center;min-height:22px;padding:2px 8px;border-radius:999px;
+  background:rgba(217,169,79,.16);border:1px solid rgba(242,212,136,.42);color:#f2d488;
+  font-size:9.5px;font-weight:950;letter-spacing:.07em}
+.showSeal36.ok{background:rgba(62,207,110,.14);border-color:rgba(62,207,110,.45);color:#8df0ae}
+.showInfo36 h3{margin:6px 0 3px;font-size:18px;line-height:1.14;font-weight:900;letter-spacing:-.015em;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.showMeta36{color:#cfc6b4;font-size:12px;font-weight:700;line-height:1.4;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.showActions36{display:flex;align-items:center;gap:9px;margin-top:9px}
+.showVer36{min-height:40px;padding:0 16px;border:0;border-radius:999px;cursor:pointer;
+  background:linear-gradient(160deg,#f6dc96,#d9a94f);color:#241703;
+  font-family:inherit;font-size:13px;font-weight:950;box-shadow:0 9px 20px rgba(217,169,79,.30)}
+.showCount36{color:#e9e1cf;font-size:11.5px;font-weight:850;font-variant-numeric:tabular-nums}
+.showFoot36{position:absolute;z-index:3;left:16px;right:13px;bottom:10px;
+  display:flex;align-items:center;gap:10px}
+.showDots36{display:flex;gap:6px;align-items:center}
+.showDots36 button{width:22px;height:22px;padding:0;border:0;background:transparent;cursor:pointer;
+  display:grid;place-items:center}
+.showDots36 button:before{content:"";width:7px;height:7px;border-radius:999px;
+  background:rgba(255,255,255,.42);transition:all .22s ease}
+.showDots36 button.on:before{width:20px;background:linear-gradient(90deg,#f2d488,#d9a94f)}
+.showHint36{color:rgba(255,248,232,.72);font-size:11px;font-weight:750;text-shadow:0 2px 8px #000}
+.showArrows36{margin-left:auto;display:flex;gap:7px}
+.showArrows36 button{width:34px;height:34px;border-radius:12px;cursor:pointer;
+  background:rgba(8,6,14,.58);border:1px solid rgba(242,212,136,.30);color:#f2d488;
+  font-family:inherit;font-size:19px;font-weight:900;line-height:1;backdrop-filter:blur(10px)}
+.showEmpty36{grid-column:1/-1;padding:18px 8px;text-align:center;color:#e9e1cf;font-weight:800}
+/* missões e fila: faixa leve, sem dois cartões altos de parágrafo */
+#inicio .homeStrip{margin:12px 16px 0;gap:10px}
+#inicio .stripCard{min-height:84px;padding:12px 13px;border-radius:20px;position:relative;overflow:hidden;
+  background:linear-gradient(150deg,rgba(124,58,237,.20),rgba(18,14,26,.92) 58%);
+  border:1px solid rgba(183,148,246,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 14px 28px rgba(0,0,0,.30)}
+#inicio .stripCard:last-child{background:linear-gradient(150deg,rgba(217,169,79,.20),rgba(18,14,26,.92) 58%);
+  border-color:rgba(242,212,136,.30)}
+#inicio .stripCard .xpTag{float:none;display:inline-flex;margin:0 0 7px;padding:3px 8px;border-radius:999px;
+  background:rgba(0,0,0,.34);border:1px solid rgba(242,212,136,.34);color:#f2d488;
+  font-size:10.5px;font-weight:950}
+#inicio .stripCard b{display:block;font-size:15px;line-height:1.15;letter-spacing:-.01em}
+#inicio .stripCard small{display:-webkit-box;margin-top:4px;color:#bdb4a2;font-size:11.5px;line-height:1.35;
+  -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* chips limpos em pílula, deslizando com o dedo */
+#inicio .catChips{gap:8px;padding:13px 16px 3px}
+#inicio .catChip{flex:0 0 auto;width:auto;min-width:0;max-width:none;min-height:42px;height:42px;
+  flex-direction:row;padding:0 14px;border-radius:999px;gap:7px;
+  background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.025));
+  border:1px solid rgba(255,255,255,.11);color:#ddd4c2;font-size:12.5px;font-weight:850;white-space:nowrap}
+#inicio .catChip svg{width:17px;height:17px;flex:none;color:#f2d488}
+#inicio .catChip.on{background:linear-gradient(160deg,#f6dc96,#d9a94f);border-color:transparent;color:#241703;
+  box-shadow:0 9px 20px rgba(217,169,79,.25)}
+#inicio .catChip.on svg{color:#241703}
+/* seções e cards com o mesmo acabamento */
+#inicio section{padding:17px 16px 2px}
+#inicio .secHead h2{position:relative;margin:0;padding-left:12px;font-size:20px;font-weight:950;letter-spacing:-.02em}
+#inicio .secHead h2:before{content:"";position:absolute;left:0;top:3px;bottom:3px;width:4px;border-radius:999px;
+  background:linear-gradient(180deg,#f2d488,#d9a94f 55%,#7c3aed)}
+#inicio .secHead a{color:#f2d488;font-size:13px;font-weight:900}
+#inicio .grid{gap:12px;margin-top:13px}
+#inicio .card{border-radius:19px;border-color:rgba(242,212,136,.20);
+  background:linear-gradient(170deg,#1a1424,#0e0b12);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 16px 32px rgba(0,0,0,.42)}
+#inicio .cover{height:122px!important}
+#inicio .cover img{object-fit:cover;object-position:top center}
+#inicio .card .body{padding:11px 12px 12px}
+#inicio .catTile{border-radius:19px;border-color:rgba(242,212,136,.20);
+  box-shadow:0 14px 28px rgba(0,0,0,.36)}
+/* mesmo acabamento nos blocos equivalentes das outras abas */
+.titleRow{padding-left:16px;padding-right:16px}
+.title{letter-spacing:-.025em}
+.screen .search{border-radius:18px;border-color:rgba(242,212,136,.22);
+  background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.025));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 12px 26px rgba(0,0,0,.28)}
+.screen .panel{border-radius:21px;border-color:rgba(242,212,136,.20);
+  background:linear-gradient(165deg,#191320,#0f0c13);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 16px 32px rgba(0,0,0,.36)}
+.screen .seg,.screen .tabs{border-radius:999px;border:1px solid rgba(255,255,255,.10);
+  background:rgba(255,255,255,.045);padding:3px}
+.screen .seg button,.screen .tabs button{border-radius:999px}
+.screen .catTile{border-radius:19px;border-color:rgba(242,212,136,.20)}
+@media (min-width:700px){
+  #inicio .hero.showcase36{height:clamp(368px,44dvh,438px)!important;max-height:438px;margin-left:22px;margin-right:22px}
+  #inicio .search,#inicio .homeStrip{margin-left:22px;margin-right:22px}
+  #inicio .top{padding-left:22px;padding-right:22px}
+  #inicio .catChips{padding-left:22px;padding-right:22px}
+  #inicio section{padding-left:22px;padding-right:22px}
+  .showTop36{top:20px;left:22px;right:22px}
+  .showTop36 h2{font-size:36px}
+  .showTop36 p{font-size:13px;max-width:300px}
+  .showCard36{left:18px;right:auto;width:min(560px,calc(100% - 36px));bottom:50px;
+    grid-template-columns:104px minmax(0,1fr);padding:12px}
+  .showCard36 img{width:104px;height:128px}
+  .showInfo36 h3{font-size:21px}
+  .showFoot36{left:22px;right:18px}
+  #inicio .cover{height:148px!important}
+}
+@media (max-width:360px){
+  #inicio .hero.showcase36{height:clamp(326px,46dvh,366px)!important}
+  .showTop36 p{max-width:165px}
+  .showSeg36 button{padding:0 11px}
+  .showCard36{grid-template-columns:70px minmax(0,1fr);gap:10px}
+  .showCard36 img{width:70px;height:92px}
+  .showInfo36 h3{font-size:16px}
+  .showHint36{display:none}
+}
+</style>
+<script>
+/* v36: vitrine Mods da Semana/Mês na foto do dragão + estilo novo do Início.
+   Critério honesto: data real de entrada no catálogo; confirmado/likes só
+   desempatam quando existirem de verdade. Nada de like/nota inventado. */
+(function(){
+"use strict";
+var DAY36=86400000;
+function dateVal36(m){
+  var x=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec((m&&m.data)||"");
+  return x?Date.UTC(+x[3],+x[2]-1,+x[1]):0;
+}
+function score36(m){
+  return (m&&m.s==="ok"?100000:0)+((m&&m.likes)||0)*1000+((m&&m.rv)||0)*10;
+}
+function diverse36(list,limit){
+  var out=[],seenCat={},seenMod={};
+  function key(m){return m&&m.id!=null&&m.id!==""?"id:"+m.id:"n:"+((m&&m.n)||"")}
+  list.forEach(function(m){
+    if(out.length>=limit||seenMod[key(m)]||seenCat[m.c])return;
+    seenMod[key(m)]=1;seenCat[m.c]=1;out.push(m);
+  });
+  list.forEach(function(m){
+    if(out.length>=limit||seenMod[key(m)])return;
+    seenMod[key(m)]=1;out.push(m);
+  });
+  return out;
+}
+function pickShowcase36(mods,period,now,limit){
+  limit=limit||5;now=now||Date.now();
+  var visible=(mods||[]).filter(function(m){
+    return m&&m.n&&m.img&&!m.removedAdm&&!m.hiddenAdm;
+  });
+  if(!visible.length)return {items:[],fallback:true,criterion:"Carregando os mods reais…"};
+  var latest=visible.reduce(function(a,m){return Math.max(a,dateVal36(m))},0);
+  var days=period==="mes"?30:7;
+  var pool=visible.filter(function(m){
+    var d=dateVal36(m);return d&&d>=now-days*DAY36&&d<=now+DAY36;
+  });
+  var fallback=pool.length<Math.min(3,limit);
+  if(fallback){
+    pool=visible.filter(function(m){
+      var d=dateVal36(m);return d&&d>=latest-days*DAY36;
+    });
+  }
+  if(pool.length<limit)pool=visible.slice();
+  var recent=pool.slice().sort(function(a,b){
+    return dateVal36(b)-dateVal36(a)||score36(b)-score36(a)||String(a.n).localeCompare(String(b.n));
+  });
+  var items;
+  if(period==="mes"){
+    var weekItems=pickShowcase36(mods,"semana",now,limit).items;
+    var weekKeys={};
+    weekItems.forEach(function(m){weekKeys[m.id!=null&&m.id!==""?"id:"+m.id:"n:"+m.n]=1});
+    var ranked=pool.slice().sort(function(a,b){
+      return score36(b)-score36(a)||dateVal36(b)-dateVal36(a)||String(a.n).localeCompare(String(b.n));
+    });
+    var withoutWeek=ranked.filter(function(m){
+      return !weekKeys[m.id!=null&&m.id!==""?"id:"+m.id:"n:"+m.n];
+    });
+    items=diverse36(withoutWeek.length>=limit?withoutWeek:ranked,limit);
+  }else{
+    items=diverse36(recent,limit);
+  }
+  var criterion=period==="mes"
+    ?(fallback?"Destaques recentes do catálogo":"Mais destaques recentes do mês")
+    :(fallback?"Entradas mais recentes do catálogo":"Entradas dos últimos 7 dias");
+  return {items:items,fallback:fallback,criterion:criterion};
+}
+function decideSwipe36(dx,dy,dt,width){
+  dt=Math.max(1,dt||1);width=width||390;
+  var ax=Math.abs(dx),ay=Math.abs(dy);
+  if(ax<ay*1.15)return "stay";
+  var lim=Math.max(42,Math.min(66,width*.15));
+  if(ax>=lim||(ax>=22&&ax/dt>=.42))return dx<0?"next":"prev";
+  return "stay";
+}
+if(typeof window!=="undefined"){
+  window.JMG36={pick:pickShowcase36,decide:decideSwipe36,dateVal:dateVal36};
+}
+if(typeof document==="undefined"||typeof document.querySelector!=="function")return;
+function $(id){return document.getElementById(id)}
+var hero=document.querySelector("#inicio .hero");
+if(!hero)return;
+var dragon=hero.querySelector("img");
+if(dragon)dragon.classList.add("dragon36");
+var oldText=hero.querySelector(".heroText");
+if(oldText)oldText.remove();
+hero.classList.add("showcase36");
+hero.setAttribute("tabindex","0");
+hero.setAttribute("aria-label","Vitrine de mods da semana e do mês. Deslize para passar os destaques.");
+hero.insertAdjacentHTML("beforeend",
+  '<div class="showTop36"><div><small>SKYRIM • VITRINE</small>'+
+  '<h2 id="showTitle36">Mods da Semana</h2><p id="showCriterion36">Entradas mais recentes do catálogo</p></div>'+
+  '<div class="showSeg36" role="tablist" aria-label="Período da vitrine">'+
+  '<button type="button" role="tab" data-period="semana" class="on" aria-selected="true">Semana</button>'+
+  '<button type="button" role="tab" data-period="mes" aria-selected="false">Mês</button></div></div>'+
+  '<div class="showCard36" id="showCard36"><div class="showEmpty36">Carregando os mods reais…</div></div>'+
+  '<div class="showFoot36"><div class="showDots36" id="showDots36"></div>'+
+  '<span class="showHint36">Deslize para ver mais</span>'+
+  '<div class="showArrows36"><button type="button" id="showPrev36" aria-label="Destaque anterior">‹</button>'+
+  '<button type="button" id="showNext36" aria-label="Próximo destaque">›</button></div></div>');
+var state36={period:"semana",index:0,items:[],signature:"",catalogSignature:""};
+function esc36(x){
+  if(typeof esc==="function")return esc(x);
+  return String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function currentMods36(){
+  return (typeof MODS!=="undefined"&&Array.isArray(MODS))?MODS:[];
+}
+function catalogSignature36(){
+  var mods=currentMods36();
+  var confirmed=mods.filter(function(m){return m.s==="ok"}).length;
+  var likes=mods.reduce(function(a,m){return a+((m.likes)||0)},0);
+  return mods.length+":"+confirmed+":"+likes+":"+
+    (mods[0]?(mods[0].id||mods[0].n):"")+":"+(mods.length?(mods[mods.length-1].id||mods[mods.length-1].n):"");
+}
+function renderShowcase36(force){
+  var picked=pickShowcase36(currentMods36(),state36.period,Date.now(),5);
+  var signature=state36.period+":"+picked.items.map(function(m){
+    return (m.id!=null&&m.id!==""?m.id:m.n)+":"+m.s+":"+(m.likes||0)+":"+(m.rv||0);
+  }).join("|");
+  if(!force&&signature===state36.signature)return;
+  state36.signature=signature;
+  state36.items=picked.items;
+  if(state36.index>=state36.items.length)state36.index=0;
+  var title=$("showTitle36"),criterion=$("showCriterion36"),card=$("showCard36"),dots=$("showDots36");
+  if(title)title.textContent=state36.period==="mes"?"Mods do Mês":"Mods da Semana";
+  if(criterion)criterion.textContent=picked.criterion;
+  hero.querySelectorAll(".showSeg36 button").forEach(function(b){
+    var on=b.dataset.period===state36.period;
+    b.classList.toggle("on",on);b.setAttribute("aria-selected",on?"true":"false");
+  });
+  if(!card||!dots)return;
+  if(!state36.items.length){
+    card.innerHTML='<div class="showEmpty36">Carregando os mods reais…</div>';
+    dots.innerHTML="";return;
+  }
+  var m=state36.items[state36.index];
+  var modIndex=currentMods36().indexOf(m);
+  var confirmed=m.s==="ok";
+  var seal=confirmed?'<span class="showSeal36 ok">✓ TESTADO</span>'
+                    :'<span class="showSeal36">AGUARDANDO TESTE</span>';
+  var meta=esc36(m.c)+(m.rep?" · Replacer":"")+" • "+esc36(m.p||"PS3")+
+    (m.data?" • entrou em "+esc36(m.data):"");
+  var social="";
+  if(confirmed&&(m.likes||0)>0)social+="♥ "+m.likes+"  ";
+  if(confirmed&&(m.rv||0)>0&&typeof avgFmt==="function")social+="★ "+avgFmt(m)+" · "+m.rv;
+  card.innerHTML='<img loading="lazy" src="'+esc36(m.img)+'" alt="">'+
+    '<div class="showInfo36">'+seal+'<h3>'+esc36(m.n)+'</h3>'+
+    '<div class="showMeta36">'+meta+'</div>'+
+    '<div class="showActions36"><button type="button" class="showVer36">Ver Mod →</button>'+
+    '<span class="showCount36">'+(state36.index+1)+" / "+state36.items.length+
+    (social?" · "+esc36(social.trim()):"")+'</span></div></div>';
+  card.onclick=function(){if(modIndex>=0&&typeof openMod==="function")openMod(modIndex)};
+  var ver=card.querySelector(".showVer36");
+  if(ver)ver.onclick=function(ev){
+    ev.stopPropagation();
+    if(modIndex>=0&&typeof openMod==="function")openMod(modIndex);
+  };
+  var cover=card.querySelector("img");
+  if(cover)cover.onerror=function(){
+    if(typeof jmgImgFallback==="function")jmgImgFallback(this);
+  };
+  dots.innerHTML=state36.items.map(function(_,i){
+    return '<button type="button" data-index="'+i+'" class="'+(i===state36.index?"on":"")+
+      '" aria-label="Ver destaque '+(i+1)+'"></button>';
+  }).join("");
+  dots.querySelectorAll("button").forEach(function(b){
+    b.onclick=function(ev){
+      ev.stopPropagation();state36.index=+b.dataset.index;renderShowcase36(true);
+    };
+  });
+}
+function moveShowcase36(step){
+  if(!state36.items.length)return;
+  state36.index=(state36.index+step+state36.items.length)%state36.items.length;
+  renderShowcase36(true);
+}
+hero.querySelectorAll(".showSeg36 button").forEach(function(b){
+  b.onclick=function(ev){
+    ev.stopPropagation();
+    if(state36.period===b.dataset.period)return;
+    state36.period=b.dataset.period;state36.index=0;renderShowcase36(true);
+  };
+});
+$("showPrev36").onclick=function(ev){ev.stopPropagation();moveShowcase36(-1)};
+$("showNext36").onclick=function(ev){ev.stopPropagation();moveShowcase36(1)};
+hero.addEventListener("keydown",function(ev){
+  if(ev.key==="ArrowRight"){ev.preventDefault();moveShowcase36(1)}
+  if(ev.key==="ArrowLeft"){ev.preventDefault();moveShowcase36(-1)}
+});
+/* deslizar com o dedo/mouse: a faixa acompanha e encaixa no destaque certo */
+var drag36=null,suppressClick36=false;
+hero.addEventListener("pointerdown",function(ev){
+  if(ev.target.closest("button"))return;
+  drag36={id:ev.pointerId,x:ev.clientX,y:ev.clientY,t:Date.now(),dx:0,dy:0};
+  try{hero.setPointerCapture(ev.pointerId)}catch(e){}
+});
+hero.addEventListener("pointermove",function(ev){
+  if(!drag36||ev.pointerId!==drag36.id)return;
+  drag36.dx=ev.clientX-drag36.x;drag36.dy=ev.clientY-drag36.y;
+  if(Math.abs(drag36.dx)>Math.abs(drag36.dy)){
+    var card=$("showCard36");
+    if(card)card.style.transform="translateX("+(drag36.dx*.32)+"px)";
+    if(dragon)dragon.style.transform="scale(1.04) translateX("+(-drag36.dx*.025)+"px)";
+  }
+});
+function endDrag36(ev){
+  if(!drag36||ev.pointerId!==drag36.id)return;
+  var decision=decideSwipe36(drag36.dx,drag36.dy,Date.now()-drag36.t,hero.clientWidth||390);
+  suppressClick36=Math.abs(drag36.dx)>8;
+  drag36=null;
+  var card=$("showCard36");
+  if(card){card.style.transition="transform .24s ease";card.style.transform="";
+    setTimeout(function(){card.style.transition=""},260)}
+  if(dragon){dragon.style.transition="transform .24s ease";dragon.style.transform="";
+    setTimeout(function(){dragon.style.transition=""},260)}
+  if(decision==="next")moveShowcase36(1);
+  else if(decision==="prev")moveShowcase36(-1);
+  setTimeout(function(){suppressClick36=false},80);
+}
+hero.addEventListener("pointerup",endDrag36);
+hero.addEventListener("pointercancel",endDrag36);
+hero.addEventListener("click",function(ev){
+  if(suppressClick36){ev.preventDefault();ev.stopPropagation()}
+},true);
+/* catálogo real chega depois: vitrine acompanha sem resetar à toa */
+function hook36(name){
+  if(typeof window[name]!=="function")return;
+  var original=window[name];
+  window[name]=function(){
+    var result=original.apply(this,arguments);
+    renderShowcase36(false);
+    return result;
+  };
+}
+hook36("renderStatic");hook36("refreshCards");hook36("jmgRenderAll");
+renderShowcase36(true);
+state36.catalogSignature=catalogSignature36();
+setInterval(function(){
+  var signature=catalogSignature36();
+  if(signature!==state36.catalogSignature){
+    state36.catalogSignature=signature;renderShowcase36(false);
+  }
+},1000);
+})();
+</script>
+
 </body></html>
