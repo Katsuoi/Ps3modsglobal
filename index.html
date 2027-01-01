@@ -6067,4 +6067,66 @@ function bot32RenderAll(){
 })();
 </script>
 
+
+<style id="v33-topo-compacto">
+/* v33: topo compacto estilo aplicativo (print da Mirai: hero ocupando a tela) */
+/* Página do mod: foto bonita com foco no topo, altura limitada, botões fora da foto */
+#detalhe .hero{height:clamp(185px,30dvh,260px)!important;min-height:0!important;max-height:260px;margin:12px 16px 0;border-radius:20px}
+#detalhe .hero img{object-fit:cover;object-position:top center}
+#detalhe .heroText{left:16px;right:16px;bottom:12px}
+#detalhe .heroText small{font-size:10.5px;letter-spacing:.12em}
+#detalhe .heroText h2{font-size:clamp(21px,5.6vw,27px);line-height:1.12;margin:4px 0 3px}
+#detalhe .heroText p{font-size:12.5px;line-height:1.4;margin:0;max-width:92%}
+#detalhe .detailActions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 16px 0}
+#detalhe .detailActions button{width:100%;min-height:46px;margin:0}
+/* Início: hero do dragão sem empurrar Destaques pra fora da tela */
+#inicio .hero{height:clamp(175px,27dvh,235px)!important;min-height:0!important;max-height:235px;margin:12px 16px 0}
+#inicio .hero img{object-fit:cover;object-position:center 30%}
+#inicio .heroText{bottom:13px}
+#inicio .heroText h2{font-size:clamp(21px,5.4vw,26px)}
+#inicio .heroText p{margin-bottom:9px}
+/* Topos das outras abas: título e busca enxutos, conteúdo sobe */
+.titleRow{padding:calc(env(safe-area-inset-top) + 13px) 16px 0}
+.top{padding:calc(env(safe-area-inset-top) + 12px) 16px 0}
+.search{min-height:46px;height:46px;margin-top:10px}
+#catalogo .search{height:44px;min-height:44px}
+#catalogo .catBar{margin-top:9px}
+#catalogo .chips{padding-top:8px}
+.tabs{margin-top:10px}
+#comunidade .panel{margin-top:12px}
+/* Perfil/ficha: cartão premium sem ocupar a tela */
+#perfil .profileCard{margin-top:12px;padding:16px 16px 13px}
+#perfil .avatarWrap{width:68px;height:68px}
+#perfil .profileStats{margin-top:13px;padding-top:12px}
+#perfil .profileStat{min-height:0}
+#perfil .featuredBadges{margin-top:12px;padding-top:11px}
+/* Aba do bot e painel: primeiro bloco enxuto */
+#bot .panel{margin-top:12px}
+#bot .panel:first-of-type{padding-top:14px;padding-bottom:14px}
+.admHead{margin-top:12px;padding:12px 14px}
+#admin .admTabs{margin-top:10px}
+/* Viewport largo do Brave (~980px, modo desktop): largura total, sem hero esticado */
+@media (min-width:700px){
+ #detalhe .hero{height:clamp(220px,34dvh,300px)!important;max-height:300px}
+ #inicio .hero{height:clamp(205px,31dvh,275px)!important;max-height:275px}
+ #detalhe .detailActions{grid-template-columns:repeat(4,1fr)}
+}
+@media (max-width:360px){
+ #detalhe .hero{height:clamp(170px,28dvh,220px)!important}
+ #detalhe .detailActions{grid-template-columns:1fr 1fr}
+ #perfil .avatarWrap{width:60px;height:60px}
+}
+</style>
+<script>
+/* v33: botões da página do mod saem de cima da foto e vão pra faixa abaixo do hero */
+(function jmgInit33(){
+ var det=document.querySelector("#detalhe");if(!det)return;
+ var hero=det.querySelector(".hero");var actions=det.querySelector(".heroText .actions")||det.querySelector(".actions");
+ if(hero&&actions&&actions.parentNode!==det){
+  actions.classList.add("detailActions");actions.removeAttribute("style");
+  hero.insertAdjacentElement("afterend",actions);
+ }else if(actions){actions.classList.add("detailActions")}
+})();
+</script>
+
 </body></html>
