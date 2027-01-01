@@ -8917,6 +8917,158 @@ if(typeof renderWaitAdmin==="function"){
  postar45PerfilSemConta();
 })();
 </script>
+<style id="v46-interface-limpa">
+/* v46: interface limpa (Zyrt: "tá muito poluída"). Um elemento
+   principal por vez: topo fino numa linha, Postar discreto, busca
+   fina, vitrine do dragão só com título/período/mod, missões e fila
+   numa linha fina, chips discretos, Destaques sobe. Mesmo respiro
+   em Catálogo, Categorias, Comunidade, Perfil e Painel. Nenhuma
+   função escondida: tudo continua tocável onde já estava. */
+
+/* ---------- Início: topo fino numa linha ---------- */
+#inicio .top{padding:calc(env(safe-area-inset-top) + 8px) 14px 0!important;gap:8px;align-items:center}
+#inicio .logoImg{width:32px;height:32px;box-shadow:none}
+#inicio .brand{display:flex;align-items:baseline;gap:5px;min-width:0;white-space:nowrap}
+#inicio .brand b,#inicio .brand span{font-size:15px!important;line-height:1;white-space:nowrap}
+#inicio .topIcons{gap:6px;margin-left:auto}
+#inicio .iconBtn{width:34px;height:34px;border-radius:999px;background:transparent;
+  border-color:rgba(255,255,255,.10);box-shadow:none;backdrop-filter:none}
+#inicio .iconBtn svg{width:17px;height:17px}
+#inicio .top .postar45{min-height:34px;padding:0 12px;font-size:12px;
+  background:rgba(217,169,79,.14);color:#f2d488;
+  border:1px solid rgba(242,212,136,.45);box-shadow:none}
+#inicio .top .postar45 .plus45{font-size:14px}
+/* busca fina, sem caixa gritando */
+#inicio .search{height:38px!important;min-height:38px!important;margin:8px 14px 0!important;
+  padding:0 4px 0 12px!important;border-radius:999px!important;
+  background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.10);box-shadow:none;backdrop-filter:none}
+#inicio .search input{font-size:13px;font-weight:600}
+#inicio .slidersBtn{width:30px;height:30px;background:transparent;color:#cdbf9f;box-shadow:none}
+/* vitrine: dragão respira, só título + período + mod */
+#inicio .hero.showcase36{height:clamp(208px,27dvh,238px)!important;max-height:238px;margin-top:4px}
+.showTop36{top:12px;left:14px;right:14px;align-items:center}
+.showTop36 small{display:none}
+.showTop36 h2{font-size:18px!important;margin:0;text-shadow:0 2px 12px rgba(0,0,0,.9)}
+.showTop36 p{display:none}
+.showSeg36{padding:2px;background:rgba(8,6,14,.5);border-color:rgba(255,255,255,.14);box-shadow:none}
+.showSeg36 button{min-height:26px;padding:0 10px;font-size:11px}
+.showSeg36 button.on{box-shadow:none}
+.showCard36{left:14px;right:14px;bottom:26px;gap:10px;padding:0;
+  grid-template-columns:44px minmax(0,1fr);background:none;border:0;box-shadow:none;backdrop-filter:none}
+.showCard36 img{width:44px;height:56px;border-radius:9px}
+.showSeal36{display:none}
+.showInfo36 h3{font-size:14.5px!important;margin:0 0 1px;-webkit-line-clamp:1}
+.showMeta36{font-size:10.5px;color:rgba(255,248,232,.78)}
+.showActions36{margin-top:5px}
+.showVer36{min-height:28px;padding:0 11px;font-size:11px;box-shadow:none}
+.showCount36{display:none}
+.showFoot36{left:14px;right:14px;bottom:6px;justify-content:center}
+.showHint36{display:none}
+.showArrows36{display:none}
+.showDots36 button{width:16px;height:16px}
+/* missões + fila: uma linha fina única, sem dois cartões */
+#inicio .homeStrip{display:grid!important;grid-template-columns:1fr 1fr!important;
+  gap:0;margin:6px 14px 0;border-top:1px solid rgba(255,255,255,.07);
+  border-bottom:1px solid rgba(255,255,255,.07)}
+#inicio .stripCard{min-height:0!important;padding:9px 10px;border:0!important;border-radius:0;
+  background:none!important;box-shadow:none;text-align:center}
+#inicio .stripCard:last-child{border-left:1px solid rgba(255,255,255,.07)!important}
+#inicio .stripCard .xpTag{display:none!important}
+#inicio .stripCard b{font-size:12px;font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#inicio .stripCard small{display:none!important}
+/* chips discretos */
+#inicio .catChips{padding:9px 14px 0;gap:6px}
+#inicio .catChip{min-height:30px;height:30px;padding:0 11px;font-size:11.5px;gap:5px;
+  background:transparent;border-color:rgba(255,255,255,.12);color:#cfc6b4}
+#inicio .catChip svg{width:13px;height:13px}
+#inicio .catChip.on{box-shadow:none}
+/* Destaques sobe e respira */
+#inicio section{padding:12px 14px 2px}
+#inicio .secHead h2{font-size:16px;padding-left:10px}
+#inicio .secHead a{font-size:11.5px;color:#cdbf9f}
+#inicio .grid{gap:10px;margin-top:9px}
+#inicio .card,#catalogo .card{border-radius:15px;border-color:rgba(255,255,255,.08);
+  background:#14101b;box-shadow:none}
+#inicio .cover{height:100px!important}
+.card .seal,.card .novo{top:7px;left:7px;padding:3px 7px;font-size:8px;letter-spacing:.05em;
+  background:rgba(8,6,14,.72);color:#f2d488;border:1px solid rgba(242,212,136,.35)}
+.card .seal.ok{color:#9fe3a8;border-color:rgba(62,207,110,.4)}
+.card .body{padding:8px 10px 10px}
+.card .body small{font-size:10px}
+.card .body h3{font-size:12.5px}
+.card .verMod{min-height:28px;padding:0 10px;font-size:10px;box-shadow:none}
+
+/* ---------- outras telas: mesmo respiro ---------- */
+.screen:not(#inicio) .titleRow{padding:calc(env(safe-area-inset-top) + 10px) 14px 0}
+.screen:not(#inicio) h1.title{font-size:20px}
+.screen:not(#inicio) .logoImg{width:30px;height:30px;box-shadow:none}
+.screen:not(#inicio) .search{height:40px;min-height:40px;margin:8px 14px 0;
+  border-radius:999px;background:rgba(255,255,255,.045);
+  border-color:rgba(255,255,255,.10);box-shadow:none}
+.screen .panel{border-radius:16px;border-color:rgba(255,255,255,.08);
+  background:#14101b;box-shadow:none}
+.screen .seg,.screen .tabs{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.09)}
+/* Catálogo: Postar discreto igual ao Início */
+#catalogo .titleRow .postar45{min-height:34px;padding:0 12px;font-size:12px;
+  background:rgba(217,169,79,.14);color:#f2d488;
+  border:1px solid rgba(242,212,136,.45);box-shadow:none}
+#catalogo .cacheBar{background:none!important;border:0!important;padding:4px 2px!important}
+#catalogo section{padding-top:8px!important}
+/* Categorias: tiles mais baixos, sem sombra pesada */
+#categorias .catTile,#inicio .catTile{height:92px;border-radius:15px;
+  border-color:rgba(255,255,255,.09);box-shadow:none}
+#categorias .catGrid{gap:10px;padding:12px 14px 4px}
+/* Comunidade: faixa fina, texto curto, sem pilha */
+#comunidade .postarFaixa45{min-height:48px;margin:10px 14px 0;padding:8px 12px;
+  width:calc(100% - 28px);border-radius:14px;box-shadow:none;
+  background:rgba(217,169,79,.14);color:#f2d488;border:1px solid rgba(242,212,136,.45)}
+#comunidade .postarFaixa45 .ico45{width:30px;height:30px;border-radius:9px;font-size:17px;
+  background:rgba(217,169,79,.18)}
+#comunidade .postarFaixa45 .tx45 b{font-size:14px}
+#comunidade .postarFaixa45 .tx45 small{display:none}
+#comunidade .tabs{margin:10px 14px 0}
+#comunidade>p.muted{padding:9px 14px 0!important;font-size:12px;line-height:1.45}
+#comunidade .ticketPill{box-shadow:none}
+/* Perfil: já limpo na v44, só tira sombra/peso */
+#perfil .panel,#perfil .menuRow{box-shadow:none}
+#perfil .postarSemConta45{min-height:46px;box-shadow:none}
+/* Painel: blocos planos, sem card dentro de card gritando */
+#admin .panel,.admSec .panel{box-shadow:none;border-color:rgba(255,255,255,.08)}
+.admBotStats>div{box-shadow:none!important}
+@media (min-width:700px){
+  #inicio .top{padding-left:26px!important;padding-right:26px!important}
+  #inicio .search{margin-left:26px!important;margin-right:26px!important}
+  #inicio .hero.showcase36{height:clamp(272px,34dvh,318px)!important;max-height:318px}
+  .showTop36{left:26px;right:26px;top:16px}
+  .showTop36 h2{font-size:24px!important}
+  .showCard36{left:26px;right:auto;max-width:520px;bottom:30px;grid-template-columns:52px minmax(0,1fr)}
+  .showCard36 img{width:52px;height:66px}
+  .showFoot36{left:26px;right:26px}
+  #inicio .homeStrip{margin-left:26px;margin-right:26px;max-width:680px}
+  #inicio .catChips{padding-left:26px;padding-right:26px}
+  #inicio section{padding-left:26px;padding-right:26px}
+  #inicio .cover{height:112px!important}
+  .screen:not(#inicio) .titleRow{padding-left:26px;padding-right:26px}
+  .screen:not(#inicio) .search{margin-left:26px;margin-right:26px}
+  #comunidade .postarFaixa45{width:calc(100% - 52px);margin-left:26px;margin-right:26px}
+  #categorias .catGrid{padding-left:26px;padding-right:26px}
+}
+@media (max-width:380px){
+  #inicio .brand b,#inicio .brand span{font-size:13.5px!important}
+  #inicio .top .postar45{padding:0 10px}
+  .showTop36 h2{font-size:16.5px!important}
+}
+</style>
+<script>
+/* v46: textos curtos onde o print mostrava poluição. Só rótulo,
+   nenhuma função muda. */
+(function jmgInit46(){
+ var q=document.getElementById("qHome");
+ if(q)q.placeholder="Buscar mods...";
+ var comm=document.querySelector("#comunidade>p.muted");
+ if(comm)comm.textContent="Testou no console? Confirme e libere os likes do mod.";
+})();
+</script>
 <script>
 /* v41: todas as camadas já rodaram e a tela (Início ou aba do hash)
    já está no visual final; espera a pintura e só então revela. */
