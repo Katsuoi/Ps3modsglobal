@@ -8264,6 +8264,225 @@ PONTE42.ligada=function(){return PONTE43.ligada===true};
 PONTE42.chamar=function(op,dados){return PONTE43.chamar(op,dados)};
 PONTE43.status().then(function(){renderAgente42()});
 </script>
+<style id="v44-perfil">
+/* v44: Meu Perfil reformulado (print do Zyrt 01/01/2027 12:38).
+   Sai a caixa técnica gigante (conta google_teste, linhas de entrada,
+   duas caixas verdes, sincronização) e o card duplicado. Fica UM card
+   principal preto+dourado+roxo: avatar, nome, @, plataforma, selos,
+   nível/XP, stats integrados e uma linha curta de estado. Ações em
+   lista menu limpa. Sem conta continua o convite limpo da v39. */
+#perfil .profileCard{margin:12px 16px 0;padding:16px 16px 14px;border-radius:24px}
+#perfil .profileTop{gap:14px;align-items:center}
+#perfil .avatarWrap{width:68px;height:68px;flex:none}
+#perfil .profileInfo{min-width:0}
+#perfil .profileInfo h2{font-size:21px;margin:0;line-height:1.15}
+#perfil .profileHandle{font-size:13px}
+#perfil .profileTags{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.tag44{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;
+ font-size:10.5px;font-weight:800;letter-spacing:.03em;border:1px solid var(--goldline);
+ color:var(--gold2);background:rgba(217,169,79,.10)}
+.tag44.ok{color:#7ee2a0;border-color:rgba(62,207,110,.45);background:rgba(62,207,110,.10)}
+.tag44.warn{color:#f2d488;border-color:rgba(242,212,136,.5)}
+.tag44.bad{color:#ff9a9a;border-color:rgba(255,90,90,.5);background:rgba(255,90,90,.10)}
+.tag44.sim{color:var(--muted);border-color:rgba(255,255,255,.16);background:transparent;
+ font-weight:600;letter-spacing:0}
+.nivel44{margin-top:14px}
+.nivel44 .linha{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--muted)}
+.nivel44 .linha b{color:var(--text)}
+.nivel44 .barra{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:6px 0 5px}
+.nivel44 .barra i{display:block;height:100%;border-radius:99px;
+ background:linear-gradient(90deg,#d9a94f,#f2d488 55%,#b794f6)}
+#perfil .profileStats{margin-top:14px}
+#perfil .profileBadges{margin-top:12px}
+.estado44{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:11px;
+ border-top:1px solid rgba(255,255,255,.07);font-size:13px;color:var(--muted);line-height:1.4}
+.estado44 .dot{width:8px;height:8px;border-radius:50%;background:#3ecf6e;flex:none;
+ box-shadow:0 0 8px rgba(62,207,110,.8)}
+.estado44.warn .dot{background:#f2d488;box-shadow:0 0 8px rgba(242,212,136,.8)}
+.estado44.bad .dot{background:#ff5a5a;box-shadow:0 0 8px rgba(255,90,90,.8)}
+.estado44 b{color:var(--text)}
+.sync44{margin-top:6px;font-size:11.5px;color:var(--muted)}
+.acoes44{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
+.acoes44 button{min-height:46px;flex:1 1 150px}
+/* ficha continua, compacta e sem repetir nível/XP nem botões do menu */
+#fichaBox{margin:12px 16px 0;padding:14px 16px}
+#fichaBox .xpBar,#fichaBox .xpLab,#fichaBox .actions{display:none!important}
+#fichaBox .lvlBadge{display:none!important}
+#fichaBox .attrGrid{margin-top:10px}
+/* menu limpo de ações */
+#menu44{margin:12px 16px 0;padding:6px 8px}
+#menu44 .menuRow{min-height:52px;width:100%}
+#menu44 .menuRow .ico44{width:34px;height:34px;flex:none;display:grid;place-items:center;
+ border-radius:11px;background:rgba(217,169,79,.10);border:1px solid var(--goldline);
+ font-size:16px}
+#menu44 .menuRow .txt44{flex:1;min-width:0;text-align:left}
+#menu44 .menuRow .txt44 b{display:block;font-size:14.5px;color:var(--text)}
+#menu44 .menuRow .txt44 small{display:block;font-size:11.5px;color:var(--muted);
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#menu44 .menuRow.danger .txt44 b{color:#ff9a9a}
+#menu44 .menuRow.danger .ico44{background:rgba(255,90,90,.08);border-color:rgba(255,90,90,.35)}
+/* duplicados que o menu novo substitui, só com conta */
+body[data-conta39="com"] #perfil .botBanner{display:none!important}
+body[data-conta39="com"] #accountBox{display:none!important}
+@media (min-width:700px){
+ #perfil .profileCard,#fichaBox,#menu44{margin-left:26px;margin-right:26px}
+ #perfil .profileStats{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+</style>
+<script>
+/* ================= v44: Meu Perfil sem caixa técnica ================= */
+function perfil44Tags(o){
+ var t=[];
+ if(o.estado==="verificada")t.push('<span class="tag44 ok">✓ verificada</span>');
+ else if(o.estado==="aguardando")t.push('<span class="tag44 warn">⏳ aguardando verificação</span>');
+ else if(o.estado==="banido")t.push('<span class="tag44 bad">🚫 banida</span>');
+ else if(o.estado==="nao_verificada")t.push('<span class="tag44 warn">não verificada</span>');
+ if(o.testador)t.push('<span class="tag44">✓ Testador</span>');
+ if(o.admin)t.push('<span class="tag44">ADMIN</span>');
+ if(o.simulacao)t.push('<span class="tag44 sim">simulação de teste</span>');
+ return t.join("");
+}
+function perfil44Estado(o){
+ if(o.estado==="verificada")
+  return '<div class="estado44"><span class="dot"></span><span><b>Conta verificada</b> · progresso salvo na conta, mesma no site e no bot</span></div>';
+ if(o.estado==="banido")
+  return '<div class="estado44 bad"><span class="dot"></span><span><b>Conta banida</b> · não baixa nem converte; ver mods continua livre</span></div>';
+ if(o.estado==="aguardando")
+  return '<div class="estado44 warn"><span class="dot"></span><span><b>Aguardando verificação</b> · baixar e converter liberam depois dela</span></div>'
+   +'<div class="acoes44"><button class="btnGhost" onclick="simulateVerification()">SIMULAR VERIFICAÇÃO (TESTE)</button></div>';
+ return '<div class="estado44 warn"><span class="dot"></span><span><b>Conta não verificada</b> · ver mods é livre; baixar e converter pedem verificação</span></div>'
+  +'<div class="acoes44"><button class="btnGold" onclick="startVerification()">INICIAR VERIFICAÇÃO</button>'
+  +'<button class="btnGhost" onclick="simulateVerification()">SIMULAR (TESTE)</button></div>';
+}
+function perfil44Sync(status){
+ var s=String(status||"");
+ if(!s||s==="sincronizado"||s==="conectado"||s==="visitante")return "";
+ if(/sincroniz/i.test(s)&&!/erro|falh/i.test(s))
+  return '<div class="sync44">Sincronizando…</div>';
+ return '<div class="sync44">⚠ Sincronização: '+esc(s)+'</div>';
+}
+function perfil44Menu(o){
+ function row(ico,titulo,sub,onclick,extra){
+  return '<button class="menuRow'+(extra||"")+'" onclick="'+onclick+'">'
+   +'<span class="ico44">'+ico+'</span><span class="txt44"><b>'+titulo+'</b>'
+   +(sub?'<small>'+esc(sub)+'</small>':"")+'</span><span class="chev">›</span></button>';
+ }
+ return row("🤖","Aba do bot","converter mods · "+o.tickets+" ticket(s)","go('bot')")
+  +row("🎯","Missões",o.missoes,"go('missoes')")
+  +row("🏅","Insígnias",o.insignias+" de 16 comuns","go('insignias')")
+  +row("🛠","Meus mods convertidos",
+    o.convertidos?o.convertidos+" conversão(ões) na conta":"nenhuma conversão ainda",
+    "go('bot');setTimeout(function(){var b=document.getElementById('botPanel');if(b)b.scrollIntoView({behavior:'smooth'})},80)")
+  +row("♥","Favoritos",o.favoritos+" mod(s) salvo(s)",
+    "document.getElementById('favPanel').scrollIntoView({behavior:'smooth'})")
+  +row("⚙","Configurações","","go('config')")
+  +(o.admin?row("🛡","Painel Admin","mods, pessoas, bot e agente","go('admin')"):"")
+  +row("↩","Sair","","logoutSite()"," danger");
+}
+function perfil44Dados(){
+ var me=(typeof memberOf==="function")?memberOf(ME):null;
+ var lvl=(typeof levelFromXP==="function")?levelFromXP(S.xp.total):1;
+ var cur=(typeof xpForLevel==="function")?xpForLevel(lvl):0;
+ var next=(typeof xpForLevel==="function")?xpForLevel(lvl+1):1;
+ var missoes="";
+ try{
+  var slot=jmgMissionSlot("daily");
+  var done=dailyDefs().filter(function(d){return !d.rare&&slot.claimed[d.id]}).length;
+  missoes=done+"/3 de hoje completas";
+ }catch(e){missoes="missões de hoje e da semana"}
+ return {
+  estado:(typeof accountState==="function")?accountState():"nao_verificada",
+  testador:!!((typeof BADGES!=="undefined"&&BADGES[5]&&BADGES[5].on)
+    ||(me&&me.tests>0)||(S.stats&&S.stats.tests>0)),
+  admin:typeof isAdmin!=="undefined"&&!!isAdmin,
+  simulacao:!!((typeof AUTH!=="undefined"&&AUTH&&AUTH.provider==="google-simulacao-teste")
+    ||(S.account&&/^google_teste_/.test(S.account.username||""))),
+  nivel:lvl,titulo:(typeof titleForLevel==="function")?titleForLevel(lvl):"",
+  xp:S.xp.total,faltam:Math.max(0,next-S.xp.total),
+  pct:next>cur?Math.min(100,Math.round((S.xp.total-cur)/(next-cur)*100)):100,
+  tickets:me?me.tickets||0:0,
+  insignias:(typeof BADGES!=="undefined")?BADGES.filter(function(b){return b.on}).length:0,
+  convertidos:(S.botOrders||[]).length,
+  favoritos:Object.keys(S.favs||{}).filter(function(k){return S.favs[k]}).length
+    ||parseInt(($("favCount")||{}).textContent,10)||0,
+  missoes:missoes,
+  sync:(typeof SYNC!=="undefined")?SYNC.status:""
+ };
+}
+function renderPerfil44(){
+ var prof=$("perfil");if(!prof)return;
+ var sem=(typeof semConta39==="function")?semConta39():!(typeof isLogged==="function"&&isLogged());
+ var menu=$("menu44");
+ if(sem){if(menu)menu.style.display="none";return}
+ var d=perfil44Dados();
+ /* selos no card principal, sem nome técnico em lugar nenhum */
+ var tags=prof.querySelector(".profileTags");
+ if(tags)tags.innerHTML=perfil44Tags(d);
+ var card=prof.querySelector(".profileCard");
+ if(card){
+  var slot=$("perfil44Slot");
+  if(!slot){
+   slot=document.createElement("div");slot.id="perfil44Slot";
+   var badges=card.querySelector(".profileBadges");
+   if(badges)card.insertBefore(slot,badges);else card.appendChild(slot);
+  }
+  slot.innerHTML='<div class="nivel44"><div class="linha"><span><b>Nível '+d.nivel+'</b>'
+   +(d.titulo?" · "+esc(d.titulo):"")+'</span><span>'+d.xp+' XP · faltam '+d.faltam+'</span></div>'
+   +'<div class="barra"><i style="width:'+d.pct+'%"></i></div></div>'
+   +perfil44Estado(d)+perfil44Sync(d.sync);
+  /* insígnias do stat acompanham as conquistadas de verdade */
+  var stats=card.querySelectorAll(".profileStat b");
+  if(stats[3])stats[3].innerHTML=d.insignias+"<small>/16</small>";
+  var info=card.querySelector(".profileBadgesInfo small");
+  if(info)info.textContent=d.insignias+" de 16 comuns conquistadas";
+  var bar=card.querySelector(".profileProgress i");
+  if(bar)bar.style.width=Math.round(d.insignias/16*100)+"%";
+ }
+ /* menu limpo logo depois da ficha/penalidade */
+ if(!menu){
+  menu=document.createElement("div");menu.className="panel";menu.id="menu44";
+  var ancora=$("penaltyBox")||$("fichaBox")||card;
+  if(ancora&&ancora.parentNode)ancora.parentNode.insertBefore(menu,ancora.nextSibling);
+  else prof.appendChild(menu);
+ }
+ menu.style.display="";
+ menu.innerHTML=perfil44Menu(d);
+ /* menu antigo duplicado some; favoritos/downloads continuam abaixo */
+ prof.querySelectorAll(".panel").forEach(function(p){
+  if(p.id==="menu44"||p.id==="favPanel"||p.id==="dlPanel"||p.id==="accountBox"
+     ||p.id==="penaltyBox")return;
+  if(p.querySelector&&p.querySelector("#adminMenuRow"))p.style.display="none";
+ });
+}
+/* com conta, a caixa técnica não renderiza mais; sem conta, convite v39 */
+var _renderAccountBox44=renderAccountBox;
+renderAccountBox=function(){
+ var sem=(typeof semConta39==="function")?semConta39():!(typeof isLogged==="function"&&isLogged());
+ if(sem){_renderAccountBox44();renderPerfil44();return}
+ var box=$("accountBox");if(box){box.innerHTML="";box.style.display="none"}
+ renderPerfil44();
+};
+var _jmgRenderFicha44=jmgRenderFicha;
+jmgRenderFicha=function(){_jmgRenderFicha44();renderPerfil44()};
+var _syncProfile44=syncProfile;
+syncProfile=function(){_syncProfile44();renderPerfil44()};
+var _jmgProfileUI44=jmgProfileUI;
+jmgProfileUI=function(){_jmgProfileUI44();renderPerfil44()};
+/* nome técnico google_teste não aparece nem nas Configurações */
+var _jmgRenderConfig44=jmgRenderConfig;
+jmgRenderConfig=function(){
+ _jmgRenderConfig44();
+ var x=$("cfgProgText");
+ if(x&&S.account&&S.account.username)
+  x.innerHTML=x.innerHTML.split(esc(S.account.username))
+   .join(esc((S.profile&&S.profile.name)||"sua conta"));
+};
+/* montagem v44 */
+(function jmgInit44(){
+ try{renderAccountBox()}catch(e){}
+ try{renderPerfil44()}catch(e){}
+})();
+</script>
 <script>
 /* v41: todas as camadas já rodaram e a tela (Início ou aba do hash)
    já está no visual final; espera a pintura e só então revela. */
