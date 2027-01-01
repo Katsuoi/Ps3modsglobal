@@ -46,7 +46,7 @@ window.__jmg41Teto=setTimeout(function(){
    teto de 4s revelava no meio do parse em celular lento; a foto do hero
    ainda era trocada no fim do arquivo. Agora: hero já nasce com a foto
    final, revelação só no fim de tudo e guarda de versão contra cache. */
-window.JMG60={versao:"20270101-v63",
+window.JMG60={versao:"20270101-v64",
  decide:function(atual,remota,urlV){
   if(!remota||remota===atual)return null;
   if(remota<atual)return null;
@@ -15809,6 +15809,323 @@ if(window.postadoPor51)window.postadoPor51.openProfile=openPublic63;
 render63();
 window.classe63={render:render63,fechar:fechar63,nivel:nivelClasse63,
  pontos:pontos63,aberta:function(){return aberta63},openPublic:openPublic63};
+})();
+</script>
+
+<style id="v64-paineis">
+/* v64: Bot e Classe em painéis próprios de tela cheia.
+   Pedido Zyrt 01/01/2027 15:24 -03: Bot no perfil vai pra interface do
+   bot mesmo, não telinha; classe com letras fora do lugar e sem esconder
+   vira um painelzinho só pra ela. */
+#classe57Box{box-sizing:border-box!important;width:calc(100% - 32px)!important;
+ max-width:948px!important;margin:14px auto 0!important;overflow:hidden!important}
+#classe57Box *{box-sizing:border-box;min-width:0;overflow-wrap:break-word}
+.classe64Resumo{display:flex;align-items:center;gap:13px;padding:15px 16px;width:100%}
+.classe64Resumo .classe63Info{flex:1 1 auto}
+.classe64Resumo h3,.classe64Resumo p{overflow-wrap:anywhere}
+.classe64Abrir{flex:0 1 auto;white-space:normal;text-align:center;line-height:1.25}
+.painel64{position:fixed;inset:0;z-index:9990;display:none;flex-direction:column;
+ background:radial-gradient(120% 90% at 50% 0%,#2b1d4d 0%,#14101f 48%,#0b0912 100%);
+ color:#fff;overscroll-behavior:contain}
+.painel64.aberto64{display:flex}
+.painel64Topo{flex:none;display:flex;align-items:center;gap:12px;
+ padding:calc(12px + env(safe-area-inset-top)) 16px 12px;
+ background:#100e18e8;border-bottom:1px solid #d9b45b33;backdrop-filter:blur(10px)}
+.painel64Voltar{flex:none;min-height:46px;padding:10px 16px;border-radius:99px;cursor:pointer;
+ background:#ffffff10;border:1px solid #ffffff2b;color:#fff;font-weight:800;font-size:14px;
+ touch-action:manipulation}
+.painel64Voltar:active{transform:scale(.97)}
+.painel64Titulo{min-width:0}
+.painel64Titulo small{display:block;color:#c9a94f;font-size:10.5px;font-weight:900;
+ letter-spacing:.14em;text-transform:uppercase}
+.painel64Titulo h2{margin:1px 0 0;font-size:21px;line-height:1.15;overflow-wrap:anywhere}
+.painel64Corpo{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+ padding:14px 16px calc(28px + env(safe-area-inset-bottom))}
+.painel64Miolo{width:100%;max-width:980px;margin:0 auto}
+.painel64Miolo *{box-sizing:border-box;min-width:0}
+#bot64Corpo #bot{display:block!important;width:100%;max-width:980px;margin:0 auto;padding:0}
+#bot64Corpo #bot>.titleRow{display:none!important}
+#bot64Corpo .panel,#bot64Corpo .bot57Hero,#bot64Corpo .bot57Card{max-width:100%}
+#bot64Corpo h1,#bot64Corpo h2,#bot64Corpo h3,#bot64Corpo p,#bot64Corpo b,#bot64Corpo small{
+ overflow-wrap:anywhere}
+.classe64Intro{margin:0 0 14px;color:#c9bfe0;font-size:13.5px;line-height:1.55}
+.classe64Grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%}
+@media(min-width:760px){.classe64Grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:340px){.classe64Grid{grid-template-columns:minmax(0,1fr)}}
+.classe64Card{position:relative;width:100%;text-align:left;cursor:pointer;color:#fff;
+ padding:14px 13px 12px;border-radius:18px;min-height:142px;overflow:hidden;
+ background:linear-gradient(165deg,#ffffff10,#ffffff05);border:1px solid #ffffff20;
+ touch-action:manipulation;font:inherit}
+.classe64Card:active{transform:scale(.98)}
+.classe64Card .ic64{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
+ margin-bottom:9px;background:radial-gradient(circle at 35% 30%,#4a3577,#191126 72%);
+ border:1.5px solid #d9b45b88;color:#f2d488}
+.classe64Card .ic64 svg{width:22px;height:22px}
+.classe64Card b{display:block;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.classe64Card .spec64{display:block;margin-top:2px;color:#f2d488;font-size:11.5px;
+ font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.classe64Card small{display:block;margin-top:5px;color:#bdb1d6;font-size:11.5px;
+ line-height:1.45;overflow-wrap:anywhere}
+.classe64Card .nv64{display:inline-block;margin-top:8px;padding:3px 8px;border-radius:99px;
+ background:#7a3cff26;border:1px solid #9b5cff55;color:#d9c8ff;font-size:10.5px;font-weight:800}
+.classe64Card.on{border-color:#d9b45b;background:linear-gradient(165deg,#d9b45b2b,#7a3cff24);
+ box-shadow:0 0 0 1px #d9b45b66,0 8px 20px #00000044;padding-top:34px}
+.classe64Card.on::after{content:"SUA CLASSE";position:absolute;top:10px;right:10px;
+ color:#201503;background:linear-gradient(180deg,#f3d27a,#d9a94f);border-radius:99px;
+ padding:3px 8px;font-size:9px;font-weight:900;letter-spacing:.08em}
+.classe64Card:disabled{opacity:.42;cursor:default}
+.classe64Nota{margin:14px 0 0;color:#a99bc4;font-size:12.5px;line-height:1.55;text-align:center}
+body.painel64Aberto{overflow:hidden!important}
+body.painel64Aberto nav,body.painel64Aberto .bottomNav{display:none!important}
+</style>
+<script>
+/* v64: interface do bot em tela cheia própria + painelzinho da classe.
+   Causa do "não esconde": a grade morava dentro do perfil e qualquer
+   render antigo reabria a seção ali. Agora a grade só existe dentro do
+   painel dedicado; no perfil fica só o resumo fechado, sempre. */
+(function(){
+"use strict";
+var telaAnterior64="perfil",botAberto64=false,classeAberta64=false;
+function esc64(s){return String(s==null?"":s).replace(/[&<>\"']/g,function(c){
+ return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function st64(){
+ if(typeof S==="undefined")return null;
+ if(!S.classe57)S.classe57={id:"aventureiro",chosenAt:0,lastChangeAt:0,progress:{},history:[]};
+ S.classe57.progress=S.classe57.progress||{};
+ S.classe57.hidden=true; /* perfil sempre fechado; painel é outra tela */
+ return S.classe57;
+}
+function lista64(){
+ return (window.classes61&&window.classes61.list)||
+  (window.classes57&&window.classes57.CLASSES)||[];
+}
+function classe64(id){
+ var l=lista64();
+ return l.filter(function(c){return c.id===id})[0]||l[0]||
+  {id:"aventureiro",nome:"Aventureiro Errante",spec:"Um pouco de tudo",desc:""};
+}
+function pontos64(id){
+ var st=st64();if(!st)return 0;
+ var p=st.progress[id||st.id];
+ return p?(p.points||0):0;
+}
+var LIM64=[10,25,50,100,175,275];
+function nivel64(id){
+ var p=pontos64(id),lvl=1;
+ LIM64.forEach(function(t){if(p>=t)lvl++});
+ return lvl;
+}
+function proximo64(id){
+ var p=pontos64(id);
+ for(var i=0;i<LIM64.length;i++)if(p<LIM64[i])return LIM64[i];
+ return null;
+}
+function can64(){
+ if(window.classes61&&typeof window.classes61.canChange==="function")
+  return window.classes61.canChange();
+ var st=st64();
+ return{ok:!st||!st.chosenAt,first:!st||!st.chosenAt,waitDays:0};
+}
+var ICON64={
+ aventureiro:'<path d="M12 3l2.2 5.2L20 9l-4.2 3.8L17 18.5 12 15.6 7 18.5l1.2-5.7L4 9l5.8-.8z"/>',
+ testador:'<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ criador:'<path d="M14 4l6 6-8.5 8.5H5.5V12.5z"/><path d="M12 6l6 6"/>',
+ tradutor:'<path d="M4 5h9M8.5 3v2c0 4-2.5 7.5-5.5 9.5M5.5 8.5c1.8 3 4.8 5.5 8 6.5M13 21l4.5-10L22 21M14.8 17h5.4"/>',
+ conversor:'<path d="M9 3h6M10 3v6l-5.5 9A2.4 2.4 0 0 0 6.6 21h10.8a2.4 2.4 0 0 0 2.1-3L14 9V3"/><path d="M7.5 15h9"/>',
+ cacador:'<circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21M8.5 11h5M11 8.5v5"/>',
+ guardiao:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/>',
+ arquivista:'<path d="M5 4h4v16H5zM11 4h4v16h-4zM17.5 5.5l3.8 1-4 14.5-3.8-1z"/>',
+ mentor:'<path d="M12 21s-7-4.6-9-9c-1.2-2.7.4-6 3.5-6C9 6 11 8 12 9.5 13 8 15 6 17.5 6c3.1 0 4.7 3.3 3.5 6-2 4.4-9 9-9 9z"/>'};
+function icone64(id){
+ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" '+
+  'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
+  (ICON64[id]||ICON64.aventureiro)+'</svg>';
+}
+function painel64(id,rotulo,titulo){
+ var p=document.getElementById(id);
+ if(p)return p;
+ p=document.createElement("section");
+ p.id=id;p.className="painel64";p.setAttribute("role","dialog");
+ p.setAttribute("aria-modal","true");p.setAttribute("aria-label",titulo);
+ p.innerHTML='<div class="painel64Topo">'
+  +'<button type="button" class="painel64Voltar" data-painel64-voltar="'+id+'">‹ Voltar</button>'
+  +'<div class="painel64Titulo"><small>'+esc64(rotulo)+'</small><h2>'+esc64(titulo)+'</h2></div></div>';
+ var corpo=document.createElement("div");
+ corpo.id=id+"Corpo";corpo.className="painel64Corpo";
+ var miolo=document.createElement("div");
+ miolo.id=id+"Miolo";miolo.className="painel64Miolo";
+ corpo.appendChild(miolo);p.appendChild(corpo);
+ document.body.appendChild(p);
+ return p;
+}
+function corpo64(id){
+ painel64(id,id==="bot64"?"Bot de conversão":"Sua classe",
+  id==="bot64"?"Penélope":"Painel da classe");
+ return document.getElementById(id+"Miolo");
+}
+function mostrarPainel64(id){
+ var p=document.getElementById(id);
+ if(!p)return false;
+ p.classList.add("aberto64");
+ document.body.classList.add("painel64Aberto");
+ var corpo=document.getElementById(id+"Corpo");
+ if(corpo)corpo.scrollTop=0;
+ return true;
+}
+function esconderPainel64(id){
+ var p=document.getElementById(id);
+ if(p)p.classList.remove("aberto64");
+ if(!botAberto64&&!classeAberta64)document.body.classList.remove("painel64Aberto");
+}
+/* ---------- resumo fechado no perfil ---------- */
+function resumo64(){
+ var prof=document.getElementById("perfil");if(!prof)return false;
+ var sem=(typeof semConta39==="function")?semConta39():
+  !(typeof isLogged==="function"&&isLogged());
+ var box=document.getElementById("classe57Box");
+ if(!box){
+  box=document.createElement("section");box.id="classe57Box";
+  var menu=document.getElementById("menu44");
+  if(menu&&menu.parentNode===prof)prof.insertBefore(box,menu);
+  else prof.appendChild(box);
+ }
+ box.className="classe63 classe64Box";
+ box.style.display=sem?"none":"";
+ if(sem)return true;
+ var st=st64(),c=classe64(st.id),can=can64(),escolhida=!!st.chosenAt;
+ var pts=pontos64(),lvl=nivel64(),next=proximo64();
+ var pct=next?Math.min(100,Math.round(pts/next*100)):100;
+ box.innerHTML='<div class="classe63Fechada classe64Resumo">'
+  +'<span class="classe63Medalha">'+icone64(c.id)+'</span>'
+  +'<div class="classe63Info"><small>'+(escolhida?'Sua classe':'Classe')+'</small>'
+  +'<h3>'+esc64(escolhida?c.nome:'Escolha sua classe')+'</h3>'
+  +'<p>'+(escolhida
+    ?'Nível de classe <b>'+lvl+'</b> · '+pts+' ponto(s)'
+     +(next?' · próximo nível em '+next:' · nível máximo')+'<br>'
+     +(can.ok?'Troca de classe liberada.':'Trocar libera em '+can.waitDays+' dia(s) (de 30 em 30 dias).')
+    :'Abre o painel da classe e escolhe sua especialidade.')
+  +'</p>'+(escolhida?'<div class="classe63Bar"><i style="width:'+pct+'%"></i></div>':'')
+  +'</div>'
+  +'<button type="button" class="classe63Toggle classe64Abrir" data-classe64-abrir="1">'
+  +(escolhida?(can.ok?'Abrir / trocar':'Abrir painel'):'Escolher classe')
+  +'</button></div>';
+ return true;
+}
+/* ---------- painel dedicado da classe ---------- */
+function renderPainelClasse64(){
+ var miolo=corpo64("classe64");if(!miolo)return false;
+ var st=st64(),can=can64(),escolhida=!!(st&&st.chosenAt);
+ miolo.innerHTML='<p class="classe64Intro">Cada classe tem suas missões em destaque. '
+  +'Qualquer classe pode confirmar mod e relatar problema — sem vantagem de XP nem ticket. '
+  +(can.first?'Primeira escolha livre; depois, trocar só de 30 em 30 dias.'
+    :(can.ok?'Troca liberada agora; depois, nova troca só daqui a 30 dias.'
+      :'Troca libera em '+can.waitDays+' dia(s). Progresso antigo fica guardado.'))
+  +'</p><div class="classe64Grid">'
+  +lista64().map(function(x){
+    var atual=escolhida&&x.id===st.id;
+    var dis=!can.ok&&!atual;
+    var px=pontos64(x.id);
+    return '<button type="button" class="classe64Card'+(atual?' on':'')+'" data-classe64="'+esc64(x.id)+'"'
+     +(dis?' disabled aria-disabled="true"':'')+' aria-pressed="'+atual+'">'
+     +'<span class="ic64">'+icone64(x.id)+'</span>'
+     +'<b>'+esc64(x.nome)+'</b><span class="spec64">'+esc64(x.spec)+'</span>'
+     +'<small>'+esc64(x.desc)+'</small>'
+     +(px||atual?'<span class="nv64">Nível de classe '+nivel64(x.id)+' · '+px+' pt(s)</span>':'')
+     +'</button>';
+   }).join("")
+  +'</div><p class="classe64Nota">Selecionou, o painel fecha e volta pro perfil. '
+  +'Seu nível de classe aparece no perfil, no ranking e no “Postado por”.</p>';
+ return true;
+}
+function abrirClasse64(){
+ renderPainelClasse64();
+ classeAberta64=true;
+ mostrarPainel64("classe64");
+ return true;
+}
+function fecharClasse64(voltarPerfil){
+ classeAberta64=false;
+ esconderPainel64("classe64");
+ var st=st64();if(st)st.hidden=true;
+ if(typeof jmgSave==="function")jmgSave();
+ resumo64();
+ if(voltarPerfil&&typeof go==="function")go("perfil");
+ return true;
+}
+/* ---------- interface do bot em tela cheia ---------- */
+function abrirBot64(){
+ var bot=document.getElementById("bot");
+ var miolo=corpo64("bot64");
+ if(!bot||!miolo)return false;
+ if(bot.parentNode!==miolo)miolo.appendChild(bot);
+ bot.classList.add("active");
+ botAberto64=true;
+ mostrarPainel64("bot64");
+ if(window.bot57&&typeof window.bot57.render==="function")window.bot57.render();
+ else if(typeof jmgRenderBot==="function")jmgRenderBot();
+ return true;
+}
+function fecharBot64(voltar){
+ botAberto64=false;
+ esconderPainel64("bot64");
+ if(voltar&&typeof go==="function")go(telaAnterior64||"perfil");
+ return true;
+}
+/* go('bot') abre a interface própria; sair pra outra tela fecha o painel */
+if(typeof go==="function"){
+ var _go64=go;
+ go=function(id){
+  if(id==="bot")return abrirBot64();
+  if(botAberto64)fecharBot64(false);
+  if(classeAberta64)fecharClasse64(false);
+  if(id&&id!=="bot")telaAnterior64=id;
+  var r=_go64.apply(this,arguments);
+  if(id==="perfil")resumo64();
+  return r;
+ };
+}
+document.addEventListener("click",function(e){
+ var t=e.target&&e.target.closest?e.target:null;
+ if(!t)return;
+ var voltar=t.closest("[data-painel64-voltar]");
+ if(voltar){
+  var qual=voltar.getAttribute("data-painel64-voltar");
+  if(qual==="bot64")fecharBot64(true);
+  else fecharClasse64(true);
+  return;
+ }
+ if(t.closest("[data-classe64-abrir]")){abrirClasse64();return}
+ var card=t.closest("[data-classe64]");
+ if(card&&!card.disabled){
+  var id=card.getAttribute("data-classe64"),ok=false;
+  if(window.classes61&&typeof window.classes61.choose==="function")
+   ok=window.classes61.choose(id);
+  else if(window.classes57&&typeof window.classes57.choose==="function")
+   ok=window.classes57.choose(id);
+  if(ok)fecharClasse64(true); /* selecionou, fechou e voltou pro perfil */
+  else renderPainelClasse64();
+ }
+},true);
+document.addEventListener("keydown",function(e){
+ if(e.key!=="Escape")return;
+ if(classeAberta64)fecharClasse64(true);
+ else if(botAberto64)fecharBot64(true);
+});
+/* render antigo nunca reabre a grade dentro do perfil */
+if(window.classes61)window.classes61.render=resumo64;
+if(window.classes57)window.classes57.render=resumo64;
+if(window.classe63)window.classe63.render=resumo64;
+var box64=document.getElementById("classe57Box");
+if(box64&&typeof MutationObserver!=="undefined"){
+ new MutationObserver(function(){
+  if(box64.querySelector(".classe63Aberta,.classe63Grid"))resumo64();
+ }).observe(box64,{childList:true});
+}
+resumo64();
+window.paineis64={abrirBot:abrirBot64,fecharBot:fecharBot64,
+ abrirClasse:abrirClasse64,fecharClasse:fecharClasse64,resumo:resumo64,
+ botAberto:function(){return botAberto64},
+ classeAberta:function(){return classeAberta64}};
 })();
 </script>
 
