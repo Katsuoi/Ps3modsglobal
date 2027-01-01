@@ -1323,27 +1323,39 @@ body[data-accent="azul"]{--accent:#4fa8d9;--accent2:#a6d8f2;--gold:#4fa8d9;--gol
  </div>
 </div>
 
-<!-- v26: entrada simples (nome + plataforma, salvo no aparelho) -->
+<!-- v27: conta sem portão — ver mods é livre, conta pra baixar/progredir -->
 <div class="screen" id="entrada">
  <div class="entryWrap">
   <img class="logoImg" id="entryLogo" alt="">
   <h1>Jogos Mods <span style="color:var(--gold2)">Global</span></h1>
-  <p class="sub">Mods de Skyrim convertidos pro seu console.<br>Como quer ser chamado na comunidade?</p>
+  <p class="sub">Ver os mods é livre, sem conta.<br>Conta é pra <b>baixar</b> e pro seu progresso (XP, missões, tickets) morar nela e não se perder.</p>
   <div class="panel" style="margin:0">
-   <label class="fieldLabel" for="entryName">Seu nome de aventureiro</label>
-   <input class="fieldInput" id="entryName" type="text" maxlength="30" placeholder="Ex.: Dragonborn_BR" autocomplete="nickname">
+   <p class="warnBox" id="authReason" style="margin-top:0">Entre ou crie sua conta pra baixar mods e salvar seu progresso nela.</p>
+   <div class="authTabs" id="authTabs">
+    <button type="button" data-mode="login" class="on" onclick="authTab('login')">Entrar na conta</button>
+    <button type="button" data-mode="register" onclick="authTab('register')">Criar conta</button>
+   </div>
+   <label class="fieldLabel" for="authUser">Usuário</label>
+   <input class="fieldInput" id="authUser" type="text" maxlength="24" placeholder="Ex.: Dragonborn_BR" autocomplete="username">
+   <label class="fieldLabel" for="authPass">Senha</label>
+   <input class="fieldInput" id="authPass" type="password" maxlength="128" placeholder="Mínimo 8 caracteres" autocomplete="current-password">
+   <label class="fieldLabel" for="authName">Nome de aventureiro (opcional)</label>
+   <input class="fieldInput" id="authName" type="text" maxlength="30" placeholder="Como aparece no perfil e ranking" autocomplete="nickname">
    <label class="fieldLabel">Sua plataforma</label>
    <div class="platGrid" style="margin-top:0" id="entryPlat">
     <button type="button" class="platCard on" data-p="PS3" onclick="entryPick(this)"><span class="check">✓</span><b>PS3</b><small>PlayStation 3</small></button>
     <button type="button" class="platCard" data-p="Xbox 360" onclick="entryPick(this)"><span class="check">✓</span><b>Xbox 360</b><small>Xbox 360</small></button>
    </div>
-   <div class="actions"><button class="btnGold big" onclick="enterSite()">ENTRAR NA AVENTURA →</button></div>
-   <p class="muted" style="margin-bottom:0">Sem senha aqui: nome e plataforma ficam salvos neste aparelho. No site oficial, a conta verificada liga site e bot por código de uso único.</p>
+   <div class="authError" id="authError"></div>
+   <div class="actions"><button class="btnGold big" id="authSubmit" onclick="doAuth()">ENTRAR NA CONTA</button></div>
+   <p class="muted" id="authSwitch" style="text-align:center"></p>
+   <div class="actions"><button class="btnGhost big" onclick="guestBrowse()">SÓ QUERO VER OS MODS →</button></div>
+   <p class="muted" style="margin-bottom:0">Sem conta você vê tudo, mas não baixa e o progresso fica só neste aparelho, podendo se perder. A conta do site vai se ligar à conta do bot por código gerado no bot e colado aqui, sem compartilhar senha.</p>
   </div>
  </div>
 </div>
 
-<!-- v26: configurações de verdade -->
+<!-- v27: configurações -->
 <div class="screen" id="config">
  <div class="titleRow"><button class="backBtn" onclick="go('perfil')">‹ Perfil</button><h1 class="title">Configurações</h1></div>
  <div class="panel" style="padding-top:4px;padding-bottom:4px">
@@ -1357,9 +1369,9 @@ body[data-accent="azul"]{--accent:#4fa8d9;--accent2:#a6d8f2;--gold:#4fa8d9;--gol
    <button class="switchBtn on" id="cfgNotif" aria-label="Notificações" onclick="cfgToggleNotif(this)"></button></div>
  </div>
  <div class="panel">
-  <h3>Seu progresso neste aparelho</h3>
-  <p class="muted" style="margin-top:0">Confirmações, likes, notas, favoritos, tickets, insígnias, XP e missões ficam salvos aqui e voltam ao recarregar. No oficial, isso mora na sua conta.</p>
-  <div class="actions"><button class="btnGhost" onclick="cfgReset()">APAGAR PROGRESSO DESTE APARELHO</button></div>
+  <h3 id="cfgProgTitle">Seu progresso</h3>
+  <p class="muted" id="cfgProgText" style="margin-top:0"></p>
+  <div class="actions" id="cfgProgActions"></div>
  </div>
  <details class="panel"><summary style="cursor:pointer;font-weight:850;color:var(--muted)">Modo de teste (escondido)</summary>
   <p class="muted">Só pra testar a prévia: trocar entre admin e membro comum. No oficial, cargo vem da conta verificada.</p>
@@ -3548,4 +3560,385 @@ function jmgRenderAll(){
  window.addEventListener("beforeunload",jmgSave);
  document.addEventListener("visibilitychange",function(){if(document.hidden)jmgSave()});
 })();
-</script></body></html>
+</script><style>
+/* v27: conta sem portão */
+.authTabs{display:flex;gap:8px;margin:0 0 6px}
+.authTabs button{flex:1;min-height:48px;border-radius:14px;border:1px solid var(--line);background:#ffffff08;color:var(--muted);font-family:inherit;font-weight:900;font-size:14px;cursor:pointer}
+.authTabs button.on{background:linear-gradient(180deg,#f3d27a,#d9a94f);color:#201503;border-color:transparent}
+.authError{display:none;background:#ff5c5c1f;border:1px solid #ff5c5c66;color:#ffb3b3;border-radius:13px;padding:11px 13px;font-size:13.5px;line-height:1.45;margin:12px 0 0}
+.warnBox{background:#ffb02e14;border:1px solid #ffb02e55;border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.55;color:var(--text)}
+.okBox{background:#3ddc8414;border:1px solid #3ddc8455;border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.55;color:var(--text)}
+#accountBox{margin:14px 16px 0}
+#accountBox h3{margin:0 0 6px}
+.syncLine{font-size:12.5px;color:var(--muted);margin-top:8px}
+</style>
+<script>
+/* ================= v27: conta de verdade, sem portão =================
+   Ver mods é livre. Conta só pra baixar e progredir.
+   Logado: progresso mora na conta (backend de teste /api/auth/progress);
+   aparelho guarda cache + fila offline. Sincroniza só seção que mudou.
+   Bot: vínculo por código gerado no bot e colado aqui; validação real
+   depende da API do bot, que ainda não existe — nada é fingido. */
+var AUTH_KEY="jmg-v27-auth",PENDING_KEY="jmg-v27-pending";
+var AUTH=null;try{AUTH=JSON.parse(localStorage.getItem(AUTH_KEY)||"null")}catch(e){}
+if(!S.account)S.account={id:null,username:"",botLinked:false,botLinkState:"nao_vinculado",botOpaqueId:null,botCodeHint:""};
+var SYNC={version:0,last:{},status:AUTH?"conectado":"visitante",timer:null,busy:false};
+var _authMode="login";
+function isLogged(){return !!(AUTH&&AUTH.token&&AUTH.member)}
+function apiBase(){return location.hostname.indexOf("pages.dev")>-1?"":"https://teste.jogosmodsglobal.pages.dev"}
+function apiFetch(path,opts){
+ opts=opts||{};var h={"Content-Type":"application/json"};
+ if(AUTH&&AUTH.token)h["Authorization"]="Bearer "+AUTH.token;
+ return fetch(apiBase()+path,{method:opts.method||"GET",headers:h,
+  body:opts.body?JSON.stringify(opts.body):undefined}).then(function(r){
+  return r.json().catch(function(){return{}}).then(function(j){
+   if(!r.ok)throw new Error(j.error||("Erro "+r.status));return j})});
+}
+function myTickets(){var m=memberOf(ME);return m?(m.tickets||0):0}
+function progressSections(){
+ return {profile:S.profile,settings:S.settings,xp:S.xp,stats:S.stats,missions:S.missions,
+  streak:S.streak,liked:S.liked,favs:S.favs,rates:S.rates,downloads:S.downloads,
+  modState:S.modState,badgesOn:S.badgesOn,awardedKeys:S.awardedKeys,rankClosed:S.rankClosed,
+  weekSent:S.weekSent,tickets:myTickets(),
+  botLink:{linked:!!S.account.botLinked,state:S.account.botLinkState||"nao_vinculado",
+   opaqueId:S.account.botOpaqueId||null,hint:S.account.botCodeHint||""},
+  notifs:S.notifs,botOrders:S.botOrders};
+}
+function diffPatch(sections,last){
+ var patch={};Object.keys(sections).forEach(function(k){
+  if(JSON.stringify(sections[k])!==JSON.stringify(last?last[k]:undefined))patch[k]=sections[k]});
+ return patch;
+}
+function _maxObj(a,b){var o={},k;for(k in (a||{}))o[k]=a[k];
+ for(k in (b||{}))o[k]=Math.max(Number(o[k])||0,Number(b[k])||0);return o}
+function _unionObj(a,b){var o={},k;for(k in (a||{}))o[k]=a[k];for(k in (b||{}))o[k]=b[k];return o}
+/* Mescla segura local x conta: maior valor, uniões, marcos nunca somem.
+   Prêmio já creditado (awardedKeys) não credita de novo. */
+function mergeProgress(local,server){
+ if(!server)return local;if(!local)return server;
+ var m={},k;
+ ["profile","settings"].forEach(function(f){m[f]=server[f]||local[f]});
+ m.xp=Object.assign({},server.xp,local.xp);
+ m.xp.total=Math.max((local.xp||{}).total||0,(server.xp||{}).total||0);
+ m.xp.tested=_unionObj((server.xp||{}).tested,(local.xp||{}).tested);
+ m.xp.byDay=_unionObj((server.xp||{}).byDay,(local.xp||{}).byDay);
+ if((local.xp||{}).weekKey===(server.xp||{}).weekKey)
+  m.xp.week=Math.max(local.xp.week||0,server.xp.week||0);
+ if((local.xp||{}).monthKey===(server.xp||{}).monthKey)
+  m.xp.month=Math.max(local.xp.month||0,server.xp.month||0);
+ m.stats=_maxObj(server.stats,local.stats);
+ m.missions=JSON.parse(JSON.stringify(server.missions||local.missions||{}));
+ ["daily","weekly"].forEach(function(p){
+  var a=(local.missions||{})[p],b=(server.missions||{})[p];
+  if(a&&b&&a.key===b.key){m.missions[p]={key:a.key,
+   progress:_maxObj(b.progress,a.progress),claimed:_unionObj(b.claimed,a.claimed)}}
+  else if(a&&(!b||a.key>b.key))m.missions[p]=a;});
+ m.missions.dailyDoneDays=_unionObj((server.missions||{}).dailyDoneDays,(local.missions||{}).dailyDoneDays);
+ m.missions.chestClaimed=_unionObj((server.missions||{}).chestClaimed,(local.missions||{}).chestClaimed);
+ m.streak=((local.streak||{}).last||"")>=((server.streak||{}).last||"")?local.streak:server.streak;
+ m.liked=_unionObj(server.liked,local.liked);
+ m.favs=_unionObj(server.favs,local.favs);
+ m.rates=_unionObj(server.rates,local.rates);
+ m.downloads=Array.from(new Set([].concat(server.downloads||[],local.downloads||[])));
+ m.modState=_unionObj(server.modState,local.modState);
+ Object.keys(m.modState).forEach(function(key){
+  var a=(local.modState||{})[key],b=(server.modState||{})[key];
+  if(a&&b){var o=Object.assign({},b,a);
+   o.likes=Math.max(a.likes||0,b.likes||0);
+   o.awarded=_unionObj(b.awarded,a.awarded);
+   if(b.s==="ok"||a.s==="ok")o.s="ok";
+   m.modState[key]=o}});
+ var bl=local.badgesOn||[],bs=server.badgesOn||[];
+ m.badgesOn=bl.map(function(x,i){return !!x||!!bs[i]});
+ if(bs.length>bl.length)m.badgesOn=bs.map(function(x,i){return !!x||!!bl[i]});
+ m.awardedKeys=_unionObj(server.awardedKeys,local.awardedKeys);
+ m.rankClosed=_unionObj(server.rankClosed,local.rankClosed);
+ m.weekSent=Math.max(local.weekSent||0,server.weekSent||0);
+ m.tickets=Math.max(local.tickets||0,server.tickets||0);
+ m.botLink=(server.botLink&&server.botLink.linked)?server.botLink:(local.botLink||server.botLink);
+ var seen={},notifs=[];
+ [].concat(local.notifs||[],server.notifs||[]).forEach(function(n){
+  var key=n.at+"|"+n.t;if(!seen[key]){seen[key]=1;notifs.push(n)}});
+ m.notifs=notifs.sort(function(a,b){return b.at-a.at}).slice(0,60);
+ m.botOrders=(local.botOrders&&local.botOrders.length)?local.botOrders:(server.botOrders||[]);
+ return m;
+}
+function applyMerged(m){
+ if(!m)return;
+ ["profile","settings","xp","stats","missions","streak","liked","favs","rates",
+  "downloads","modState","badgesOn","awardedKeys","rankClosed","weekSent","notifs","botOrders"]
+ .forEach(function(k){if(m[k]!=null)S[k]=m[k]});
+ if(m.botLink){S.account.botLinked=!!m.botLink.linked;
+  S.account.botLinkState=m.botLink.state||S.account.botLinkState;
+  S.account.botOpaqueId=m.botLink.opaqueId||null;
+  S.account.botCodeHint=m.botLink.hint||""}
+ awardedKeys=S.awardedKeys||{};rankClosed=S.rankClosed||{};
+ weekSent=S.weekSent||0;
+ (S.badgesOn||[]).forEach(function(on,i){if(BADGES[i])BADGES[i].on=!!on});
+ if(S.profile&&S.profile.name)ME=jmgSlug(S.profile.name);
+ var mem=memberOf(ME)||ADM.members[0];
+ if(mem){mem.name=ME;if(m.tickets!=null)mem.tickets=Math.max(mem.tickets||0,m.tickets)}
+ jmgApplyToCatalog();jmgApplySettings();
+ renderBadges();rebuildRanks();syncProfile();renderAdmin();renderWaitAdmin();
+ jmgRenderAll();jmgRenderBot();renderAccountBox();jmgSave();
+}
+function localHadProgress(){
+ return (S.xp&&S.xp.total>0)||myTickets()>0||
+  (S.badgesOn||[]).some(Boolean)||Object.keys(S.liked||{}).length>0||
+  Object.keys(S.awardedKeys||{}).length>0;
+}
+function setSyncStatus(t){SYNC.status=t;renderAccountBox();jmgRenderConfig()}
+function flushSync(){
+ if(!isLogged()||SYNC.busy)return Promise.resolve(false);
+ jmgSave();
+ var sections=progressSections(),patch=diffPatch(sections,SYNC.last);
+ if(!Object.keys(patch).length){SYNC.status="sincronizado";renderAccountBox();return Promise.resolve(true)}
+ SYNC.busy=true;
+ return apiFetch("/api/auth/progress",{method:"PUT",body:{patch:patch,baseVersion:SYNC.version}})
+ .then(function(r){
+  SYNC.version=r.version||SYNC.version;SYNC.last=JSON.parse(JSON.stringify(sections));
+  try{localStorage.removeItem(PENDING_KEY)}catch(e){}
+  SYNC.busy=false;setSyncStatus("sincronizado");return true;
+ }).catch(function(){
+  SYNC.busy=false;
+  try{localStorage.setItem(PENDING_KEY,JSON.stringify(patch))}catch(e){}
+  setSyncStatus("pendente (sem conexão — salva quando voltar)");return false;
+ });
+}
+function scheduleSync(){
+ if(!isLogged())return;
+ clearTimeout(SYNC.timer);SYNC.timer=setTimeout(flushSync,1500);
+}
+var _jmgSave27=jmgSave;
+jmgSave=function(){_jmgSave27();scheduleSync()};
+window.addEventListener("online",function(){flushSync()});
+function afterLogin(member,token,created){
+ AUTH={token:token,member:member};
+ try{localStorage.setItem(AUTH_KEY,JSON.stringify(AUTH))}catch(e){}
+ S.account.id=member.id;S.account.username=member.username;
+ var hadLocal=localHadProgress();
+ var oldME=ME;ME=jmgSlug(member.username);
+ var mem=memberOf(oldME)||ADM.members[0];if(mem)mem.name=ME;
+ if(!S.profile.name)S.profile.name=member.username;
+ S.profile.entered=true;
+ return apiFetch("/api/auth/progress").then(function(r){
+  SYNC.version=r.version||0;
+  var local=progressSections();
+  var merged=mergeProgress(local,r.progress);
+  applyMerged(merged);
+  SYNC.last=r.progress?JSON.parse(JSON.stringify(r.progress)):{};
+  return flushSync().then(function(){
+   go("inicio");
+   if(created)toast("Conta criada, "+member.username+"! Progresso agora mora na conta.");
+   else if(hadLocal&&!r.progress)toast("Progresso deste aparelho migrado pra sua conta, sem duplicar prêmio.");
+   else toast("Bem-vindo de volta, "+member.username+"! Progresso da conta carregado.");
+   jmgNotify("🐉 Conta conectada","Progresso salvo na conta "+member.username+".");
+  });
+ }).catch(function(e){
+  go("inicio");
+  toast("Entrou como "+member.username+", mas não consegui sincronizar agora: "+e.message);
+  setSyncStatus("pendente (sem conexão — salva quando voltar)");
+ });
+}
+function authTab(mode){
+ _authMode=mode;
+ document.querySelectorAll("#authTabs button").forEach(function(b){
+  b.classList.toggle("on",b.dataset.mode===mode)});
+ var btn=$("authSubmit");if(btn)btn.textContent=mode==="login"?"ENTRAR NA CONTA":"CRIAR CONTA";
+ var sw=$("authSwitch");if(sw)sw.innerHTML=mode==="login"
+  ?'Ainda não tem conta? <a onclick="authTab(\'register\')" style="color:var(--gold2);cursor:pointer;font-weight:900">Criar conta</a>'
+  :'Já tem conta? <a onclick="authTab(\'login\')" style="color:var(--gold2);cursor:pointer;font-weight:900">Entrar</a>';
+ authError("");
+}
+function authError(msg){
+ var e=$("authError");if(!e)return;
+ e.textContent=msg||"";e.style.display=msg?"block":"none";
+}
+function doAuth(){
+ var user=($("authUser").value||"").trim();
+ var pass=$("authPass").value||"";
+ var name=($("authName")?$("authName").value:"").trim();
+ var platBtn=document.querySelector("#entryPlat .platCard.on");
+ var plat=platBtn?platBtn.dataset.p:"PS3";
+ if(!/^[\p{L}\p{N}_-]{3,24}$/u.test(user)){
+  authError("Usuário: 3 a 24 caracteres, sem espaços (letras, números, _ ou -).");return}
+ if(pass.length<8){authError("A senha precisa de pelo menos 8 caracteres.");return}
+ if(name)S.profile.name=name;
+ S.profile.plat=plat;S.settings.plat=plat;
+ var btn=$("authSubmit");btn.disabled=true;btn.textContent="AGUARDE…";
+ apiFetch("/api/auth/"+(_authMode==="login"?"login":"register"),
+  {method:"POST",body:{username:user,password:pass}})
+ .then(function(r){
+  btn.disabled=false;authTab(_authMode);
+  if($("authPass"))$("authPass").value="";
+  return afterLogin(r.member,r.token,_authMode==="register");
+ }).catch(function(e){
+  btn.disabled=false;authTab(_authMode);authError(e.message);
+ });
+}
+function guestBrowse(){go("inicio");toast("Pode ver os mods à vontade. Conta só pra baixar e progredir.")}
+function openAccount(reason){
+ if(reason&&$("authReason"))$("authReason").textContent=reason;
+ go("entrada");
+}
+function requireAccount(action){
+ if(isLogged())return true;
+ openAccount("Pra "+action+" precisa de conta — assim seu progresso fica salvo nela e não se perde. Ver os mods continua livre, sem conta.");
+ toast("Precisa de conta pra "+action+". Ver mods é livre.");
+ return false;
+}
+logoutSite=function(){
+ flushSync();
+ AUTH=null;try{localStorage.removeItem(AUTH_KEY)}catch(e){}
+ S.account.id=null;S.account.username="";
+ SYNC.last={};SYNC.version=0;SYNC.status="visitante";
+ jmgSave();renderAccountBox();jmgRenderConfig();go("inicio");
+ toast("Você saiu. Seu progresso continua salvo na conta — é só entrar de novo.");
+};
+function botLinkLabel(){
+ if(S.account.botLinked)return "vinculada ✅";
+ if(S.account.botLinkState==="pendente_api")
+  return "código registrado, aguardando validação (API do bot ainda não existe)";
+ return "não vinculada";
+}
+function renderAccountBox(){
+ var box=$("accountBox");if(!box)return;
+ if(isLogged()){
+  box.innerHTML='<h3>Conta: '+esc(S.account.username)+'</h3>'+
+  '<div class="okBox">✅ Progresso salvo na sua conta (XP, tickets, insígnias, missões, favoritos). Trocar de aparelho não perde nada — é só entrar.</div>'+
+  '<div class="row"><span>Conta do bot</span><b>'+esc(botLinkLabel())+'</b></div>'+
+  '<div class="syncLine">Sincronização: '+esc(SYNC.status)+'</div>'+
+  '<div class="actions"><button class="btnGhost" onclick="go(\'bot\')">VINCULAR CONTA DO BOT</button>'+
+  '<button class="btnGhost" onclick="logoutSite()">SAIR</button></div>';
+ }else{
+  box.innerHTML='<h3>Você está só olhando</h3>'+
+  '<div class="warnBox">Ver os mods é livre, sem conta. Mas pra <b>baixar</b> e pra progresso (XP, missões, tickets, insígnias) precisa de conta — sem ela, o progresso fica só neste aparelho e pode se perder.</div>'+
+  '<div class="actions"><button class="btnGold" onclick="openAccount()">ENTRAR / CRIAR CONTA</button></div>';
+ }
+}
+var _jmgRenderConfig27=jmgRenderConfig;
+jmgRenderConfig=function(){
+ _jmgRenderConfig27();
+ var t=$("cfgProgTitle"),x=$("cfgProgText"),a=$("cfgProgActions");
+ if(!t||!x||!a)return;
+ if(isLogged()){
+  t.textContent="Progresso salvo na sua conta";
+  x.innerHTML="Conta <b>"+esc(S.account.username)+"</b>: XP, tickets, insígnias, missões, favoritos, confirmações, likes e notas moram na conta. Este aparelho guarda só um cache pra abrir rápido. Sincronização: "+esc(SYNC.status)+".";
+  a.innerHTML='<button class="btnGhost" onclick="flushSync()">SINCRONIZAR AGORA</button>'+
+   '<button class="btnGhost" onclick="logoutSite()">SAIR DA CONTA</button>'+
+   '<button class="btnGhost" onclick="cfgReset()">APAGAR CACHE DESTE APARELHO</button>';
+ }else{
+  t.textContent="Sem conta: progresso só neste aparelho";
+  x.innerHTML="⚠️ Você está sem conta. O progresso fica só neste aparelho e <b>pode se perder</b> se limpar o navegador ou trocar de celular. Crie uma conta pra ele morar nela.";
+  a.innerHTML='<button class="btnGold" onclick="openAccount()">ENTRAR / CRIAR CONTA</button>'+
+   '<button class="btnGhost" onclick="cfgReset()">APAGAR PROGRESSO DESTE APARELHO</button>';
+ }
+};
+cfgReset=function(){
+ var msg=isLogged()
+  ?"Apagar só o cache deste aparelho e sair? O progresso da conta continua salvo e volta quando entrar de novo."
+  :"Apagar todo o progresso salvo neste aparelho? Sem conta, ele se perde de vez.";
+ if(!confirm(msg))return;
+ try{localStorage.removeItem(JMG_KEY);localStorage.removeItem(JMG_CACHE_KEY);
+  localStorage.removeItem(AUTH_KEY);localStorage.removeItem(PENDING_KEY)}catch(e){}
+ location.hash="";location.reload();
+};
+jmgRenderBot=function(){
+ var box=$("botPanel");if(!box)return;
+ var me=memberOf(ME);
+ box.innerHTML='<h3>Seus tickets e vínculo</h3>'+
+ '<div class="row"><span>Tickets</span><b>🎟 '+(me?me.tickets:0)+'</b></div>'+
+ '<div class="row"><span>Conta do site</span><b>'+(isLogged()?esc(S.account.username):"sem conta")+'</b></div>'+
+ '<div class="row"><span>Conta do bot</span><b>'+esc(botLinkLabel())+'</b></div>'+
+ '<p class="muted" style="margin-bottom:0">Vínculo do jeito aprovado: você <b>gera o código no bot</b> (uso único, expiração curta) e <b>cola aqui no site</b>, sem compartilhar senha. <span class="honestTag">VALIDAÇÃO QUANDO A API DO BOT EXISTIR</span></p>'+
+ '<label class="fieldLabel" for="botCodeInput">Código gerado no bot</label>'+
+ '<input class="fieldInput" id="botCodeInput" type="text" placeholder="Cole o código do bot" autocomplete="off">'+
+ '<div class="actions"><button class="btnGold" onclick="botLinkSubmit()">VINCULAR COM CÓDIGO DO BOT</button></div>'+
+ '<p class="muted" style="margin-bottom:0">Plano semanal, tickets e mods confirmados vão ser lidos da mesma conta quando o vínculo ligar de verdade. Por enquanto, ticket ganho aqui fica registrado na sua conta do site.</p>'+
+ '<h3 style="margin-top:20px">Pedir conversão</h3>'+
+ '<p class="muted" style="margin-top:0">Cole o link do mod de PC. O pedido fica registrado; o envio de verdade entra quando o Katsuo definir link e status do bot — sem inventar dado.</p>'+
+ '<label class="fieldLabel" for="botLink">Link do mod de PC</label>'+
+ '<input class="fieldInput" id="botLink" type="text" placeholder="https://…">'+
+ '<div class="actions"><button class="btnGold big" onclick="jmgBotOrder()">REGISTRAR PEDIDO DE CONVERSÃO</button></div>'+
+ (S.botOrders.length?'<h3 style="margin-top:18px">Pedidos registrados</h3>'+S.botOrders.map(function(o){
+   return '<div class="row"><span style="word-break:break-all">'+esc(o.link)+'</span><b>'+esc(o.plat)+'</b></div>'}).join(""):"");
+};
+function botLinkSubmit(){
+ if(!requireAccount("vincular a conta do bot"))return;
+ var code=($("botCodeInput").value||"").trim();
+ if(code.length<6){toast("Cola o código gerado no bot primeiro.");return}
+ /* não guarda o código inteiro: só estado + final, pra não vazar vínculo */
+ S.account.botLinkState="pendente_api";
+ S.account.botCodeHint="…"+code.slice(-4);
+ S.account.botLinked=false;
+ jmgSave();jmgRenderBot();renderAccountBox();
+ toast("Código registrado como pendente. A validação de verdade entra quando a API do bot existir — ainda não está vinculado.");
+}
+/* ---------- portões: só baixar e progredir pedem conta ---------- */
+var _openDownload27=openDownload;
+openDownload=function(){if(!requireAccount("baixar mod"))return;_openDownload27()};
+var _like27=like;
+like=function(b){if(!requireAccount("curtir e ganhar progresso"))return;_like27(b)};
+var _rate27=rate;
+rate=function(n){if(!requireAccount("dar nota"))return;_rate27(n)};
+var _toggleFav27=toggleFav;
+toggleFav=function(i,btn){if(!requireAccount("favoritar na conta"))return;_toggleFav27(i,btn)};
+var _testResult27=testResult;
+testResult=function(ok){if(!requireAccount("testar mod e ganhar XP"))return;_testResult27(ok)};
+var _submitMod27=submitMod;
+submitMod=function(){if(!requireAccount("enviar mod"))return;_submitMod27()};
+var _confirmMod27=confirmMod;
+confirmMod=function(i,byAdmin){
+ if(!byAdmin&&!requireAccount("confirmar mod e ganhar XP"))return false;
+ return _confirmMod27(i,byAdmin)};
+/* ---------- navegação: abre direto nos mods, sem portão ---------- */
+var _jmgParseHash27=jmgParseHash;
+jmgParseHash=function(){
+ var h=(location.hash||"").replace(/^#/,"");
+ if(!h){go("inicio",true);return}
+ _jmgParseHash27();
+};
+var _go27=go;
+go=function(id,fromHash){
+ _go27(id,fromHash);
+ if(id==="perfil")renderAccountBox();
+ if(id==="config")jmgRenderConfig();
+ if(id==="bot")jmgRenderBot();
+};
+/* ---------- montagem v27 ---------- */
+(function jmgInit27(){
+ var prof=$("perfil");
+ if(prof&&!$("accountBox")){
+  var card=prof.querySelector(".profileCard");
+  var d=document.createElement("div");d.className="panel";d.id="accountBox";
+  if(card)prof.insertBefore(d,card);else prof.appendChild(d);
+ }
+ if($("authName"))$("authName").value=S.profile.name||"";
+ authTab("login");renderAccountBox();jmgRenderConfig();jmgRenderBot();
+ /* sem hash de conta: abre nos mods, nunca no portão */
+ var h=(location.hash||"").replace(/^#/,"");
+ if(!h||(h!=="entrada"&&document.querySelector("#entrada.active")))
+  go("inicio",true);
+ if(isLogged()){
+  S.account.id=AUTH.member.id;S.account.username=AUTH.member.username;
+  apiFetch("/api/auth/me").then(function(){
+   return apiFetch("/api/auth/progress");
+  }).then(function(r){
+   SYNC.version=r.version||0;
+   var merged=mergeProgress(progressSections(),r.progress);
+   applyMerged(merged);
+   SYNC.last=r.progress?JSON.parse(JSON.stringify(r.progress)):{};
+   return flushSync();
+  }).then(function(){setSyncStatus("sincronizado")})
+  .catch(function(e){
+   if(/Sessão|inválida|401/.test(e.message)){
+    AUTH=null;try{localStorage.removeItem(AUTH_KEY)}catch(x){}
+    S.account.id=null;S.account.username="";SYNC.status="visitante";
+    renderAccountBox();jmgRenderConfig();
+    toast("Sua sessão expirou. Entra de novo pra baixar e progredir — ver mods continua livre.");
+   }else setSyncStatus("pendente (sem conexão — salva quando voltar)");
+  });
+ }
+})();
+</script>
+</body></html>
