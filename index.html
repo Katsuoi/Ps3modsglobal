@@ -12178,5 +12178,488 @@ ensureScreen55();applyButtons55();applyCrests55();
 setInterval(function(){applyButtons55();applyCrests55()},4000);
 })();
 </script>
+<style id="v55-versoes-simples-traducoes-requisitos">
+/* v55: Versões simples, Traduções e patches, Requisitos visíveis */
+#versoes50,#traducoes55{margin:14px 16px;padding:16px;border:1px solid rgba(212,175,55,.24);border-radius:20px;background:linear-gradient(160deg,rgba(88,60,160,.13),rgba(18,16,26,.96));color:#f5efe2}
+#versoes50 h3,#traducoes55 h3{margin:0;font-size:19px;color:#fff}
+#versoes50 .verHead50 .sub50,#versoes50 .verTools50{display:none!important}
+#versoes50 .attList50{grid-template-columns:1fr!important;gap:8px;margin-top:12px}
+#versoes50 .att50{display:flex;align-items:center;gap:12px;padding:12px 13px;border-radius:15px;background:rgba(255,255,255,.035)}
+#versoes50 .att50.current{border-color:rgba(212,175,55,.65);background:rgba(212,175,55,.08)}
+#versoes50 .attProof50,#versoes50 .attPoster51,#versoes50 .tagRec50{display:none!important}
+#versoes50 .attMain50 b{font-size:16px}
+#versoes50 .attMeta50{font-size:12.5px}
+#versoes50 .attChange50{margin:4px 0 0;color:#cfc6b2}
+#versoes50 .attActions50{margin:0 0 0 auto;flex:none}
+#versoes50 .attActions50 .verBtn50,#versoes50 .attActions50 .verGhost50{min-height:44px;white-space:nowrap}
+#versoes50 .tag50{margin:0 0 4px}
+.verForm50 .sub50{font-size:12.5px}
+#requisitos55{margin:12px 16px 0;padding:15px 16px;border:1px solid rgba(167,139,250,.42);border-radius:18px;background:linear-gradient(150deg,rgba(124,92,214,.16),rgba(18,16,26,.96));color:#f5efe2}
+#requisitos55 h3{margin:0 0 9px;font-size:17px;color:#fff}
+.req55Row{display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-top:1px solid rgba(255,255,255,.08);line-height:1.45}
+.req55Row:first-of-type{border-top:0}.req55Row span{flex:none;color:#d8ccff;font-weight:900;min-width:92px}
+.req55Row button{border:0;background:none;color:#f3d27a;font:inherit;font-weight:900;text-align:left;padding:0;cursor:pointer;text-decoration:underline}
+.req55None{color:#cfc6b2;margin:0;line-height:1.5}
+.trans55Head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.trans55Sub{color:#bdb4a4;font-size:13px;line-height:1.45;margin:5px 0 0}
+.trans55List{display:grid;gap:8px;margin-top:12px}
+.trans55Item{display:flex;align-items:center;gap:12px;padding:12px 13px;border:1px solid rgba(255,255,255,.11);border-radius:15px;background:rgba(255,255,255,.035);min-width:0}
+.trans55Item.pending{border-color:rgba(167,139,250,.6)}
+.trans55Main{flex:1;min-width:0}.trans55Main b{color:#fff;overflow-wrap:anywhere}
+.trans55Meta{color:#c9c0ae;font-size:12.5px;line-height:1.5;margin-top:3px;overflow-wrap:anywhere}
+.trans55Form{display:none;margin-top:13px;padding:14px;border:1px dashed rgba(212,175,55,.45);border-radius:16px;background:rgba(0,0,0,.24)}
+.trans55Form.open{display:block}
+.trans55Form label,.req55Form label{display:block;color:#d8cfba;font-size:12.5px;font-weight:800;margin:10px 0 5px}
+.trans55Form input,.trans55Form textarea,.trans55Form select,.req55Form input,.req55Form textarea{width:100%;box-sizing:border-box;background:#100e18;color:#fff;border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:11px;font:inherit;font-size:15px}
+.req55Form{margin:14px 0;padding:14px;border:1px solid rgba(167,139,250,.4);border-radius:16px;background:rgba(124,92,214,.08)}
+.req55Form h3{margin:0;color:#fff;font-size:17px}.req55Form p{color:#bdb4a4;font-size:13px;line-height:1.45;margin:5px 0 4px}
+@media(max-width:520px){#versoes50 .att50{align-items:flex-start;flex-wrap:wrap}#versoes50 .attActions50{margin-left:0;width:100%}#versoes50 .attActions50 button{width:100%}.req55Row span{min-width:78px}}
+@media(min-width:700px){#versoes50,#traducoes55,#requisitos55{margin-left:26px;margin-right:26px}}
+</style>
+<script>
+/* v55: versões sem cara de configuração + traduções/patches + requisitos */
+(function(){
+"use strict";
+var TKEY55="jmg-traducoes-v55",RKEY55="jmg-requisitos-v55";
+function esc55b(x){return typeof esc==="function"?esc(x):String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function load55(k){try{return JSON.parse(localStorage.getItem(k)||"{}")}catch(e){return{}}}
+var TRANS55=load55(TKEY55),REQS55=load55(RKEY55);
+function save55(){try{localStorage.setItem(TKEY55,JSON.stringify(TRANS55));
+ localStorage.setItem(RKEY55,JSON.stringify(REQS55))}catch(e){}
+ if(typeof jmgSaveSoon==="function")jmgSaveSoon()}
+function key55(m){return typeof modKey==="function"?modKey(m):(m&&m.id!=null?"id:"+m.id:"n:"+String(m&&m.n||"").toLowerCase())}
+function panel55(){return typeof panelRole32==="function"&&(panelRole32()==="admin"||panelRole32()==="moderador")}
+function owner55(m){return !!m&&(m.sender||"catalogo")===(typeof ME!=="undefined"?ME:"")}
+function uid55(){return "tr"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+/* ---------- requisitos ---------- */
+function requirementsOf55(m){
+ if(!m)return{base:"",dlc:"",mods:"",ordem:""};
+ var saved=REQS55[key55(m)]||m.requisitos55||{};
+ return{base:String(saved.base||m.req||"").trim(),dlc:String(saved.dlc||"").trim(),
+  mods:String(saved.mods||"").trim(),ordem:String(saved.ordem||"").trim()}}
+function saveRequirements55(m,data){
+ if(!m)return false;
+ var r={base:String(data&&data.base||"").trim(),dlc:String(data&&data.dlc||"").trim(),
+  mods:String(data&&data.mods||"").trim(),ordem:String(data&&data.ordem||"").trim()};
+ REQS55[key55(m)]=r;m.requisitos55=r;if(r.base)m.req=r.base;
+ save55();renderDetailExtras55();return r}
+function catalogLink55(name){
+ var mods=typeof MODS!=="undefined"?MODS:[];
+ var norm55=function(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")};
+ var idx=mods.findIndex(function(m){return norm55(m.n)===norm55(name)});
+ if(idx<0)idx=mods.findIndex(function(m){return norm55(name).length>3&&norm55(m.n).indexOf(norm55(name))>-1});
+ return idx}
+function reqValueHTML55(value){
+ return String(value||"").split(/[,;]/).map(function(part){
+  part=part.trim();if(!part)return"";
+  var idx=catalogLink55(part);
+  return idx>=0?'<button type="button" onclick="openMod('+idx+')">'+esc55b(part)+' ›</button>':esc55b(part)
+ }).filter(Boolean).join(", ")}
+function requirementsHTML55(m){
+ var r=requirementsOf55(m),rows=[];
+ if(m&&m.rep&&!r.base)r.base="Mod base do replacer (confere na descrição)";
+ if(r.base)rows.push(["Mod base",r.base]);
+ if(r.dlc)rows.push(["DLC",r.dlc]);
+ if(r.mods)rows.push(["Outro mod",r.mods]);
+ if(r.ordem)rows.push(["Ordem",r.ordem]);
+ if(!rows.length)return '<h3>Requisitos</h3><p class="req55None">Nenhum requisito especial.</p>';
+ return '<h3>Requisitos</h3>'+rows.map(function(row){
+  return '<div class="req55Row"><span>'+row[0]+'</span><div>'+reqValueHTML55(row[1])+'</div></div>'}).join("")}
+function reqFieldsHTML55(prefix,r){
+ r=r||{base:"",dlc:"",mods:"",ordem:""};
+ return '<div class="req55Form"><h3>Requisitos</h3>'
+  +'<p>Preenche só o que este mod precisa. Replacer precisa do mod base.</p>'
+  +'<label>Mod base necessário</label><input id="'+prefix+'ReqBase" placeholder="Ex.: Sofia base" value="'+esc55b(r.base)+'">'
+  +'<label>DLC necessária</label><input id="'+prefix+'ReqDlc" placeholder="Ex.: Dawnguard" value="'+esc55b(r.dlc)+'">'
+  +'<label>Outro mod necessário</label><input id="'+prefix+'ReqMods" placeholder="Ex.: XP32 Skeleton" value="'+esc55b(r.mods)+'">'
+  +'<label>Ordem de instalação</label><input id="'+prefix+'ReqOrdem" placeholder="Ex.: instala depois do mod base" value="'+esc55b(r.ordem)+'"></div>'}
+function readReq55(prefix){
+ function v(id){var e=document.getElementById(prefix+id);return e?e.value.trim():""}
+ return{base:v("ReqBase"),dlc:v("ReqDlc"),mods:v("ReqMods"),ordem:v("ReqOrdem")}}
+/* ---------- traduções e patches ---------- */
+function transList55(m){return m?(TRANS55[key55(m)]||[]).slice():[]}
+function visibleTrans55(t,m){return t.state==="approved"||owner55(m)||panel55()||
+ t.by===(typeof ME!=="undefined"?ME:"")}
+function validateTrans55(d){
+ d=d||{};
+ if(d.kind!=="traducao"&&d.kind!=="patch")return"Escolhe tradução ou patch.";
+ if(!String(d.language||"").trim())return"Coloca o idioma da tradução/patch.";
+ if(!String(d.modVersion||"").trim())return"Coloca a versão do mod que combina.";
+ if(!/^https:\/\/(www\.)?(mediafire\.com|drive\.google\.com|docs\.google\.com)\//i.test(d.link||""))
+  return"Coloca o link do arquivo no MediaFire ou Drive.";
+ if(!/^https?:\/\//i.test(d.proof||""))return"Coloca a foto de prova rodando no console.";
+ if(/nexusmods|steam|pcgaming/i.test(d.proof))return"Foto de PC/Nexus não vale: precisa prova no console.";
+ return""}
+function submitTrans55(m,data){
+ var err=validateTrans55(data);
+ if(err){if(typeof toast==="function")toast(err);return false}
+ var t={id:uid55(),kind:data.kind,language:String(data.language).trim(),
+  modVersion:String(data.modVersion).trim(),link:data.link,proof:data.proof,
+  requirements:String(data.requirements||"").trim(),
+  by:typeof ME!=="undefined"?ME:"",state:data.state==="approved"?"approved":"pending",
+  date:new Date().toLocaleDateString("pt-BR")};
+ var k=key55(m);TRANS55[k]=TRANS55[k]||[];TRANS55[k].push(t);save55();
+ if(t.state==="pending"&&typeof ADM!=="undefined")ADM.pending.unshift({
+  kind55:"traducao",n:m.n+" — "+(t.kind==="patch"?"patch":"tradução")+" "+t.language,
+  c:m.c,p:m.p,by:t.by,note:"Tradução/patch aguardando conferência · combina com a versão "
+   +t.modVersion+(t.requirements?" · requisitos: "+t.requirements:""),
+  modKey55:k,transId55:t.id,
+  provaConsole:{estado:"aguardando conferência da prova",plataforma:m.p,capa:t.proof,galeria:[],sinaisAgente:[]}});
+ renderDetailExtras55();renderProfileExtras55();
+ if(typeof toast==="function")toast(t.state==="approved"?"Tradução/patch publicado.":
+  "Tradução/patch enviado: aguardando conferência.");
+ return t}
+function findTrans55(id){
+ for(var k in TRANS55){var t=(TRANS55[k]||[]).filter(function(x){return x.id===id})[0];
+  if(t)return{key:k,trans:t}}return null}
+function modByKey55(k){return (typeof MODS!=="undefined"?MODS:[]).filter(function(m){return key55(m)===k})[0]||null}
+function approveTrans55(id){
+ if(!panel55()){if(typeof toast==="function")toast("Só admin ou moderador aprova tradução/patch.");return false}
+ var f=findTrans55(id);if(!f)return false;
+ f.trans.state="approved";delete f.trans.reason;
+ if(typeof ADM!=="undefined")ADM.pending=ADM.pending.filter(function(x){return x.transId55!==id});
+ save55();renderDetailExtras55();renderProfileExtras55();injectAdminExtras55();
+ if(typeof toast==="function")toast("Tradução/patch aprovado.");
+ return true}
+function rejectTrans55(id){
+ if(!panel55())return false;var f=findTrans55(id);if(!f)return false;
+ function done(reason){if(String(reason||"").trim().length<3){
+   if(typeof toast==="function")toast("Escreve o motivo da recusa.");return}
+  f.trans.state="rejected";f.trans.reason=reason;
+  if(typeof ADM!=="undefined")ADM.pending=ADM.pending.filter(function(x){return x.transId55!==id});
+  save55();renderDetailExtras55();renderProfileExtras55();injectAdminExtras55()}
+ if(typeof admAsk==="function")admAsk("Recusar tradução/patch?","O mod principal continua no ar. Escreve o motivo.",done,true);
+ else done(prompt("Motivo da recusa:"));
+ return true}
+var selectedTrans55=null;
+function downloadTrans55(id){
+ if(typeof requireVerified==="function"&&!requireVerified("baixar tradução/patch"))return false;
+ var f=findTrans55(id);if(!f||f.trans.state!=="approved"){
+  if(typeof toast==="function")toast("Esta tradução/patch ainda não foi aprovada.");return false}
+ selectedTrans55=f.trans;
+ var m=modByKey55(f.key);
+ if(m&&typeof MODS!=="undefined")cur=MODS.indexOf(m);
+ if(typeof openDownload==="function")openDownload();
+ return true}
+function transFormHTML55(prefix,m){
+ return '<label>Tipo</label><select id="'+prefix+'Kind"><option value="traducao">Tradução</option>'
+  +'<option value="patch">Patch</option></select>'
+  +'<label>Idioma *</label><input id="'+prefix+'Language" placeholder="Ex.: Português">'
+  +'<label>Versão do mod que combina *</label><input id="'+prefix+'ModVersion" placeholder="Ex.: 1.1" value="'
+  +esc55b(m&&m.versao||"")+'">'
+  +'<label>Link do arquivo (MediaFire/Drive) *</label><input id="'+prefix+'Link" placeholder="https://…">'
+  +'<label>Foto de prova rodando no console *</label><input id="'+prefix+'Proof" placeholder="https://…/prova-no-ps3.jpg">'
+  +'<label>Requisitos desta tradução/patch</label><input id="'+prefix+'Requirements" placeholder="Ex.: precisa do mod base e da DLC Dawnguard">'
+  +'<p class="trans55Sub">Baixa separado do mod principal e entra aguardando conferência.</p>'}
+function readTrans55(prefix){
+ function v(id){var e=document.getElementById(prefix+id);return e?e.value.trim():""}
+ return{kind:v("Kind")||"traducao",language:v("Language"),modVersion:v("ModVersion"),
+  link:v("Link"),proof:v("Proof"),requirements:v("Requirements")}}
+function transItemHTML55(t,m,admin){
+ var label=t.kind==="patch"?"Patch":"Tradução";
+ var state=t.state==="approved"?"":t.state==="pending"?" · aguardando conferência":" · recusada";
+ var action=t.state==="approved"
+  ?'<button class="verBtn50" onclick="downloadTrans55(\''+t.id+'\')">Baixar</button>'
+  :'<button class="verGhost50" disabled>'+(t.state==="pending"?"Aguardando":"Recusada")+'</button>';
+ var adm=admin&&t.state==="pending"?'<div class="attActions50">'
+  +'<button class="smallBtn50" onclick="approveTrans55(\''+t.id+'\')">✓ Aprovar</button>'
+  +'<button class="smallBtn50" onclick="rejectTrans55(\''+t.id+'\')">✗ Recusar</button></div>':"";
+ return '<article class="trans55Item '+t.state+'"><div class="trans55Main"><b>'
+  +label+' · '+esc55b(t.language)+'</b><div class="trans55Meta">Combina com a versão '
+  +esc55b(t.modVersion)+state+(t.requirements?'<br>Requisitos: '+esc55b(t.requirements):"")
+  +(t.reason?'<br>Motivo: '+esc55b(t.reason):"")+'</div>'+adm+'</div>'+action+'</article>'}
+function translationsHTML55(m){
+ var list=transList55(m).filter(function(t){return visibleTrans55(t,m)});
+ return '<div class="trans55Head"><div><h3>Traduções e patches</h3>'
+  +'<p class="trans55Sub">Arquivos separados do mod principal.</p></div>'
+  +'<button class="verBtn50" type="button" data-trans55="toggle">＋ Postar</button></div>'
+  +'<div class="trans55List">'+(list.length?list.map(function(t){return transItemHTML55(t,m,panel55())}).join("")
+   :'<p class="trans55Sub">Nenhuma tradução ou patch ainda.</p>')+'</div>'
+  +'<div class="trans55Form" id="transForm55"><h3>Postar tradução ou patch</h3>'
+  +transFormHTML55("trans55",m)
+  +'<div class="attActions50"><button class="verBtn50" type="button" data-trans55="send">Enviar pra conferência</button></div></div>'}
+/* ---------- simplificar versões ---------- */
+function simplifyVersions55(root){
+ root=root||document;
+ root.querySelectorAll("#versoes50 .verHead50 h3").forEach(function(h){h.textContent="Versões"});
+ root.querySelectorAll("#versoes50 .verHead50 .verBtn50").forEach(function(b){b.textContent="＋ Nova versão"});
+ root.querySelectorAll("#versoes50 .att50").forEach(function(card){
+  card.querySelectorAll(".attPoster51,.attProof50,.tagRec50").forEach(function(x){x.remove()});
+  var meta=card.querySelector(".attMeta50"),title=card.querySelector(".attMain50 b");
+  if(meta&&title){
+   var match=meta.textContent.match(/Versão\s+([^\s·]+)/);
+   if(match)title.textContent="Versão "+match[1];
+   meta.innerHTML=esc55b(meta.textContent.replace(/Versão\s+[^\s·]+\s*·\s*/,"")
+    .replace(/enviado por[\s\S]*$/,"").replace(/tamanho não informado\s*·?\s*/,"").trim());
+  }
+  card.querySelectorAll("button").forEach(function(b){
+   if(/Baixar esta versão/.test(b.textContent))b.textContent="Baixar";
+   if(/Download libera após aprovar/.test(b.textContent))b.textContent="Aguardando";
+  });
+ });
+ root.querySelectorAll("#postAtt50 h3,.admAtt50 h3").forEach(function(h){h.textContent="Versões"});
+ root.querySelectorAll("#postAtt50 .sub50,.admAtt50 .sub50").forEach(function(p){p.style.display="none"});
+ root.querySelectorAll("#meusMods50 .sub50").forEach(function(p){
+  p.textContent="Adiciona nova versão, tradução/patch ou troca a foto. Tudo fica aguardando conferência."});
+ /* formulário de versão: só o essencial + requisitos */
+ root.querySelectorAll(".verForm50").forEach(function(form){
+  form.querySelectorAll("label").forEach(function(label){
+   if(/Nome do arquivo|Tamanho|Arquivo no aparelho/.test(label.textContent)){
+    label.style.display="none";
+    var next=label.nextElementSibling;
+    if(next&&(next.tagName==="INPUT"||next.tagName==="SELECT"))next.style.display="none";
+   }
+   if(/Foto de prova/.test(label.textContent))label.textContent="Foto de prova no console *";
+  });
+  form.querySelectorAll(".sub50").forEach(function(p){
+   p.textContent="Entra aguardando conferência. A versão atual continua no ar."});
+  if(!form.querySelector("[data-version-req55]")){
+   var wrap=document.createElement("div");wrap.setAttribute("data-version-req55","1");
+   wrap.innerHTML='<label>Requisitos desta versão (se mudou)</label>'
+    +'<input data-version-req-input55 placeholder="Ex.: agora precisa da DLC Dawnguard">';
+   var actions=form.querySelector(".attActions50");
+   if(actions)form.insertBefore(wrap,actions);else form.appendChild(wrap);
+  }
+ });
+ return true;
+}
+/* ---------- página do mod ---------- */
+function renderDetailExtras55(){
+ var det=document.getElementById("detalhe");
+ if(!det||typeof MODS==="undefined"||!MODS[cur])return false;
+ var m=MODS[cur];
+ var req=document.getElementById("requisitos55");
+ if(!req){req=document.createElement("section");req.id="requisitos55";
+  var hero=det.querySelector(".hero");
+  if(hero&&hero.nextSibling)det.insertBefore(req,hero.nextSibling);else det.appendChild(req)}
+ req.innerHTML=requirementsHTML55(m);
+ var box=document.getElementById("traducoes55");
+ if(!box){box=document.createElement("section");box.id="traducoes55";det.appendChild(box)}
+ var versions=document.getElementById("versoes50");
+ if(versions&&box.previousSibling!==versions)det.insertBefore(box,versions.nextSibling);
+ box.innerHTML=translationsHTML55(m);
+ simplifyVersions55(det);
+ return true;
+}
+document.addEventListener("click",function(e){
+ var t=e.target.closest?e.target.closest("[data-trans55]"):null;if(!t)return;
+ var act=t.getAttribute("data-trans55");
+ if(act==="toggle"){
+  if(typeof requireVerified==="function"&&!requireVerified("postar tradução ou patch"))return;
+  var f=document.getElementById("transForm55");if(f)f.classList.toggle("open");
+ }else if(act==="send"){
+  var m=typeof MODS!=="undefined"?MODS[cur]:null;if(!m)return;
+  if(typeof requireVerified==="function"&&!requireVerified("postar tradução ou patch"))return;
+  submitTrans55(m,readTrans55("trans55"));
+ }
+});
+window.downloadTrans55=downloadTrans55;
+window.approveTrans55=approveTrans55;
+window.rejectTrans55=rejectTrans55;
+if(typeof goOfficialDownload==="function"){
+ var _goDl55=goOfficialDownload;
+ goOfficialDownload=function(){
+  if(selectedTrans55&&selectedTrans55.link){
+   var url=selectedTrans55.link;selectedTrans55=null;
+   if(typeof closeDownload==="function")closeDownload();
+   if(typeof toast==="function")toast("Abrindo a tradução/patch separada.");
+   window.open(url,"_blank");return}
+  return _goDl55.apply(this,arguments)};
+}
+/* nova versão: requisitos quando mudar */
+if(typeof submitVersion50==="function"){
+ var _submitVersion55=submitVersion50;
+ submitVersion50=function(){
+  var input=document.querySelector("#verForm50 [data-version-req-input55]");
+  var req=input?input.value.trim():"";
+  var r=_submitVersion55.apply(this,arguments);
+  if(r!==false&&req&&window.versoes50&&typeof MODS!=="undefined"&&MODS[cur]){
+   var list=window.versoes50.atts(MODS[cur]);
+   var pending=list.filter(function(a){return a.state==="pending"}).pop();
+   if(pending)pending.requirements=req;
+  }
+  simplifyVersions55(document);return r};
+}
+/* ---------- postar mod ---------- */
+function injectPostarExtras55(){
+ var form=document.querySelector("#enviar .panel");if(!form)return false;
+ if(!document.getElementById("postReq55")){
+  var sec=document.createElement("section");sec.id="postReq55";
+  sec.innerHTML=reqFieldsHTML55("post55",{base:(document.getElementById("envReq")||{}).value||""});
+  var desc=document.getElementById("envDesc");
+  var anchor=desc?desc.previousElementSibling:null;
+  if(anchor&&anchor.parentNode===form)form.insertBefore(sec,anchor);
+  else form.appendChild(sec);
+  var base=document.getElementById("post55ReqBase"),old=document.getElementById("envReq");
+  if(base&&old)base.addEventListener("input",function(){old.value=base.value});
+ }
+ if(!document.getElementById("postTrans55")){
+  var tsec=document.createElement("section");tsec.id="postTrans55";tsec.className="ver50";
+  tsec.style.margin="14px 0";
+  tsec.innerHTML='<h3>Traduções e patches</h3><p class="trans55Sub">Opcional. Arquivo separado do mod principal.</p>'
+   +'<div class="trans55Form open">'+transFormHTML55("postTrans55",null)+'</div>';
+  var actions=form.querySelector(".actions");
+  if(actions)form.insertBefore(tsec,actions);else form.appendChild(tsec);
+ }
+ simplifyVersions55(form);
+ return true;
+}
+if(typeof submitMod==="function"){
+ var _submitMod55=submitMod;
+ submitMod=function(){
+  injectPostarExtras55();
+  var req=readReq55("post55");
+  var isRep=document.getElementById("envRep")&&document.getElementById("envRep").classList.contains("on");
+  if(isRep&&!req.base){
+   if(typeof toast==="function")toast("Replacer precisa do mod base nos Requisitos.");
+   return false}
+  var old=document.getElementById("envReq");if(old)old.value=req.base;
+  var trans=readTrans55("postTrans55");
+  var hasTrans=!!(trans.language||trans.link||trans.proof);
+  if(hasTrans){var err=validateTrans55(trans);
+   if(err){if(typeof toast==="function")toast("Tradução/patch: "+err);return false}}
+  var before=(typeof ADM!=="undefined"?ADM.pending.slice():[]);
+  var r=_submitMod55.apply(this,arguments);
+  if(typeof ADM!=="undefined"){
+   var item=ADM.pending.filter(function(x){return before.indexOf(x)<0})[0];
+   if(item){item.requisitos55=req;item.req=req.base;
+    if(hasTrans)item.traducoes55=[trans];
+    if(item.anexos50)item.anexos50.forEach(function(a){
+     var inputs=document.querySelectorAll("#postAtt50 [data-version-req-input55]");
+     var input=inputs[item.anexos50.indexOf(a)];
+     if(input&&input.value.trim())a.requirements=input.value.trim();
+    });
+   }
+  }
+  return r};
+}
+/* ---------- admin ---------- */
+function injectAdminExtras55(){
+ var sec=document.getElementById("admSec-mods");if(!sec||!panel55())return false;
+ var old=document.getElementById("admTrans55");if(old)old.remove();
+ var pend=[];
+ Object.keys(TRANS55).forEach(function(k){(TRANS55[k]||[]).forEach(function(t){
+  if(t.state==="pending")pend.push({m:modByKey55(k),t:t})})});
+ var panel=document.createElement("div");panel.className="panel";panel.id="admTrans55";
+ panel.innerHTML='<div class="admPanelHead"><h3>Traduções e patches aguardando conferência</h3>'
+  +'<span class="count">'+pend.length+'</span></div>'
+  +(pend.length?pend.map(function(x){
+    return '<p class="trans55Sub"><b style="color:#fff">'+esc55b(x.m?x.m.n:"mod")+'</b></p>'
+     +transItemHTML55(x.t,x.m,true)}).join("")
+   :'<p class="admEmpty">Nenhuma tradução/patch pendente.</p>');
+ sec.insertBefore(panel,sec.firstChild);
+ (typeof MODS!=="undefined"?MODS:[]).forEach(function(m,i){
+  var edit=document.getElementById("admEdit-"+i);if(!edit)return;
+  if(!edit.querySelector("[data-adm-req55]")){
+   var rdiv=document.createElement("div");rdiv.setAttribute("data-adm-req55","1");
+   rdiv.innerHTML=reqFieldsHTML55("adm55-"+i+"-",requirementsOf55(m));
+   edit.appendChild(rdiv);
+  }
+  if(!edit.querySelector("[data-adm-trans55]")){
+   var tdiv=document.createElement("div");tdiv.setAttribute("data-adm-trans55","1");
+   tdiv.className="admAtt50";
+   var list=transList55(m);
+   tdiv.innerHTML='<h3>Traduções e patches</h3><div class="trans55List">'
+    +(list.length?list.map(function(t){return transItemHTML55(t,m,true)}).join("")
+     :'<p class="trans55Sub">Nenhuma ainda.</p>')+'</div>'
+    +'<div class="trans55Form open"><h3>Adicionar tradução ou patch</h3>'
+    +transFormHTML55("admTrans55-"+i+"-",m)
+    +'<div class="attActions50"><button class="verBtn50" type="button" onclick="adminAddTrans55('+i+')">Adicionar aprovado</button></div></div>';
+   edit.appendChild(tdiv);
+  }
+ });
+ simplifyVersions55(sec);
+ return true;
+}
+window.adminAddTrans55=function(i){
+ var m=typeof MODS!=="undefined"?MODS[i]:null;if(!m||!panel55())return false;
+ var data=readTrans55("admTrans55-"+i+"-");data.state="approved";
+ var t=submitTrans55(m,data);
+ if(t)injectAdminExtras55();
+ return !!t};
+if(typeof admSaveMod==="function"){
+ var _admSave55=admSaveMod;
+ admSaveMod=function(i){
+  var req=document.querySelector("#admEdit-"+i+" [data-adm-req55]")?readReq55("adm55-"+i+"-"):null;
+  var r=_admSave55.apply(this,arguments);
+  if(req&&typeof MODS!=="undefined"&&MODS[i])saveRequirements55(MODS[i],req);
+  injectAdminExtras55();return r};
+}
+if(typeof admApprove==="function"){
+ var _admApprove55=admApprove;
+ admApprove=function(i){
+  var item=typeof ADM!=="undefined"?ADM.pending[i]:null;
+  if(item&&item.kind55==="traducao")return approveTrans55(item.transId55);
+  var r=_admApprove55.apply(this,arguments);
+  var m=typeof ADM!=="undefined"&&ADM.decided&&ADM.decided[0]?ADM.decided[0].modRef:null;
+  if(item&&m){
+   if(item.requisitos55)saveRequirements55(m,item.requisitos55);
+   if(item.traducoes55)item.traducoes55.forEach(function(data){submitTrans55(m,data)});
+  }
+  return r};
+}
+if(typeof admReject==="function"){
+ var _admReject55=admReject;
+ admReject=function(i){
+  var item=typeof ADM!=="undefined"?ADM.pending[i]:null;
+  if(item&&item.kind55==="traducao")return rejectTrans55(item.transId55);
+  return _admReject55.apply(this,arguments)};
+}
+/* ---------- perfil ---------- */
+function renderProfileExtras55(){
+ var prof=document.getElementById("perfil");if(!prof)return false;
+ simplifyVersions55(prof);
+ prof.querySelectorAll(".myMod50").forEach(function(card){
+  if(card.querySelector("[data-my-trans55]"))return;
+  var btn=card.querySelector("button[onclick*='myAddVersion50']");
+  var match=btn?(btn.getAttribute("onclick")||"").match(/myAddVersion50\((\d+)\)/):null;
+  if(!match)return;
+  var b=document.createElement("button");b.className="verGhost50";
+  b.setAttribute("data-my-trans55",match[1]);b.textContent="Tradução / patch";
+  b.onclick=function(){openMod(Number(match[1]));
+   setTimeout(function(){var f=document.getElementById("transForm55");
+    if(f){f.classList.add("open");f.scrollIntoView({behavior:"smooth",block:"center"})}},80)};
+  var actions=card.querySelector(".attActions50");if(actions)actions.appendChild(b);
+ });
+ var box=document.getElementById("minhasTrans55");
+ if(!box){box=document.createElement("section");box.id="minhasTrans55";box.className="ver50";prof.appendChild(box)}
+ var mine=[];
+ Object.keys(TRANS55).forEach(function(k){(TRANS55[k]||[]).forEach(function(t){
+  if(t.by===(typeof ME!=="undefined"?ME:""))mine.push({m:modByKey55(k),t:t})})});
+ box.innerHTML='<h3>Minhas traduções e patches</h3>'
+  +'<div class="trans55List">'+(mine.length?mine.map(function(x){
+    return '<p class="trans55Sub"><b style="color:#fff">'+esc55b(x.m?x.m.n:"mod")+'</b></p>'
+     +transItemHTML55(x.t,x.m,false)}).join("")
+   :'<p class="trans55Sub">Nenhuma ainda. Abre um mod e toca em Traduções e patches.</p>')+'</div>';
+ return true;
+}
+if(typeof renderAdmin==="function"){
+ var _renderAdmin55=renderAdmin;
+ renderAdmin=function(){var r=_renderAdmin55.apply(this,arguments);injectAdminExtras55();return r};
+}
+if(typeof openMod==="function"){
+ var _openMod55=openMod;
+ openMod=function(i){var r=_openMod55.apply(this,arguments);renderDetailExtras55();return r};
+}
+if(typeof go==="function"){
+ var _goExtras55=go;
+ go=function(id){
+  var r=_goExtras55.apply(this,arguments);
+  if(id==="detalhe")renderDetailExtras55();
+  if(id==="enviar")injectPostarExtras55();
+  if(id==="perfil")renderProfileExtras55();
+  if(id==="admin")injectAdminExtras55();
+  return r};
+}
+window.extras55={requirementsOf:requirementsOf55,saveRequirements:saveRequirements55,
+ requirementsHTML:requirementsHTML55,validateTrans:validateTrans55,submitTrans:submitTrans55,
+ approveTrans:approveTrans55,rejectTrans:rejectTrans55,downloadTrans:downloadTrans55,
+ transList:transList55,translationsHTML:translationsHTML55,simplifyVersions:simplifyVersions55,
+ renderDetail:renderDetailExtras55,renderProfile:renderProfileExtras55,
+ injectPostar:injectPostarExtras55,injectAdmin:injectAdminExtras55};
+injectPostarExtras55();renderDetailExtras55();renderProfileExtras55();simplifyVersions55(document);
+setInterval(function(){simplifyVersions55(document)},4000);
+})();
+</script>
 
 </body></html>
