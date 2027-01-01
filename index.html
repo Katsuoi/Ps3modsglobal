@@ -1209,6 +1209,7 @@ body[data-accent="azul"]{--accent:#4fa8d9;--accent2:#a6d8f2;--gold:#4fa8d9;--gol
   <button class="admTab" data-sec="pessoas" onclick="admTab('pessoas',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.6-3.4 3.2-5 6.5-5s5.9 1.6 6.5 5"/><path d="M16 5.6a3.5 3.5 0 0 1 0 5.8M18.5 15.4c1.7.7 2.7 2.2 3 4.6"/></svg>Pessoas</button>
   <button class="admTab" data-sec="mensagens" onclick="admTab('mensagens',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z"/><path d="M8.5 11h7M8.5 14.5h4"/></svg>Mensagens <span class="admBadge" id="admBadgeMsgs">–</span></button>
   <button class="admTab" data-sec="comunidade" onclick="admTab('comunidade',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M7 5H4a3 3 0 0 0 3.4 3M17 5h3a3 3 0 0 1-3.4 3M12 14v3M8.5 20h7M12 17v3"/></svg>Comunidade <span class="admBadge" id="admBadgeCom">–</span></button>
+  <button class="admTab" data-sec="bot" onclick="admTab('bot',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 8V4M8.5 13h.01M15.5 13h.01M9.5 16.5h5"/></svg>Bot <span class="admBadge" id="admBadgeBot">–</span></button>
   <button class="admTab" data-sec="site" onclick="admTab('site',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>Site</button>
  </div>
 
@@ -1220,14 +1221,16 @@ body[data-accent="azul"]{--accent:#4fa8d9;--accent2:#a6d8f2;--gold:#4fa8d9;--gol
    <button class="admStat" onclick="admGo('pessoas')"><span class="lab">Membros</span><b id="admStMembers">–</b></button>
    <button class="admStat alert" onclick="admGo('mensagens')"><span class="lab">Denúncias abertas</span><b id="admStReports">–</b></button>
    <button class="admStat alert" onclick="admGo('mensagens')"><span class="lab">Mensagens não lidas</span><b id="admStMsgs">–</b></button>
+   <button class="admStat" onclick="admGo('bot')"><span class="lab">Status do bot</span><b id="admStBotStatus" style="font-size:19px">–</b></button>
+   <button class="admStat" onclick="admGo('bot')"><span class="lab">Fila de conversão</span><b id="admStBotQueue">–</b></button>
    <button class="admStat" onclick="admGo('comunidade')"><span class="lab">Prêmios entregues</span><b id="admStPrizes">–</b></button>
   </div>
   <div class="panel"><div class="admPanelHead"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></span><h3>Precisa de ação</h3></div>
    <div id="admTodo"></div>
   </div>
   <div class="panel"><div class="admPanelHead"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.2 8.4-7 10-3.8-1.6-7-5-7-10V6Z"/><path d="m9 12 2 2 4-4"/></svg></span><h3>Quem pode o quê</h3></div>
-   <div class="admLine"><span class="admTodoIc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.2 8.4-7 10-3.8-1.6-7-5-7-10V6Z"/><path d="m9 12 2 2 4-4"/></svg></span><span class="admLineMain"><span class="admLineName">Admin</span><span class="admLineSub">Controla tudo · Mods Infinitos · banir</span></span></div>
-   <div class="admLine"><span class="admTodoIc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></span><span class="admLineMain"><span class="admLineName">Moderador</span><span class="admLineSub">Aprova mods · confirma teste · denúncias</span></span></div>
+   <div class="admLine"><span class="admTodoIc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.2 8.4-7 10-3.8-1.6-7-5-7-10V6Z"/><path d="m9 12 2 2 4-4"/></svg></span><span class="admLineMain"><span class="admLineName">Admin</span><span class="admLineSub">Controla tudo · bot · Mods Infinitos · banir</span></span></div>
+   <div class="admLine"><span class="admTodoIc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></span><span class="admLineMain"><span class="admLineName">Moderador</span><span class="admLineSub">Vê fila do bot · aprova mods · denúncias</span></span></div>
    <div class="admLine"><span class="admTodoIc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.6-3.4 3.2-5 6.5-5s5.9 1.6 6.5 5"/><path d="M16 5.6a3.5 3.5 0 0 1 0 5.8M18.5 15.4c1.7.7 2.7 2.2 3 4.6"/></svg></span><span class="admLineMain"><span class="admLineName">Membro</span><span class="admLineSub">Envia, testa e curte mods</span></span></div>
   </div>
  </div>
@@ -1296,6 +1299,43 @@ body[data-accent="azul"]{--accent:#4fa8d9;--accent2:#a6d8f2;--gold:#4fa8d9;--gol
   </div>
  </div>
 
+
+ <!-- BOT -->
+ <div class="admSec" id="admSec-bot">
+  <div class="panel"><div class="admPanelHead"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 8V4M8.5 13h.01M15.5 13h.01M9.5 16.5h5"/></svg></span><h3>Bot de conversão</h3><span class="count" id="admBotStatusNow">–</span></div>
+   <p class="admSub" id="admBotRoleNote">Controle do bot na mesma conta do site.</p>
+   <div class="admBotStats">
+    <div><b id="admBotQueueCount">–</b><span>na fila</span></div>
+    <div><b id="admBotActiveCount">–</b><span>simultâneas</span></div>
+    <div><b id="admBotMonthCount">–</b><span>no mês</span></div>
+    <div><b>Teste</b><span>simulação</span></div>
+   </div>
+   <div class="admActionBar plain"><button class="admAct gold" id="admBotPauseBtn" onclick="admBotPauseToggle()">Pausar conversões</button></div>
+  </div>
+  <div class="panel"><div class="admPanelHead"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><h3>Fila de conversões</h3><span class="count" id="admCntBotQueue">–</span></div>
+   <div id="admBotQueue"></div>
+  </div>
+  <div class="panel"><div class="admPanelHead"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></span><h3>Histórico recente</h3><span class="count" id="admCntBotHistory">–</span></div>
+   <div id="admBotHistory"></div>
+  </div>
+  <div class="panel"><div class="admPanelHead"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></span><h3>Configurações do bot</h3></div>
+   <div class="admFieldRow"><label for="admBotStatusText">Texto de status público</label><input class="admInput" id="admBotStatusText" type="text" maxlength="80" placeholder="Ex.: Conversão aberta"></div>
+   <div class="admFieldRow"><label for="admBotSelectorName">Nome do seletor PS3 / Xbox 360</label><input class="admInput" id="admBotSelectorName" type="text" maxlength="40" placeholder="Ex.: Plataforma"></div>
+   <div class="admToggle"><span>Mostrar plano na aba<small>Plano semanal da conta única.</small></span><button class="switch on" id="admBotShowPlan" aria-label="Mostrar plano" onclick="admBotToggleSetting(this)"></button></div>
+   <div class="admToggle"><span>Mostrar tickets na aba<small>Saldo da mesma conta.</small></span><button class="switch on" id="admBotShowTickets" aria-label="Mostrar tickets" onclick="admBotToggleSetting(this)"></button></div>
+   <div class="admToggle"><span>Mostrar fila na aba<small>Só a posição do próprio pedido, sem número interno.</small></span><button class="switch on" id="admBotShowQueue" aria-label="Mostrar fila" onclick="admBotToggleSetting(this)"></button></div>
+   <div class="admFieldRow"><div class="admTwo">
+    <div><label for="admBotWeeklyLimit">Limite semanal</label><input class="admInput" id="admBotWeeklyLimit" type="number" min="1" max="100" value="10"></div>
+    <div><label for="admBotSimultaneous">Simultâneas (interno)</label><input class="admInput" id="admBotSimultaneous" type="number" min="1" max="100" value="20"></div>
+   </div></div>
+   <div class="admFieldRow"><label for="admBotMonthlyCap">Teto mensal (interno, só painel)</label><input class="admInput" id="admBotMonthlyCap" type="number" min="1" max="100000" value="900"></div>
+   <div class="admActionBar plain"><button class="admAct gold" id="admBotSaveSettings" onclick="admBotSaveSettings()">Salvar configurações do bot</button></div>
+  </div>
+  <div class="panel"><div class="admPanelHead"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h13v18H6Z"/><path d="M9 8h7M9 12h7M9 16h4"/></svg></span><h3>Registro do painel</h3></div>
+   <div class="admAudit" id="admBotAudit">Nenhuma ação registrada ainda.</div>
+  </div>
+ </div>
+
  <!-- SITE -->
  <div class="admSec" id="admSec-site">
   <div class="panel"><div class="admPanelHead"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg></span><h3>Categorias</h3></div>
@@ -1308,8 +1348,7 @@ body[data-accent="azul"]{--accent:#4fa8d9;--accent2:#a6d8f2;--gold:#4fa8d9;--gol
    <div class="admToggle"><span>Anúncio no download<small>Só nessa tela. Nunca em notificação.</small></span><button class="switch on" id="admDlAd" aria-label="Anúncio no download" onclick="admToggle(this)"></button></div>
   </div>
   <div class="panel"><div class="admPanelHead"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 8V4M8.5 13h.01M15.5 13h.01M9.5 16.5h5"/></svg></span><h3>Aba do bot</h3></div>
-   <p class="admSub">Conversão dentro da mesma conta, como aba do site.</p>
-   <div class="admFieldRow"><label for="admBotStatus">Texto de status</label><input class="admInput" id="admBotStatus" type="text" placeholder="Ex.: conversão aberta"></div>
+   <button class="admMenuRow" onclick="admGo('bot')"><span class="ic">🤖</span><span class="tx">Controlar o bot<small>Status, fila, limites e configurações</small></span><span class="admChev">›</span></button>
   </div>
   <div class="panel"><div class="admPanelHead"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 14-5v12L3 13Z"/><path d="M7 13v5a2 2 0 0 0 4 0v-3.5"/></svg></span><h3>Aviso no topo</h3></div>
    <div class="admFieldRow"><textarea class="admInput" id="admNotice" rows="2" placeholder="Ex.: Manutenção hoje à noite." style="width:100%;box-sizing:border-box;font-family:inherit;resize:vertical"></textarea></div>
@@ -5309,4 +5348,723 @@ logoutSite=function(){
  renderAccountBox();jmgRenderBot();jmgRenderConfig();
 })();
 </script>
+<style>
+/* v32: Painel Admin controla o bot, mesmo padrão profissional */
+#admin .admTabs{overflow-x:auto;scrollbar-width:none}
+#admin .admTabs::-webkit-scrollbar{display:none}
+#admin .admTab{white-space:nowrap}
+.botPublicStatus{display:flex;align-items:center;gap:9px;margin:14px 0 0;padding:12px 14px;border:1px solid var(--goldline);border-radius:15px;background:#d9a94f12;color:var(--text);font-size:13.5px;line-height:1.45}
+.botPublicStatus .dot{width:10px;height:10px;flex:none;border-radius:50%;background:#3ecf6e;box-shadow:0 0 0 4px #3ecf6e22}
+.botPublicStatus.fila .dot{background:#f0c75e;box-shadow:0 0 0 4px #f0c75e22}
+.botPublicStatus.pausado .dot{background:#ff6b6b;box-shadow:0 0 0 4px #ff6b6b22}
+.botPublicStatus small{display:block;color:var(--muted);font-size:12px}
+.botSelectorLabel{margin:16px 0 8px;color:var(--muted);font-size:12px;font-weight:850;letter-spacing:.04em;text-transform:uppercase}
+.admBotStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:0 16px 14px}
+.admBotStats div{background:#ffffff07;border:1px solid var(--line);border-radius:15px;padding:12px 6px;text-align:center;min-width:0}
+.admBotStats b{display:block;font-size:19px;color:var(--gold2);line-height:1.1}
+.admBotStats span{display:block;margin-top:4px;color:var(--muted);font-size:9.5px;font-weight:850;letter-spacing:.06em;text-transform:uppercase}
+.admBotQueueActions{padding-left:16px;flex-wrap:wrap}
+.admBotQueueActions .admAct{flex:1 1 22%}
+.admAudit{padding:0 16px 14px;color:var(--muted);font-size:12.5px;line-height:1.6}
+.admAudit b{color:var(--text)}
+.botSheetBox .admMenuRow{cursor:default}
+.botSheetBox .admMenuRow button{cursor:pointer}
+@media(max-width:520px){.admBotStats{grid-template-columns:repeat(2,minmax(0,1fr))}.admBotQueueActions .admAct{flex-basis:42%}}
+</style>
+<script>
+/* ================= v32: Painel Admin controla o bot =================
+   Conta única site+bot. No site de teste, as ações do painel são
+   simulação registrada no estado de teste; executar no bot real
+   depende da API do lado do Katsuo. Números internos de teto só
+   aparecem no painel, nunca na aba pública do bot. */
+var BOT32_KEY="jmg-v32-bot-admin";
+var _panelRole32="membro";
+function bot32Default(){
+ return {paused:false,statusText:"Conversão aberta",selectorName:"Plataforma",
+  showPlan:true,showTickets:true,showQueue:true,weeklyLimit:10,
+  simultaneous:20,monthlyCap:900,queue:[],history:[],audit:[],
+  banned:{},verificationRevoked:{},ticketLog:[]};
+}
+function bot32Clean(raw){
+ var d=bot32Default(),x=(raw&&typeof raw==="object"&&!Array.isArray(raw))?raw:{};
+ d.paused=x.paused===true;
+ d.statusText=String(x.statusText||d.statusText).slice(0,80);
+ d.selectorName=String(x.selectorName||d.selectorName).slice(0,40);
+ d.showPlan=x.showPlan!==false;d.showTickets=x.showTickets!==false;d.showQueue=x.showQueue!==false;
+ d.weeklyLimit=Math.max(1,Math.min(100,parseInt(x.weeklyLimit,10)||10));
+ d.simultaneous=Math.max(1,Math.min(100,parseInt(x.simultaneous,10)||20));
+ d.monthlyCap=Math.max(1,Math.min(100000,parseInt(x.monthlyCap,10)||900));
+ ["queue","history","audit","ticketLog"].forEach(function(k){
+  d[k]=Array.isArray(x[k])?x[k].filter(function(v){return v&&typeof v==="object"}).slice(0,120):[]});
+ ["banned","verificationRevoked"].forEach(function(k){
+  d[k]=(x[k]&&typeof x[k]==="object"&&!Array.isArray(x[k]))?x[k]:{}});
+ return d;
+}
+var BOT32=bot32Default();
+try{var _bot32Raw=localStorage.getItem(BOT32_KEY);if(_bot32Raw)BOT32=bot32Clean(JSON.parse(_bot32Raw))}catch(e){}
+function bot32Save(){
+ try{localStorage.setItem(BOT32_KEY,JSON.stringify(BOT32))}catch(e){}
+ if(typeof S!=="undefined")S.botAdmin=JSON.parse(JSON.stringify(BOT32));
+ if(typeof jmgSaveSoon==="function")jmgSaveSoon();
+}
+function bot32Audit(kind,text){
+ BOT32.audit.unshift({at:Date.now(),kind:kind,text:String(text||"").slice(0,240),by:ME});
+ BOT32.audit=BOT32.audit.slice(0,80);
+}
+function panelRole32(){
+ if(typeof isLogged==="function"&&!isLogged())return "membro";
+ if(isAdmin)return "admin";
+ return _panelRole32==="moderador"?"moderador":"membro";
+}
+function isPanel32(){var r=panelRole32();return r==="admin"||r==="moderador"}
+function admAdminGuard(){
+ if(panelRole32()==="admin")return true;
+ toast(panelRole32()==="moderador"
+  ?"Moderador só vê a fila/status e resolve mensagens e denúncias. Isso aqui é só admin."
+  :"Painel Admin é só pra conta de admin ou moderador. Membro comum não acessa.");
+ return false;
+}
+/* painel: admin e moderador entram; ações sensíveis chamam admAdminGuard */
+admGuard=function(){
+ if(isPanel32())return true;
+ toast("Painel Admin é só pra conta de admin ou moderador. Membro comum não acessa.");
+ go("perfil");return false;
+};
+var _go32=go;
+go=function(id){
+ if(id==="admin"&&!isPanel32()){
+  toast("Painel Admin é só pra conta de admin ou moderador. Membro comum não acessa.");
+  _go32("perfil");return;
+ }
+ if(id==="admin"&&panelRole32()==="moderador"){
+  var was=isAdmin;isAdmin=true;
+  try{_go32(id)}finally{isAdmin=was}
+ }else _go32(id);
+ if(id==="admin")renderAdmin();
+ if(id==="bot")jmgRenderBot();
+};
+function setAccountRole32(role,btn){
+ if(role!=="admin"&&role!=="moderador")role="membro";
+ if(role!=="membro"&&(typeof isLogged!=="function"||!isLogged())){
+  toast("Modo "+role+" de teste exige conta logada. No oficial, cargo vem da conta verificada.");
+  role="membro";
+ }
+ _panelRole32=role;
+ var wasAdmin=isAdmin;
+ isAdmin=(role==="admin");
+ var me=(typeof memberOf==="function")?memberOf(ME):null;
+ if(me)me.role=role;
+ var tag=$("adminTag"),row=$("adminMenuRow");
+ if(tag){tag.style.display=role==="membro"?"none":"";tag.textContent=role==="admin"?"ADMIN":"MOD"}
+ if(row)row.style.display=role==="membro"?"none":"";
+ document.querySelectorAll("#cfgAccountSeg button").forEach(function(b){
+  b.classList.toggle("on",b.dataset.role32===role)});
+ if(typeof renderWaitAdmin==="function")renderWaitAdmin();
+ if(role==="membro"){
+  if(typeof closeMemberSheet==="function")closeMemberSheet();
+  var adm=$("admin");if(adm&&adm.classList&&adm.classList.contains("active"))_go32("perfil");
+ }
+ if(role!=="membro")
+  toast("⚠ SIMULAÇÃO de "+role+" (só no site de teste). No oficial, cargo vem da conta verificada.");
+ else if(wasAdmin||btn)toast("Conta de membro comum.");
+ bot32RenderAll();
+ return role;
+}
+var _setAccount32=setAccount;
+setAccount=function(admin,btn){
+ return setAccountRole32(admin?"admin":"membro",btn);
+};
+/* ---------- fila de conversões ---------- */
+function bot32OrderId(o){
+ return o.id||("conv-"+(o.at||0)+"-"+String(o.who||ME)+"-"+String(o.link||o.mod||"").slice(0,80));
+}
+function bot32SyncOrders(){
+ if(typeof S==="undefined")return;
+ S.botOrders=Array.isArray(S.botOrders)?S.botOrders:[];
+ var known={};
+ BOT32.queue.concat(BOT32.history).forEach(function(o){
+  known[bot32OrderId(o)]=1;
+  known[(o.who||ME)+"|"+(o.link||o.mod||"")+"|"+(o.at||0)]=1;
+ });
+ S.botOrders.forEach(function(o){
+  var item={id:o.id||bot32OrderId({at:o.at,who:ME,link:o.link}),who:ME,
+   plat:o.plat||S.botPlat||"PS3",mod:o.mod||o.link||"Mod de PC",link:o.link||"",
+   status:o.status||"aguardando",priority:!!o.priority,at:o.at||Date.now()};
+  if(item.status==="pedido registrado")item.status="aguardando";
+  if(!known[item.id]&&!known[item.who+"|"+item.link+"|"+item.at]
+   &&["aguardando","convertendo"].indexOf(item.status)>=0){
+   BOT32.queue.push(item);known[item.id]=1;
+  }
+ });
+ bot32SortQueue();
+}
+function bot32SortQueue(){
+ BOT32.queue.sort(function(a,b){
+  if(!!b.priority!==!!a.priority)return b.priority?1:-1;
+  return (a.at||0)-(b.at||0);
+ });
+}
+function bot32Active(){bot32SyncOrders();return BOT32.queue.filter(function(o){return o.status==="convertendo"}).length}
+function bot32MonthUsed(){
+ var now=new Date(),mk=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0");
+ return BOT32.history.filter(function(o){
+  if(o.status!=="concluída"&&o.status!=="concluida")return false;
+  var d=new Date(o.finishedAt||o.at||0);
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")===mk;
+ }).length;
+}
+function bot32Status(){
+ bot32SyncOrders();
+ if(BOT32.paused)return "pausado";
+ if(BOT32.queue.length)return "fila";
+ return "online";
+}
+function bot32StatusLabel(){
+ var s=bot32Status();
+ return s==="pausado"?"Pausado":s==="fila"?"Com fila":"Online";
+}
+function bot32Member(name){
+ var m=(typeof memberOf==="function")?memberOf(name):null;
+ if(!m&&typeof ADM!=="undefined"){
+  m={name:name,role:"membro",tester:false,badges:0,tickets:0,sent:0,tests:0,
+     infinite:false,status:"ativo"};
+  ADM.members.push(m);
+ }
+ if(m){
+  if(m.plan==null)m.plan=BOT32.weeklyLimit+" mods/semana";
+  if(m.weekUsed==null)m.weekUsed=0;
+  if(m.verified==null)m.verified=(name===ME&&typeof isVerified==="function")?isVerified():false;
+  if(m.verificationState==null)m.verificationState=m.verified?"verificada":"nao_verificada";
+ }
+ return m;
+}
+function bot32SyncMemberMirror(){
+ if(typeof ADM==="undefined")return;
+ ADM.members.forEach(function(m){bot32Member(m.name)});
+ var me=bot32Member(ME);
+ if(me&&typeof isVerified==="function"&&!BOT32.verificationRevoked[ME]){
+  me.verified=isVerified();
+  me.verificationState=me.verified?"verificada":
+   ((S.account&&S.account.verificationState)||"nao_verificada");
+ }
+ if(me&&BOT32.banned[ME])me.status="banido";
+}
+function bot32QueueRow(o,idx){
+ var can=panelRole32()==="admin";
+ var status=o.status==="convertendo"?"CONVERTENDO":"AGUARDANDO";
+ var actions="";
+ if(can){
+  actions='<div class="admActionBar admBotQueueActions">'
+   +'<button class="admAct purple" onclick="admBotPrioritize(\''+esc(o.id)+'\')">'+(o.priority?"★ Prioritário":"Priorizar")+'</button>'
+   +(o.status==="aguardando"
+     ?'<button class="admAct ok" onclick="admBotStart(\''+esc(o.id)+'\')">Iniciar</button>'
+     :'<button class="admAct ok" onclick="admBotFinish(\''+esc(o.id)+'\',true)">Concluir</button>'
+      +'<button class="admAct no" onclick="admBotFinish(\''+esc(o.id)+'\',false)">Erro</button>')
+   +'<button class="admAct no" onclick="admBotCancel(\''+esc(o.id)+'\')">Cancelar</button></div>';
+ }
+ return '<div><div class="admLine"><span class="admAvatar dark">'+esc(String(o.who||"?").charAt(0).toUpperCase())+'</span>'
+  +'<span class="admLineMain"><span class="admLineName"><span class="nm">'+esc(o.mod||o.link||"Mod de PC")+'</span>'
+  +'<span class="tag '+(o.status==="convertendo"?"gold":"purple")+'">'+status+'</span>'
+  +(o.priority?'<span class="tag gold">PRIORIDADE</span>':"")+'</span>'
+  +'<span class="admLineSub wrap">'+esc(o.who)+' · '+esc(o.plat||"PS3")
+  +(o.link&&o.mod!==o.link?" · "+esc(o.link):"")+'</span></span>'
+  +'<span class="admChev">#'+(idx+1)+'</span></div>'+actions+'</div>';
+}
+function bot32HistoryRow(o){
+ var can=panelRole32()==="admin";
+ var ok=o.status==="concluída"||o.status==="concluida";
+ var label=ok?"CONCLUÍDA":o.status==="cancelada"?"CANCELADA":"ERRO";
+ return '<div><div class="admLine"><span class="admAvatar dark">'+esc(String(o.who||"?").charAt(0).toUpperCase())+'</span>'
+  +'<span class="admLineMain"><span class="admLineName"><span class="nm">'+esc(o.mod||o.link||"Mod de PC")+'</span>'
+  +'<span class="tag '+(ok?"green":"red")+'">'+label+'</span></span>'
+  +'<span class="admLineSub wrap">'+esc(o.who)+' · '+esc(o.plat||"PS3")
+  +(o.reason?" · motivo: "+esc(o.reason):"")+'</span></span></div>'
+  +(can&&!ok?'<div class="admActionBar admBotQueueActions"><button class="admAct purple" onclick="admBotReopen(\''+esc(o.id)+'\')">Reabrir na fila</button></div>':"")
+  +'</div>';
+}
+function renderBotAdmin(){
+ var sec=$("admSec-bot");if(!sec)return;
+ bot32SyncOrders();bot32SyncMemberMirror();
+ var role=panelRole32(),can=role==="admin";
+ var status=bot32Status(),active=bot32Active(),used=bot32MonthUsed();
+ var setVal=function(id,v){var e=$(id);if(e)e.textContent=v};
+ setVal("admBotStatusNow",bot32StatusLabel());
+ setVal("admBotQueueCount",BOT32.queue.length);
+ setVal("admBotActiveCount",active+" / "+BOT32.simultaneous);
+ setVal("admBotMonthCount",used+" / "+BOT32.monthlyCap);
+ setVal("admCntBotQueue",BOT32.queue.length);
+ setVal("admCntBotHistory",BOT32.history.length);
+ var badge=$("admBadgeBot");if(badge)badge.textContent=BOT32.queue.length;
+ var pauseBtn=$("admBotPauseBtn");
+ if(pauseBtn){
+  pauseBtn.textContent=BOT32.paused?"Retomar conversões":"Pausar conversões";
+  pauseBtn.disabled=!can;
+  pauseBtn.style.opacity=can?"":"0.55";
+ }
+ var roleNote=$("admBotRoleNote");
+ if(roleNote)roleNote.textContent=can
+  ?"Controle do bot na mesma conta do site. Ações aqui ficam registradas neste teste."
+  :"Você está como moderador: dá pra ver status e fila. Pausar, mudar limite, ticket, verificação e banimento são só do admin.";
+ var q=$("admBotQueue");
+ if(q)q.innerHTML=BOT32.queue.length?BOT32.queue.map(bot32QueueRow).join("")
+  :'<p class="admEmpty">Fila vazia. Quando alguém enviar um mod pra converter, o pedido aparece aqui.</p>';
+ var h=$("admBotHistory");
+ if(h)h.innerHTML=BOT32.history.length?BOT32.history.slice(0,30).map(bot32HistoryRow).join("")
+  :'<p class="admEmpty">Nenhuma conversão concluída, cancelada ou com erro ainda.</p>';
+ var fields={admBotStatusText:BOT32.statusText,admBotSelectorName:BOT32.selectorName,
+  admBotWeeklyLimit:BOT32.weeklyLimit,admBotSimultaneous:BOT32.simultaneous,
+  admBotMonthlyCap:BOT32.monthlyCap};
+ Object.keys(fields).forEach(function(id){
+  var e=$(id);if(e&&document.activeElement!==e)e.value=fields[id];
+  if(e)e.disabled=!can;
+ });
+ [["admBotShowPlan",BOT32.showPlan],["admBotShowTickets",BOT32.showTickets],
+  ["admBotShowQueue",BOT32.showQueue]].forEach(function(pair){
+   var e=$(pair[0]);if(e){e.classList.toggle("on",!!pair[1]);e.disabled=!can;e.style.opacity=can?"":"0.55"}
+  });
+ var save=$("admBotSaveSettings");
+ if(save){save.disabled=!can;save.style.opacity=can?"":"0.55"}
+ var audit=$("admBotAudit");
+ if(audit)audit.innerHTML=BOT32.audit.length?BOT32.audit.slice(0,12).map(function(a){
+   return '<div><b>'+esc(a.kind)+'</b> · '+esc(a.text)+'</div>'}).join("")
+  :"Nenhuma ação registrada ainda.";
+}
+function bot32FindQueue(id){
+ bot32SyncOrders();
+ return BOT32.queue.filter(function(o){return o.id===id})[0]||null;
+}
+function bot32SyncOwnOrder(o){
+ if(!o||o.who!==ME||typeof S==="undefined")return;
+ (S.botOrders||[]).forEach(function(x){
+  if((x.id&&x.id===o.id)||(!x.id&&x.link===o.link&&x.at===o.at))x.status=o.status;
+ });
+}
+function admBotPauseToggle(){
+ if(!admAdminGuard())return false;
+ var next=!BOT32.paused;
+ admAsk(next?"Pausar conversões?":"Retomar conversões?",
+  next?"Novos pedidos de conversão ficam travados na aba do bot até retomar. A fila atual continua registrada."
+      :"A aba do bot volta a aceitar novos pedidos de conversão.",
+  function(reason){
+   BOT32.paused=next;
+   bot32Audit(next?"Bot pausado":"Bot retomado",reason||"pelo Painel Admin");
+   bot32Save();bot32RenderAll();
+   toast(next?"⏸ Conversões pausadas neste teste. Novos pedidos ficam travados."
+             :"▶ Conversões retomadas neste teste.");
+  },true);
+ return true;
+}
+function admBotPrioritize(id){
+ if(!admAdminGuard())return false;
+ var o=bot32FindQueue(id);if(!o)return false;
+ o.priority=!o.priority;bot32SortQueue();
+ bot32Audit(o.priority?"Prioridade":"Sem prioridade",(o.mod||o.link)+" · "+o.who);
+ bot32Save();bot32RenderAll();
+ toast(o.priority?"★ Pedido priorizado na fila.":"Prioridade retirada do pedido.");
+ return true;
+}
+function admBotStart(id){
+ if(!admAdminGuard())return false;
+ if(BOT32.paused){toast("Bot pausado: retome as conversões antes de iniciar.");return false}
+ if(bot32Active()>=BOT32.simultaneous){
+  toast("Limite interno de conversões simultâneas atingido ("+BOT32.simultaneous+").");return false}
+ var o=bot32FindQueue(id);if(!o||o.status!=="aguardando")return false;
+ o.status="convertendo";o.startedAt=Date.now();bot32SyncOwnOrder(o);
+ bot32Audit("Conversão iniciada",(o.mod||o.link)+" · "+o.who+" · "+o.plat);
+ bot32Save();bot32RenderAll();toast("⚙ Conversão iniciada neste teste.");
+ return true;
+}
+function admBotFinish(id,ok){
+ if(!admAdminGuard())return false;
+ var o=bot32FindQueue(id);if(!o)return false;
+ admAsk(ok?"Concluir conversão?":"Marcar erro na conversão?",
+  ok?"O pedido sai da fila e entra no histórico como concluído."
+    :"O pedido sai da fila e entra no histórico como erro, com o motivo registrado.",
+  function(reason){
+   if(!ok&&String(reason||"").trim().length<3){
+    toast("Escreve o motivo do erro pra registrar no histórico.");return}
+   BOT32.queue=BOT32.queue.filter(function(x){return x.id!==id});
+   o.status=ok?"concluída":"erro";o.reason=reason||"";o.finishedAt=Date.now();
+   BOT32.history.unshift(o);bot32SyncOwnOrder(o);
+   bot32Audit(ok?"Conversão concluída":"Erro de conversão",
+    (o.mod||o.link)+" · "+o.who+(reason?" · "+reason:""));
+   bot32Save();bot32RenderAll();
+   toast(ok?"✅ Conversão concluída e registrada no histórico."
+           :"⚠ Erro registrado no histórico.");
+  },!ok);
+ return true;
+}
+function admBotCancel(id){
+ if(!admAdminGuard())return false;
+ var o=bot32FindQueue(id);if(!o)return false;
+ admAsk("Cancelar conversão?","O pedido sai da fila e entra no histórico como cancelado, com o motivo registrado.",
+  function(reason){
+   if(String(reason||"").trim().length<3){
+    toast("Escreve o motivo do cancelamento pra registrar.");return}
+   BOT32.queue=BOT32.queue.filter(function(x){return x.id!==id});
+   o.status="cancelada";o.reason=reason;o.finishedAt=Date.now();
+   BOT32.history.unshift(o);bot32SyncOwnOrder(o);
+   bot32Audit("Conversão cancelada",(o.mod||o.link)+" · "+o.who+" · "+reason);
+   bot32Save();bot32RenderAll();toast("Conversão cancelada com motivo registrado.");
+  },true);
+ return true;
+}
+function admBotReopen(id){
+ if(!admAdminGuard())return false;
+ var o=BOT32.history.filter(function(x){return x.id===id})[0];
+ if(!o||o.status==="concluída"||o.status==="concluida")return false;
+ BOT32.history=BOT32.history.filter(function(x){return x.id!==id});
+ o.status="aguardando";o.reason="";o.finishedAt=0;o.at=Date.now();
+ BOT32.queue.push(o);bot32SortQueue();bot32SyncOwnOrder(o);
+ bot32Audit("Conversão reaberta",(o.mod||o.link)+" · "+o.who);
+ bot32Save();bot32RenderAll();toast("Pedido reaberto na fila de conversões.");
+ return true;
+}
+function admBotToggleSetting(btn){
+ if(!admAdminGuard())return false;
+ btn.classList.toggle("on");return true;
+}
+function admBotSaveSettings(){
+ if(!admAdminGuard())return false;
+ var statusText=String(($("admBotStatusText")||{}).value||"").trim().slice(0,80);
+ var selectorName=String(($("admBotSelectorName")||{}).value||"").trim().slice(0,40);
+ var weekly=Math.max(1,Math.min(100,parseInt(($("admBotWeeklyLimit")||{}).value,10)||0));
+ var simultaneous=Math.max(1,Math.min(100,parseInt(($("admBotSimultaneous")||{}).value,10)||0));
+ var monthly=Math.max(1,Math.min(100000,parseInt(($("admBotMonthlyCap")||{}).value,10)||0));
+ if(!statusText||!selectorName||!weekly||!simultaneous||!monthly){
+  toast("Preenche status, nome do seletor e limites válidos antes de salvar.");return false}
+ admAsk("Salvar configurações do bot?",
+  "Status público, seletor, exibição na aba e limites internos serão atualizados neste teste. Teto mensal e simultâneas continuam só no painel.",
+  function(){
+   BOT32.statusText=statusText;BOT32.selectorName=selectorName;
+   BOT32.weeklyLimit=weekly;BOT32.simultaneous=simultaneous;BOT32.monthlyCap=monthly;
+   BOT32.showPlan=!!($("admBotShowPlan")&&$("admBotShowPlan").classList.contains("on"));
+   BOT32.showTickets=!!($("admBotShowTickets")&&$("admBotShowTickets").classList.contains("on"));
+   BOT32.showQueue=!!($("admBotShowQueue")&&$("admBotShowQueue").classList.contains("on"));
+   weekLimit=weekly;
+   if(typeof ADM!=="undefined")ADM.members.forEach(function(m){
+    if(!m.infinite)m.plan=weekly+" mods/semana"});
+   bot32Audit("Configurações do bot","status “"+statusText+"” · limite "+weekly+"/semana");
+   bot32Save();bot32RenderAll();
+   toast("Configurações do bot salvas e refletidas na aba do bot.");
+  });
+ return true;
+}
+/* ---------- ficha da pessoa: conta única + bot ---------- */
+function bot32PersonConversions(name){
+ bot32SyncOrders();
+ return BOT32.queue.concat(BOT32.history).filter(function(o){return o.who===name});
+}
+function admBotApproveVerification(i){
+ if(!admAdminGuard())return false;
+ var m=ADM.members[i];if(!m)return false;
+ admAsk("Aprovar verificação?",
+  "A conta única de "+m.name+" passa a poder baixar e converter. Fica registrado no histórico do painel.",
+  function(reason){
+   if(String(reason||"").trim().length<3){toast("Escreve o motivo da aprovação.");return}
+   delete BOT32.verificationRevoked[m.name];
+   m.verified=true;m.verificationState="verificada";
+   bot32Audit("Verificação aprovada",m.name+" · "+reason);
+   bot32Save();
+   if(m.name===ME&&typeof simulateVerification==="function"){
+    var p=simulateVerification();
+    if(p&&p.then)p.then(function(){bot32RenderAll()});
+   }
+   bot32RenderAll();toast("✓ Verificação aprovada pra "+m.name+".");
+  },true);
+ return true;
+}
+function admBotRevokeVerification(i){
+ if(!admAdminGuard())return false;
+ var m=ADM.members[i];if(!m)return false;
+ admAsk("Revogar verificação?",
+  "A conta de "+m.name+" volta a só ver os mods: baixar e converter ficam travados até verificar de novo.",
+  function(reason){
+   if(String(reason||"").trim().length<3){toast("Escreve o motivo da revogação.");return}
+   BOT32.verificationRevoked[m.name]={reason:reason,at:Date.now()};
+   m.verified=false;m.verificationState="nao_verificada";
+   bot32Audit("Verificação revogada",m.name+" · "+reason);
+   bot32Save();bot32RenderAll();
+   toast("🔒 Verificação revogada: "+m.name+" não baixa nem converte até verificar de novo.");
+  },true);
+ return true;
+}
+function admBotResetWeekUse(i){
+ if(!admAdminGuard())return false;
+ var m=ADM.members[i];if(!m)return false;
+ admAsk("Zerar uso da semana?","O uso semanal do plano de "+m.name+" volta pra zero neste teste.",
+  function(reason){
+   m.weekUsed=0;bot32Audit("Uso semanal zerado",m.name+(reason?" · "+reason:""));
+   bot32Save();bot32RenderAll();toast("Uso da semana zerado pra "+m.name+".");
+  },true);
+ return true;
+}
+var _renderMemberSheet32=renderMemberSheet;
+renderMemberSheet=function(){
+ _renderMemberSheet32();
+ var i=admSheetIdx;if(i===null||i===undefined)return;
+ var m=ADM.members[i],sheet=$("admMemberSheet");if(!m||!sheet)return;
+ if(sheet.innerHTML.indexOf("botSheetBox")>=0)return;
+ bot32SyncMemberMirror();
+ var can=panelRole32()==="admin";
+ if(!can&&sheet.querySelectorAll){
+  sheet.querySelectorAll("button").forEach(function(b){
+   var oc=b.getAttribute&&b.getAttribute("onclick")||"";
+   if(/admInfinite|admRevokeInfinite|admTicket|admRole|admBan/.test(oc))b.remove();
+  });
+ }
+ var verified=m.name===ME?(typeof isVerified==="function"&&isVerified()&&!BOT32.verificationRevoked[ME]):!!m.verified;
+ var seals=(typeof sealCountOf==="function")?sealCountOf(m.name):(m.penaltyCount||0);
+ var banned=!!BOT32.banned[m.name]||m.status==="banido"||seals>=2;
+ var convs=bot32PersonConversions(m.name);
+ var d=document.createElement("div");
+ d.className="admSheetGroup botSheetBox";
+ d.innerHTML='<div style="padding:12px 14px"><b>🤖 Conta única e bot</b>'
+  +'<p class="muted" style="margin:6px 0 0;line-height:1.55">Verificação: <b style="color:var(--text)">'
+  +(verified?"verificada ✓":esc(m.verificationState==="aguardando"?"aguardando verificação":"não verificada"))+'</b>'
+  +' · Plano: <b style="color:var(--text)">'+esc(m.infinite?"Mods Infinitos":(m.plan||BOT32.weeklyLimit+" mods/semana"))+'</b>'
+  +' · Uso da semana: <b style="color:var(--text)">'+(m.weekUsed||0)+" / "+(m.infinite?"∞":BOT32.weeklyLimit)+'</b>'
+  +' · Selos: <b style="color:var(--text)">'+seals+'/2</b>'
+  +(banned?' · <b style="color:#ff9a9a">banido no site e no bot</b>':"")+'</p></div>'
+  +(can&&!verified?'<button class="admMenuRow" onclick="admBotApproveVerification('+i+')"><span class="ic">✓</span><span class="tx">Aprovar verificação<small>Libera baixar e converter · motivo registrado</small></span><span class="admChev">›</span></button>':"")
+  +(can&&verified?'<button class="admMenuRow danger" onclick="admBotRevokeVerification('+i+')"><span class="ic">🔒</span><span class="tx">Revogar verificação<small>Volta a só ver mods · motivo registrado</small></span><span class="admChev">›</span></button>':"")
+  +(can?'<button class="admMenuRow" onclick="admBotResetWeekUse('+i+')"><span class="ic">↺</span><span class="tx">Zerar uso da semana<small>Plano semanal da conta única</small></span><span class="admChev">›</span></button>':"")
+  +'<div style="padding:12px 14px;border-top:1px solid var(--line)"><b>Conversões da pessoa</b>'
+  +(convs.length?convs.slice(0,10).map(function(o){
+     return '<p class="muted" style="margin:7px 0 0;line-height:1.5">'+esc(o.plat||"PS3")+" · "
+      +esc(o.mod||o.link||"Mod de PC")+" · <b style=\"color:var(--text)\">"+esc(o.status)+"</b>"
+      +(o.reason?" · "+esc(o.reason):"")+"</p>"}).join("")
+    :'<p class="muted" style="margin:7px 0 0">Nenhuma conversão registrada pra esta conta.</p>')
+  +'</div>';
+ sheet.insertAdjacentHTML("beforeend",'<div class="admSheetGroup botSheetBox">'+d.innerHTML+'</div>');
+};
+/* tickets manuais: só admin, com motivo e registro; nunca pra si na simulação */
+admTicket=function(i,d){
+ if(!admAdminGuard())return false;
+ var m=ADM.members[i];if(!m)return false;
+ d=Math.max(-10,Math.min(10,parseInt(d,10)||0));if(!d)return false;
+ if(m.name===ME){toast("Simulação de admin não credita ticket pra si mesmo.");return false}
+ admAsk(d>0?"Adicionar ticket?":"Retirar ticket?",
+  (d>0?"Adicionar ":"Retirar ")+Math.abs(d)+" ticket(s) da conta única de "+m.name+". O motivo fica registrado.",
+  function(reason){
+   if(String(reason||"").trim().length<3){toast("Escreve o motivo do ajuste de ticket.");return}
+   var before=m.tickets||0;
+   m.tickets=Math.max(0,before+d);
+   var applied=m.tickets-before;
+   BOT32.ticketLog.unshift({who:m.name,delta:applied,reason:reason,at:Date.now(),by:ME});
+   bot32Audit("Ticket manual",m.name+" "+(applied>=0?"+":"")+applied+" · "+reason);
+   bot32Save();renderMembers();syncProfile();bot32RenderAll();
+   toast(m.name+" agora tem "+m.tickets+" tickets. Motivo registrado.");
+  },true);
+ return true;
+};
+/* banimento da ficha vale site+bot; desbanir selo continua no fluxo de penalidade */
+var _admBan32=admBan;
+admBan=function(i){
+ if(!admAdminGuard())return false;
+ var m=ADM.members[i];if(!m)return false;
+ admAsk("Banir no site e no bot?",
+  "Banir "+m.name+" de vez: não baixa mods no site nem converte no bot. Ver os mods continua livre. O motivo fica registrado.",
+  function(reason){
+   if(String(reason||"").trim().length<3){toast("Escreve o motivo do banimento.");return}
+   BOT32.banned[m.name]={reason:reason,at:Date.now(),by:ME};
+   m.status="banido";
+   bot32Audit("Banido site+bot",m.name+" · "+reason);
+   bot32Save();renderMembers();renderAdminCounts();bot32RenderAll();
+   toast("⛔ "+m.name+" banido no site e no bot. Motivo registrado.");
+  },true);
+ return true;
+};
+var _admReactivate32=admReactivate;
+admReactivate=function(i){
+ var m=ADM.members[i];if(!m)return false;
+ if(m.status==="banido"||BOT32.banned[m.name]){
+  if(!admAdminGuard())return false;
+  admAsk("Desbanir no site e no bot?",
+   "A conta de "+m.name+" volta a poder baixar e converter, se estiver verificada e sem 2 selos ativos.",
+   function(reason){
+    delete BOT32.banned[m.name];
+    if((typeof sealCountOf!=="function"||sealCountOf(m.name)<2))m.status="ativo";
+    bot32Audit("Desbanido site+bot",m.name+(reason?" · "+reason:""));
+    bot32Save();renderMembers();renderAdminCounts();bot32RenderAll();
+    toast(sealCountOf(m.name)>=2
+     ?"Banimento do painel retirado, mas os 2 selos ainda mantêm a conta banida."
+     :"✓ "+m.name+" desbanido no site e no bot.");
+   },true);
+  return true;
+ }
+ if(!admGuard())return false;
+ return _admReactivate32(i);
+};
+var _isBanned32=isBanned;
+isBanned=function(){
+ return _isBanned32()||!!BOT32.banned[ME];
+};
+var _isVerified32=isVerified;
+isVerified=function(){
+ return _isVerified32()&&!BOT32.verificationRevoked[ME]&&!BOT32.banned[ME];
+};
+/* permissões sensíveis: moderador vê e resolve, admin controla */
+["admInfinite","admRevokeInfinite","admGrantInfinite","admRemoveManual","admRole",
+ "admSaveRules","admSaveSite","admAddCat","admRemoveCat","admUndoPrize",
+ "admPublishNotice","admRemoveNotice"].forEach(function(name){
+ if(typeof window[name]!=="function"&&typeof globalThis[name]!=="function")return;
+ var orig=globalThis[name];
+ globalThis[name]=function(){
+  if(!admAdminGuard())return false;
+  return orig.apply(this,arguments);
+ };
+});
+var _closeWeek32=closeWeek,_closeMonth32=closeMonth;
+closeWeek=function(){if(!admAdminGuard())return false;return _closeWeek32()};
+closeMonth=function(){if(!admAdminGuard())return false;return _closeMonth32()};
+if(typeof openPenaltyModal==="function"){
+ var _openPenaltyModal32=openPenaltyModal;
+ openPenaltyModal=function(mode,opts){
+  if(mode!=="appeal"&&!admAdminGuard())return false;
+  return _openPenaltyModal32(mode,opts);
+ };
+}
+/* moderador confirma teste; membro não */
+var _confirmMod32=confirmMod;
+confirmMod=function(i,byAdmin){
+ if(byAdmin&&panelRole32()==="moderador"){
+  if(typeof requireVerified==="function"&&!requireVerified("confirmar mod"))return false;
+  var was=isAdmin;isAdmin=true;
+  try{return _confirmMod32(i,true)}finally{isAdmin=was}
+ }
+ return _confirmMod32(i,byAdmin);
+};
+var _confirmAsAdmin32=confirmAsAdmin;
+confirmAsAdmin=function(i){
+ if(panelRole32()==="membro"){
+  toast("Só admin ou moderador confirma direto. Membro comum precisa do teste de outra conta verificada.");
+  return false;
+ }
+ if(panelRole32()==="moderador"){
+  var was=isAdmin;isAdmin=true;
+  try{return _confirmAsAdmin32(i)}finally{isAdmin=was}
+ }
+ return _confirmAsAdmin32(i);
+};
+/* ---------- aba pública do bot reflete o painel ---------- */
+function bot32PublicGate(){
+ if(BOT32.paused){
+  toast("⏸ Conversões pausadas agora. Ver os mods continua livre.");
+  jmgRenderBot();return false;
+ }
+ if(bot32MonthUsed()>=BOT32.monthlyCap){
+  toast("Conversões pausadas por enquanto. Tenta de novo mais tarde.");
+  jmgRenderBot();return false;
+ }
+ var me=bot32Member(ME);
+ if(me&&!me.infinite&&(me.weekUsed||0)>=BOT32.weeklyLimit){
+  toast("Limite da semana batido: "+BOT32.weeklyLimit+" mods. Volta na próxima semana.");
+  jmgRenderBot();return false;
+ }
+ return true;
+}
+var _jmgBotConvert32=jmgBotConvert;
+jmgBotConvert=function(){
+ if(typeof accountState==="function"&&accountState()==="verificada"&&!bot32PublicGate())return false;
+ return _jmgBotConvert32();
+};
+jmgBotFocus=jmgBotConvert;
+var _jmgBotOrder32=jmgBotOrder;
+jmgBotOrder=function(){
+ if(!bot32PublicGate())return false;
+ var before=(S.botOrders||[]).length;
+ var r=_jmgBotOrder32();
+ if((S.botOrders||[]).length>before){
+  var o=S.botOrders[0];
+  o.id=o.id||("conv-"+Date.now()+"-"+ME);
+  o.status="aguardando";
+  var existing=BOT32.queue.filter(function(x){
+   return x.who===ME&&x.link===o.link&&x.at===o.at})[0];
+  if(existing){existing.id=o.id;existing.plat=o.plat||existing.plat}
+  else BOT32.queue.push({id:o.id,who:ME,plat:o.plat||S.botPlat||"PS3",
+   mod:o.link,link:o.link,status:"aguardando",priority:false,at:o.at||Date.now()});
+  bot32SortQueue();
+  var me=bot32Member(ME);if(me)me.weekUsed=(me.weekUsed||0)+1;
+  bot32Save();bot32RenderAll();
+  toast("Pedido de conversão registrado na fila pra "+(o.plat||"PS3")+".");
+ }
+ return r;
+};
+var _jmgRenderBot32=jmgRenderBot;
+jmgRenderBot=function(){
+ _jmgRenderBot32();
+ var box=$("botPanel");if(!box)return;
+ bot32SyncOrders();
+ var status=bot32Status();
+ var label=$("botSelectorLabel");
+ if(label)label.textContent=BOT32.selectorName;
+ var me=bot32Member(ME);
+ var ownQueue=BOT32.queue.filter(function(o){return o.who===ME});
+ var head='<div class="botPublicStatus '+status+'"><span class="dot"></span><span><b>'
+  +esc(BOT32.statusText)+'</b><small>Status: '+bot32StatusLabel().toLowerCase()
+  +(BOT32.showQueue&&ownQueue.length?" · seu pedido está na fila ("+ownQueue.length+")":"")
+  +'</small></span></div>';
+ var html=box.innerHTML;
+ if(!BOT32.showTickets)html=html.replace(/<div class="row"><span>Tickets<\/span>[\s\S]*?<\/div>/,"");
+ if(!BOT32.showPlan)html=html.replace(/<div class="row"><span>Plano<\/span>[\s\S]*?<\/div>/,"");
+ if(BOT32.showPlan&&me&&html.indexOf("Uso da semana")<0){
+  html=html.replace(/(<div class="row"><span>Plano<\/span>[\s\S]*?<\/div>)/,
+   '$1<div class="row"><span>Uso da semana</span><b>'+(me.weekUsed||0)+" / "
+   +(me.infinite?"∞":BOT32.weeklyLimit)+'</b></div>');
+ }
+ if(BOT32.paused){
+  html=html.replace(/<button class="btnGold big" onclick="jmgBotOrder\(\)">ENVIAR MOD PRA CONVERTER<\/button>/,
+   '<button class="btnGold big" disabled style="opacity:.55">⏸ CONVERSÕES PAUSADAS</button>');
+ }
+ box.innerHTML=head+html;
+};
+var _renderAdmin32=renderAdmin;
+renderAdmin=function(){
+ _renderAdmin32();renderBotAdmin();
+};
+var _renderAdminCounts32=renderAdminCounts;
+renderAdminCounts=function(){
+ _renderAdminCounts32();
+ bot32SyncOrders();
+ var badge=$("admBadgeBot");if(badge)badge.textContent=BOT32.queue.length;
+ var st=$("admStBotStatus");if(st)st.textContent=bot32StatusLabel();
+ var q=$("admStBotQueue");if(q)q.textContent=BOT32.queue.length;
+};
+function bot32RenderAll(){
+ renderBotAdmin();
+ if(typeof renderAdminCounts==="function")renderAdminCounts();
+ if(typeof jmgRenderBot==="function")jmgRenderBot();
+ if(admSheetIdx!==null&&typeof renderMemberSheet==="function")renderMemberSheet();
+}
+/* montagem v32 */
+(function jmgInit32(){
+ if(typeof S!=="undefined")S.botAdmin=JSON.parse(JSON.stringify(BOT32));
+ bot32SyncOrders();bot32SyncMemberMirror();
+ var seg=$("cfgAccountSeg");
+ if(seg&&!seg.querySelector('[data-role32="moderador"]')){
+  var buttons=seg.querySelectorAll("button");
+  if(buttons[0])buttons[0].dataset.role32="admin";
+  if(buttons[1])buttons[1].dataset.role32="membro";
+  var mod=document.createElement("button");
+  mod.type="button";mod.textContent="Moderador";mod.dataset.role32="moderador";
+  mod.onclick=function(){setAccountRole32("moderador",mod)};
+  if(buttons[1])seg.insertBefore(mod,buttons[1]);else seg.appendChild(mod);
+ }
+ var bot=$("bot");
+ if(bot&&!$("botSelectorLabel")){
+  var segBot=bot.querySelector(".seg");
+  if(segBot){
+   var lab=document.createElement("div");
+   lab.id="botSelectorLabel";lab.className="botSelectorLabel";
+   lab.textContent=BOT32.selectorName;
+   segBot.parentNode.insertBefore(lab,segBot);
+  }
+ }
+ var rule=$("cfgAccountRule");
+ if(rule)rule.textContent="Admin controla tudo, inclusive o bot. Moderador vê fila/status e resolve mensagens e denúncias. Membro comum não acessa o painel.";
+ bot32RenderAll();
+})();
+</script>
+
 </body></html>
