@@ -1171,12 +1171,12 @@ body[data-accent="azul"]{--accent:#4fa8d9;--accent2:#a6d8f2;--gold:#4fa8d9;--gol
 <div class="screen" id="bot">
  <div class="titleRow"><h1 class="title">Bot de Conversão</h1></div>
  <div class="panel">
-  <p class="muted" style="margin-top:0">Envie o mod de PC e receba convertido pro console. Link, status e planos entram aqui quando o Katsuo confirmar — sem inventar dado.</p>
+  <p class="muted" style="margin-top:0">Site e bot na mesma conta: seus tickets, seu plano e suas conversões num lugar só. Envie o mod de PC e receba convertido pro console.</p>
   <div class="seg" style="margin:14px 0 0">
-   <button class="on" onclick="segPick(this)">PlayStation 3</button>
-   <button onclick="segPick(this)">Xbox 360</button>
+   <button class="on" onclick="jmgBotPlat(this,'PS3')">PlayStation 3</button>
+   <button onclick="jmgBotPlat(this,'Xbox 360')">Xbox 360</button>
   </div>
-  <div class="actions"><button class="btnGold" onclick="jmgBotFocus()">ENVIAR MOD PRA CONVERTER</button></div>
+  <div class="actions"><button class="btnGold" onclick="jmgBotConvert()">ENVIAR MOD PRA CONVERTER</button></div>
  </div>
  <div class="panel"><h3>Como funciona</h3>
   <div class="row"><span>1. Envie o mod de PC</span><b>📤</b></div>
@@ -1192,7 +1192,7 @@ body[data-accent="azul"]{--accent:#4fa8d9;--accent2:#a6d8f2;--gold:#4fa8d9;--gol
   <p class="muted">Sua ajuda mantém o catálogo e o bot no ar.</p>
   <div class="qr"></div>
   <button class="btnGold big" onclick="copyPix()">COPIAR LINK DE APOIO (PIX)</button>
-  <p class="muted" style="margin-bottom:0">O botão copia o link da página oficial de apoio, onde fica a chave Pix real (nome katsuo). Aqui na prévia não inventamos chave.</p>
+  <p class="muted" style="margin-bottom:0">O botão copia o link da página de apoio, onde fica a chave Pix (nome katsuo).</p>
  </div>
 </div>
 
@@ -3513,7 +3513,7 @@ function jmgInject(){
  var apoiar=$("apoiar");
  if(apoiar){var ps=apoiar.querySelectorAll("p.muted");
   ps.forEach(function(p){if(/decorativ/.test(p.textContent))
-   p.textContent="O botão copia o link da página oficial de apoio, onde fica a chave Pix real (nome katsuo). Aqui na prévia não inventamos chave."});}
+   p.textContent="O botão copia o link da página de apoio, onde fica a chave Pix (nome katsuo)."});}
  var entryLogo=$("entryLogo"),logo=document.querySelector(".logoImg");
  if(entryLogo&&logo)entryLogo.src=logo.src;
  if($("entryName"))$("entryName").value=S.profile.name||"";
@@ -3798,7 +3798,7 @@ logoutSite=function(){
 function botLinkLabel(){
  if(S.account.botLinked)return "vinculada ✅";
  if(S.account.botLinkState==="pendente_api")
-  return "código registrado, aguardando validação (API do bot ainda não existe)";
+  return "código registrado, aguardando validação";
  return "não vinculada";
 }
 function renderAccountBox(){
@@ -5129,6 +5129,91 @@ var _jmgTouchStreak30=jmgTouchStreak;
 jmgTouchStreak=function(){sanitizeState();return _jmgTouchStreak30()};
 /* relógio do servidor de teste quando sincroniza */
 var _flushSync30=typeof flushSync==="function"?flushSync:null;
+
+/* ---------- aba do bot interligada (v30) ---------- */
+var BOT_PUBLIC_LINK=""; /* entra quando o Katsuo liberar o link público do bot */
+function botState(){
+ if(isBanned())return "banido";
+ if(!isLogged())return "sem_conta";
+ if(S.account.botLinked&&S.account.botSnapshot&&S.account.botSnapshot.verified)return "vinculado";
+ if(S.account.botLinkState==="pendente_api")return "pendente";
+ return "sem_vinculo";
+}
+function jmgBotPlat(btn,plat){
+ S.botPlat=plat;
+ if(btn&&btn.parentNode&&btn.parentNode.querySelectorAll)
+  btn.parentNode.querySelectorAll("button").forEach(function(b){b.classList.remove("on")});
+ if(btn)btn.classList.add("on");
+ jmgSaveSoon();jmgRenderBot();
+}
+function jmgBotConvert(){
+ var st=botState();
+ if(st==="banido")return bannedToast("converter mods");
+ if(st==="sem_conta"){toast("Entra na sua conta pra converter — site e bot usam a mesma conta.");requireAccount("converter mod");return}
+ if(st==="sem_vinculo"){
+  toast("Primeiro vincula a conta do bot: gera o código no bot e cola aqui embaixo.");
+  var el=$("botCodeInput");if(el&&el.scrollIntoView)el.scrollIntoView({behavior:"smooth",block:"center"});
+  if(el&&el.focus)el.focus();return}
+ if(st==="pendente"){toast("Seu código já foi registrado e está aguardando validação. Assim que vincular, a conversão abre aqui.");return}
+ if(BOT_PUBLIC_LINK){window.open(BOT_PUBLIC_LINK,"_blank");return}
+ toast("Conta vinculada! A abertura do bot por aqui entra em breve — por enquanto, registra o pedido abaixo que ele fica na sua conta.");
+ var el2=$("botLink");if(el2&&el2.scrollIntoView)el2.scrollIntoView({behavior:"smooth",block:"center"});
+ if(el2&&el2.focus)el2.focus();
+}
+jmgBotFocus=jmgBotConvert;
+jmgRenderBot=function(){
+ var box=$("botPanel");if(!box)return;
+ var st=botState(),me=memberOf(ME),plat=S.botPlat||"PS3";
+ var snap=(S.account&&S.account.botSnapshot)||null;
+ var ticketsHtml=st==="vinculado"
+  ?'<div class="row"><span>Tickets da conta do bot</span><b>🎟 '+esc(snap.tickets)+'</b></div>'
+   +'<div class="row"><span>Plano</span><b>'+esc(snap.plan||"—")+'</b></div>'
+  :'<div class="row"><span>Tickets do site</span><b>🎟 '+(me?me.tickets:0)+'</b></div>'
+   +'<p class="muted" style="margin:4px 0 0">Depois do vínculo, o saldo que vale é o da conta do bot — sem somar duplicado.</p>';
+ var head='<h3>Sua conta site + bot</h3>'+ticketsHtml
+  +'<div class="row"><span>Conta do site</span><b>'+(isLogged()?esc(S.account.username):"sem conta")+'</b></div>'
+  +'<div class="row"><span>Conta do bot</span><b>'+esc(st==="vinculado"?"vinculada ✓":st==="pendente"?"código aguardando validação":"não vinculada")+'</b></div>';
+ var body="";
+ if(st==="banido"){
+  body='<div class="penaltyBox" style="margin-top:14px"><b>🚫 Conversão bloqueada</b>'
+   +'<p style="margin:6px 0 0">Sua conta tem 2 selos de penalidade e está banida: não baixa nem converte mods. Você pode contestar no seu perfil.</p></div>'
+   +'<div class="actions"><button class="btnGhost" onclick="go(\'perfil\')">VER MEU PERFIL E CONTESTAR</button></div>';
+ }else if(st==="sem_conta"){
+  body='<p class="muted">Pra converter, usa a mesma conta do site e do bot. Entra ou cria sua conta — leva menos de um minuto.</p>'
+   +'<div class="actions"><button class="btnGold big" onclick="requireAccount(\'converter mod\')">ENTRAR / CRIAR CONTA</button></div>';
+ }else if(st==="sem_vinculo"||st==="pendente"){
+  body='<h3 style="margin-top:20px">Vincular a conta do bot</h3>'
+   +'<div class="row"><span>1. No bot, gera seu código de vínculo</span><b>🤖</b></div>'
+   +'<div class="row"><span>2. Cola o código aqui no site</span><b>📋</b></div>'
+   +'<div class="row"><span>3. Tickets, plano e conversões aparecem aqui</span><b>✓</b></div>'
+   +(st==="pendente"?'<p class="muted">Código '+esc(S.account.botCodeHint||"")+' registrado, aguardando validação. Se gerou outro código, cola o novo aqui.</p>':"")
+   +'<label class="fieldLabel" for="botCodeInput">Código gerado no bot</label>'
+   +'<input class="fieldInput" id="botCodeInput" type="text" placeholder="Cole o código do bot" autocomplete="off">'
+   +'<div class="actions"><button class="btnGold" onclick="botLinkSubmit()">VINCULAR COM CÓDIGO DO BOT</button></div>'
+   +'<p class="muted" style="margin-bottom:0">Sem compartilhar senha: o código é de uso único e só liga as duas contas.</p>';
+ }else{
+  body='<h3 style="margin-top:20px">Converter pra '+esc(plat)+'</h3>'
+   +'<label class="fieldLabel" for="botLink">Link do mod de PC</label>'
+   +'<input class="fieldInput" id="botLink" type="text" placeholder="https://…">'
+   +'<div class="actions"><button class="btnGold big" onclick="jmgBotOrder()">ENVIAR MOD PRA CONVERTER</button></div>'
+   +((snap.history&&snap.history.length)?'<h3 style="margin-top:18px">Suas conversões</h3>'+snap.history.map(function(h){
+      return '<div class="row"><span>'+esc(h.name)+'</span><b>'+esc(h.status)+'</b></div>'}).join("")
+     :'<p class="muted">Suas conversões e o status de cada uma aparecem aqui.</p>');
+ }
+ var orders=(st!=="vinculado"&&S.botOrders&&S.botOrders.length)
+  ?'<h3 style="margin-top:18px">Pedidos registrados</h3>'+S.botOrders.map(function(o){
+     return '<div class="row"><span style="word-break:break-all">'+esc(o.link)+'</span><b>'+esc(o.plat)+'</b></div>'}).join(""):"";
+ box.innerHTML=head+body+orders;
+};
+var _botLinkSubmit30=botLinkSubmit;
+botLinkSubmit=function(){
+ if(isBanned())return bannedToast("vincular a conta do bot");
+ var before=S.account.botLinkState;
+ _botLinkSubmit30();
+ if(S.account.botLinkState==="pendente_api"&&before!=="pendente_api")
+  toast("Código registrado! Aguardando validação — assim que vincular, tickets e plano do bot aparecem aqui.");
+ jmgRenderBot();
+};
 /* montagem v30 */
 sanitizeState();
 isAdmin=false;
