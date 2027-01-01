@@ -14109,5 +14109,151 @@ window.MOLD57={lista:MOLDURAS57,ok:molduraOk57,equipada:molduraEquipada57,
 setTimeout(function(){renderXP57();renderMolduras57();decorarMoldura57()},0);
 })();
 </script>
+<!-- ================= v57 (cont.): busca segura de pessoas =================
+ Pedido Zyrt 01/01/2027 14:16 -03: verificação com número e e-mail linkados;
+ pesquisar pessoa pelo nome no e-mail, nome escolhido e número.
+ Regra fechada: painel admin/moderador pesquisa por nome escolhido, @, nome/
+ e-mail do Google e número verificado — sempre mascarado. Público só nome/@;
+ número e e-mail nunca aparecem nem são pesquisáveis publicamente, salvo se a
+ pessoa ativar "ser encontrada": aí só busca exata, sem mostrar o contato.
+ No servidor de verdade isso precisa de limite de tentativas (anti-enumeração). -->
+<style>
+.busca57Box{margin:12px 0;background:#17121f;border:1px solid #ffffff17;border-radius:16px;padding:13px}
+.busca57Box h3{margin:0 0 3px;font-size:15px;color:#f3e9d2}
+.busca57Box p{margin:0 0 10px;color:#b9aec9;font-size:12px;line-height:1.45}
+.busca57Row{display:flex;gap:8px}
+.busca57Row input{flex:1;min-width:0;background:#100c18;border:1px solid #ffffff24;border-radius:11px;
+ color:#fff;padding:11px 12px;font-size:14px}
+.busca57Row button{background:linear-gradient(135deg,#f5c451,#c9932b);border:0;border-radius:11px;
+ color:#241a05;font-weight:800;padding:0 16px}
+.busca57Res{margin-top:10px;display:grid;gap:7px}
+.busca57Card{background:#100c18;border:1px solid #ffffff17;border-radius:12px;padding:10px 12px}
+.busca57Card b{color:#f3e9d2}.busca57Card small{display:block;color:#b9aec9;margin-top:2px;line-height:1.45}
+.busca57Toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;
+ background:#100c18;border:1px solid #ffffff17;border-radius:12px;padding:11px 12px}
+.busca57Toggle small{display:block;color:#b9aec9;margin-top:2px;line-height:1.4}
+.busca57Toggle button{border-radius:999px;border:1px solid #9b5cff66;background:#241a38;color:#e9e2f5;
+ padding:8px 13px;font-weight:700;flex:none}
+.busca57Toggle button.on{background:#f5c451;color:#241a05;border-color:#f5c451}
+</style>
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+function esc57(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+ return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function norm57(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim()}
+function digitos57(s){return String(s||"").replace(/\D/g,"")}
+function mascaraEmail57(e){e=String(e||"");var p=e.split("@");if(p.length!==2)return "";
+ return (p[0].slice(0,1)||"*")+"***@"+p[1]}
+function mascaraNumero57(n){var d=digitos57(n);if(d.length<4)return n?"***":"";
+ return "***"+d.slice(-4)}
+function papel57(){try{var c=typeof contaGoogle35==="function"?contaGoogle35():null;
+ return c?(c.role||"membro"):"membro"}catch(e){return "membro"}}
+function pessoas57(){
+ var lista=[];
+ try{if(typeof ADM!=="undefined"&&ADM.members)lista=lista.concat(ADM.members)}catch(e){}
+ try{var c=typeof contaGoogle35==="function"?contaGoogle35():null;
+  if(c)lista.push({name:c.slug||c.name||"",nomeEscolhido:c.nome||c.name||"",
+   googleNome:c.googleNome||"",email:c.email||"",numero:c.numero||c.telefone||"",
+   verified:!!c.verified,role:c.role||"membro",
+   findable:!!(S.busca57&&S.busca57.findable)})}catch(e){}
+ return lista;
+}
+function cartaoPublico57(p){
+ return {nome:p.nomeEscolhido||p.name||"",arroba:p.name?"@"+String(p.name).replace(/^@/,""):"",
+  verificado:!!p.verified};
+}
+function cartaoPainel57(p){
+ var c=cartaoPublico57(p);
+ c.googleNome=p.googleNome||"";
+ c.emailMascarado=mascaraEmail57(p.email);
+ c.numeroMascarado=mascaraNumero57(p.numero);
+ c.papel=p.role||"membro";
+ return c;
+}
+/* Público: nome escolhido/@ (parcial). E-mail/número: só exato e só se a
+   pessoa ativou ser encontrada — e o retorno nunca traz o contato. */
+function buscarPublico57(q){
+ q=String(q||"").trim();if(q.length<2)return [];
+ var nq=norm57(q),dq=digitos57(q),pareceEmail=q.indexOf("@")>0&&q.indexOf(".")>0;
+ var pareceNumero=dq.length>=8&&/^[\d\s()+-]+$/.test(q);
+ return pessoas57().filter(function(p){
+  if(pareceEmail)return !!p.findable&&norm57(p.email)===nq;
+  if(pareceNumero)return !!p.findable&&digitos57(p.numero)===dq;
+  return norm57(p.nomeEscolhido).indexOf(nq)>-1||norm57(p.name).indexOf(nq.replace(/^@/,""))>-1;
+ }).map(cartaoPublico57);
+}
+/* Painel: só admin/moderador. Resultado sempre mascarado. */
+function buscarPainel57(q){
+ var papel=papel57();
+ if(papel!=="admin"&&papel!=="moderador")return null;
+ q=String(q||"").trim();if(q.length<2)return [];
+ var nq=norm57(q),dq=digitos57(q);
+ return pessoas57().filter(function(p){
+  return norm57(p.nomeEscolhido).indexOf(nq)>-1
+   ||norm57(p.name).indexOf(nq.replace(/^@/,""))>-1
+   ||norm57(p.googleNome).indexOf(nq)>-1
+   ||norm57(p.email).indexOf(nq)>-1
+   ||(dq.length>=4&&digitos57(p.numero).indexOf(dq)>-1);
+ }).map(cartaoPainel57);
+}
+window.buscarPessoa57=function(){
+ var inp=$("busca57Input"),res=$("busca57Res");if(!inp||!res)return;
+ var achados=buscarPainel57(inp.value);
+ if(achados===null){res.innerHTML='<p class="muted">Busca do painel é só pra admin/moderador.</p>';return}
+ res.innerHTML=achados.length?achados.map(function(p){
+  return '<div class="busca57Card"><b>'+esc57(p.nome||p.arroba)+'</b> <small>'+esc57(p.arroba)+
+   (p.verificado?" · verificado":" · não verificado")+" · "+esc57(p.papel)+"</small>"+
+   (p.googleNome?"<small>Google: "+esc57(p.googleNome)+"</small>":"")+
+   (p.emailMascarado?"<small>E-mail: "+esc57(p.emailMascarado)+"</small>":"")+
+   (p.numeroMascarado?"<small>Número: "+esc57(p.numeroMascarado)+"</small>":"")+"</div>";
+ }).join(""):'<p class="muted">Ninguém encontrado com isso.</p>';
+};
+window.alternarEncontrada57=function(){
+ if(!S.busca57)S.busca57={};
+ S.busca57.findable=!S.busca57.findable;
+ if(typeof jmgSave==="function")jmgSave();
+ renderBusca57();
+ if(typeof toast==="function")toast(S.busca57.findable?
+  "Agora quem souber teu e-mail ou número exato te encontra pelo nome. O contato não aparece.":
+  "Busca pelo teu e-mail/número desligada.");
+};
+function renderBusca57(){
+ if(typeof S==="undefined")return;
+ var papel=papel57();
+ var admin=$("admin");
+ if(admin&&(papel==="admin"||papel==="moderador")&&!$("busca57Painel")){
+  var box=document.createElement("div");box.id="busca57Painel";box.className="busca57Box";
+  box.innerHTML="<h3>Pesquisar pessoa</h3><p>Nome escolhido, @, nome ou e-mail do Google, ou número verificado. "+
+   "E-mail e número aparecem só mascarados, aqui no painel.</p>"+
+   '<div class="busca57Row"><input id="busca57Input" type="search" placeholder="Nome, @, e-mail ou número" '+
+   'onkeydown="if(event.key===\'Enter\')buscarPessoa57()">'+
+   '<button type="button" onclick="buscarPessoa57()">Buscar</button></div>'+
+   '<div class="busca57Res" id="busca57Res"></div>';
+  admin.insertBefore(box,admin.firstChild);
+ }
+ var perfil=$("perfil");
+ if(perfil&&!(typeof semConta39==="function"&&semConta39())){
+  var old=$("busca57Perfil");if(old)old.remove();
+  var on=!!(S.busca57&&S.busca57.findable);
+  var b=document.createElement("div");b.id="busca57Perfil";b.className="busca57Box";
+  b.innerHTML="<h3>Verificação e busca</h3><p>Teu e-mail do Google e teu número verificado ficam linkados na conta. "+
+   "Ninguém vê os dois. No público, a busca é só por nome e @.</p>"+
+   '<div class="busca57Toggle"><div><b>Ser encontrada pelo e-mail/número</b>'+
+   "<small>Só quem digitar o contato exato te acha pelo nome. O e-mail e o número não aparecem.</small></div>"+
+   '<button type="button" class="'+(on?"on":"")+'" onclick="alternarEncontrada57()">'+(on?"Ligado":"Desligado")+"</button></div>";
+  var mold=$("mold57Box");
+  if(mold&&mold.parentNode)mold.parentNode.insertBefore(b,mold.nextSibling);
+  else perfil.appendChild(b);
+ }
+}
+var _goBusca57=go;
+go=function(id){var r=_goBusca57(id);setTimeout(renderBusca57,0);return r};
+window.BUSCA57={publico:buscarPublico57,painel:buscarPainel57,
+ mascaraEmail:mascaraEmail57,mascaraNumero:mascaraNumero57};
+setTimeout(renderBusca57,0);
+})();
+</script>
 
 </body></html>
