@@ -7828,4 +7828,40 @@ googleButtonHTML35=function(){
  try{if(typeof rebuildEntrada35==="function"&&$("googleSim35")&&!$("googleSim35").innerHTML)rebuildEntrada35()}catch(e){}
 })();
 </script>
+<style id="v40-fila-grade">
+/* v40: fila Aguardando teste em GRADE (pedido do Zyrt 01/01/2027),
+   não fileira. Cards com capa real, nome, categoria, plataforma, selo
+   de recompensa e Funcionou/Não funcionou tocáveis. Checklist, aviso
+   de penalidade, 1 a cada 2 min, 10/dia, 2ª confirmação e XP honesto
+   continuam nas funções existentes; aqui é só o desenho da grade. */
+#waitList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;
+ padding:14px 16px 0;align-items:start}
+#waitList .waitCard{margin:0;min-width:0;display:flex;flex-direction:column}
+#waitList .waitCover{height:104px;flex:none}
+#waitList .waitMeta{left:10px;right:10px;bottom:8px}
+#waitList .waitMeta h3{font-size:13.5px;white-space:normal;line-height:1.25;
+ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#waitList .waitMeta small{font-size:11px}
+#waitList .waitLikes{display:none}
+#waitList .seal{font-size:8.5px;padding:4px 7px}
+#waitList .doubleTag,#waitList .rewardTag{margin:10px 10px 0;font-size:10px}
+#waitList .waitAge{padding:10px 10px 0;font-size:11.5px;line-height:1.45}
+#waitList .guardNote{margin:10px 10px 0;font-size:11.5px}
+#waitList .senderRow{padding:8px 10px 0;font-size:11.5px}
+#waitList .testBtns{grid-template-columns:minmax(0,1fr)!important;gap:8px;
+ padding:11px 10px 12px;margin-top:auto}
+#waitList .testBtns button{min-height:46px;font-size:13.5px!important;width:100%}
+#waitList .waitAdminBtn{padding:0 10px 12px}
+#waitList .waitAdminBtn button{width:100%;min-height:46px}
+#waitList .failBox{padding:0 10px 12px}
+#waitList .failBox .btnGold{width:100%;min-height:46px}
+#waitList>.guardNote,#waitList>.muted,#waitList>.emptyCTA{grid-column:1/-1;margin:0}
+@media (min-width:700px){
+ #waitList{grid-template-columns:repeat(3,minmax(0,1fr));padding:16px 26px 0}
+ #waitList .waitCover{height:116px}
+}
+@media (min-width:1200px){
+ #waitList{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+</style>
 </body></html>
