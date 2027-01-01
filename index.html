@@ -15875,6 +15875,21 @@ window.classe63={render:render63,fechar:fechar63,nivel:nivelClasse63,
  padding:3px 8px;font-size:9px;font-weight:900;letter-spacing:.08em}
 .classe64Card:disabled{opacity:.42;cursor:default}
 .classe64Nota{margin:14px 0 0;color:#a99bc4;font-size:12.5px;line-height:1.55;text-align:center}
+.bot64Real{padding:22px 18px;border-radius:24px;text-align:center;
+ background:radial-gradient(120% 160% at 50% 0%,#3a2560 0%,#1d1830 52%,#100e18 100%);
+ border:1px solid #d9b45b45;box-shadow:0 10px 28px #00000055}
+.bot64Real .rosto64{width:76px;height:76px;margin:0 auto 12px;border-radius:22px;
+ display:grid;place-items:center;background:linear-gradient(165deg,#f3d27a,#d9a94f);
+ color:#201503;font-size:34px;font-weight:900}
+.bot64Real h3{margin:0;font-size:23px;line-height:1.2}
+.bot64Real p{margin:10px auto 0;max-width:560px;color:#c9bfe0;font-size:13.5px;line-height:1.6}
+.bot64Status{display:inline-block;margin-top:14px;padding:7px 12px;border-radius:99px;
+ background:#d9b45b1c;border:1px solid #d9b45b66;color:#f2d488;font-size:12.5px;font-weight:800}
+.bot64Abrir{display:block;margin:18px auto 0;max-width:420px;min-height:54px;
+ padding:15px 18px;border-radius:16px;background:linear-gradient(180deg,#f3d27a,#d9a94f);
+ color:#201503;font-weight:900;font-size:15px;text-decoration:none;touch-action:manipulation}
+.bot64Abrir:active{transform:scale(.98)}
+.bot64Nota{margin-top:14px!important;font-size:12.5px!important;color:#a99bc4!important}
 body.painel64Aberto{overflow:hidden!important}
 body.painel64Aberto nav,body.painel64Aberto .bottomNav{display:none!important}
 </style>
@@ -16054,15 +16069,24 @@ function fecharClasse64(voltarPerfil){
 }
 /* ---------- interface do bot em tela cheia ---------- */
 function abrirBot64(){
- var bot=document.getElementById("bot");
+ /* Bot de verdade é o da Penélope/Katsuo, não uma telinha inventada aqui.
+    Link público deles conferido em 01/01/2027: interface em beta fechado.
+    Painel admin e secret nunca entram aqui. */
  var miolo=corpo64("bot64");
- if(!bot||!miolo)return false;
- if(bot.parentNode!==miolo)miolo.appendChild(bot);
- bot.classList.add("active");
+ if(!miolo)return false;
+ miolo.innerHTML='<section class="bot64Real">'
+  +'<div class="rosto64" aria-hidden="true">P</div>'
+  +'<h3>Bot da Penélope</h3>'
+  +'<p>Esse é o bot de verdade, do lado da Penélope e do Katsuo. '
+  +'Quando a ponte ligar, ele abre aqui dentro, na mesma conta do site, sem código separado.</p>'
+  +'<span class="bot64Status">Aguardando ligação da ponte</span>'
+  +'<a class="bot64Abrir" href="https://penelope-shcgksa4.maru62638.workers.dev/" '
+  +'target="_blank" rel="noopener noreferrer">ABRIR BOT DA PENÉLOPE</a>'
+  +'<p class="bot64Nota">Por enquanto abre o site deles em beta fechado, com a entrada de lá. '
+  +'Nada aqui finge conversão: converter de verdade só lá, e na conta única quando a ponte ligar.</p>'
+  +'</section>';
  botAberto64=true;
  mostrarPainel64("bot64");
- if(window.bot57&&typeof window.bot57.render==="function")window.bot57.render();
- else if(typeof jmgRenderBot==="function")jmgRenderBot();
  return true;
 }
 function fecharBot64(voltar){
