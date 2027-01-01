@@ -9722,5 +9722,48 @@ buildScreens49();injectChips49();renderChips49();renderGames49();
 if(curGame49!=="skyrim")showBreve49("");
 })();
 </script>
+<script>
+/* v49 correção Zyrt: prova no console pra QUALQUER mod */
+(function(){
+ function box49(){
+  var d=document.getElementById("prova48");
+  if(d){d.style.display="block";
+   d.innerHTML="<b>📸 Todo mod precisa de prova no console.</b> "
+    +"Coloca capa e galeria com foto/screenshot do mod rodando no "
+    +"<b>PS3</b> (ou Xbox 360, conforme a plataforma) — foto de PC ou do "
+    +"Nexus não vale, pra qualquer categoria. O mod entra "
+    +"<b>aguardando conferência da prova</b>: moderador/admin confirma "
+    +"no painel e o agente sinaliza foto suspeita pra revisão. "
+    +"Sem prova confirmada, não aprova nem libera likes.";}
+ }
+ box49();
+ var cat=document.getElementById("envCat");
+ if(cat)cat.addEventListener("change",box49);
+ var _submit49=window.submitMod;
+ window.submitMod=function(){
+  var p=(typeof provaTextura48==="function")?provaTextura48():{ok:true,plat:"PS3"};
+  if(!p.ok){
+   if(typeof toast==="function")toast("📸 Todo mod precisa de capa e galeria com prova rodando no "+p.plat+". Sem foto do console não envia.");
+   var b=document.getElementById("prova48");
+   if(b&&b.scrollIntoView)b.scrollIntoView({behavior:"smooth",block:"center"});
+   return false;
+  }
+  var before=(typeof ADM!=="undefined"&&ADM.pending)?ADM.pending.length:0;
+  var r=_submit49.apply(this,arguments);
+  if(typeof ADM!=="undefined"&&ADM.pending&&ADM.pending.length>before){
+   var item=ADM.pending[ADM.pending.length-1];
+   if(!item.provaConsole){
+    item.provaConsole={estado:"aguardando conferência da prova",plataforma:p.plat,
+     capa:p.cover,galeria:p.gal,
+     sinaisAgente:(typeof agenteSinalizaProva48==="function")?agenteSinalizaProva48(p.cover,p.gal):[]};
+    item.status="aguardando conferência da prova";
+    if(typeof toast==="function")toast("📸 Enviado: aguardando conferência da prova no "+p.plat+".");
+    if(typeof renderAdmin==="function")renderAdmin();
+   }
+  }
+  return r;
+ };
+})();
+</script>
 
 </body></html>
