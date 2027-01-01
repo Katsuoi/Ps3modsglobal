@@ -15890,6 +15890,12 @@ window.classe63={render:render63,fechar:fechar63,nivel:nivelClasse63,
  color:#201503;font-weight:900;font-size:15px;text-decoration:none;touch-action:manipulation}
 .bot64Abrir:active{transform:scale(.98)}
 .bot64Nota{margin-top:14px!important;font-size:12.5px!important;color:#a99bc4!important}
+.bot64Aviso{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;
+ margin-bottom:10px;padding:10px 12px;border-radius:14px;background:#17121f;
+ border:1px solid #d9b45b33;color:#c9bfe0;font-size:12.5px;line-height:1.45}
+.bot64Aviso a{color:#f2d488;font-weight:800}
+.bot64Frame{display:block;width:100%;height:calc(100dvh - 190px);min-height:480px;
+ border:1px solid #ffffff22;border-radius:18px;background:#100e18}
 body.painel64Aberto{overflow:hidden!important}
 body.painel64Aberto nav,body.painel64Aberto .bottomNav{display:none!important}
 </style>
@@ -16074,17 +16080,13 @@ function abrirBot64(){
     Painel admin e secret nunca entram aqui. */
  var miolo=corpo64("bot64");
  if(!miolo)return false;
- miolo.innerHTML='<section class="bot64Real">'
-  +'<div class="rosto64" aria-hidden="true">P</div>'
-  +'<h3>Bot da Penélope</h3>'
-  +'<p>Esse é o bot de verdade, do lado da Penélope e do Katsuo. '
-  +'Quando a ponte ligar, ele abre aqui dentro, na mesma conta do site, sem código separado.</p>'
-  +'<span class="bot64Status">Aguardando ligação da ponte</span>'
-  +'<a class="bot64Abrir" href="https://penelope-shcgksa4.maru62638.workers.dev/" '
-  +'target="_blank" rel="noopener noreferrer">ABRIR BOT DA PENÉLOPE</a>'
-  +'<p class="bot64Nota">Por enquanto abre o site deles em beta fechado, com a entrada de lá. '
-  +'Nada aqui finge conversão: converter de verdade só lá, e na conta única quando a ponte ligar.</p>'
-  +'</section>';
+ miolo.innerHTML='<div class="bot64Aviso"><span>Interface real do bot da Penélope/Katsuo. '
+  +'A conta já conectada vem com a ponte — por enquanto a entrada é a de lá.</span>'
+  +'<a href="https://penelope-shcgksa4.maru62638.workers.dev/chat" '
+  +'target="_blank" rel="noopener noreferrer">Abrir direto</a></div>'
+  +'<iframe class="bot64Frame" title="Bot da Penélope" '
+  +'src="https://penelope-shcgksa4.maru62638.workers.dev/chat" '
+  +'loading="eager" referrerpolicy="no-referrer"></iframe>';
  botAberto64=true;
  mostrarPainel64("bot64");
  return true;
