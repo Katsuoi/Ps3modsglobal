@@ -8483,6 +8483,255 @@ jmgRenderConfig=function(){
  try{renderPerfil44()}catch(e){}
 })();
 </script>
+<style id="v44-foto">
+/* v44 foto: libera no nível 10 (pedido do Zyrt 01/01/2027 12:43) */
+#perfil .avatarWrap{position:relative;cursor:pointer}
+#perfil .avatarImg{width:68px;height:68px;border-radius:50%;object-fit:cover;display:block}
+.lock44{position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;
+ display:grid;place-items:center;font-size:11px;background:#17121f;
+ border:1px solid var(--goldline);z-index:3}
+.cam44{position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;
+ display:grid;place-items:center;font-size:11px;background:linear-gradient(145deg,#f6dd9a,#c9973f);
+ border:1px solid var(--goldline);z-index:3}
+.fotoHint44{margin-top:8px;font-size:12px;color:var(--muted)}
+.fotoHint44 b{color:var(--gold2)}
+.ravatarInit img,.admAvatar img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.senderFoto44{width:22px;height:22px;border-radius:50%;object-fit:cover;flex:none;
+ border:1px solid var(--goldline)}
+.podFoto44{width:44px;height:44px;border-radius:50%;object-fit:cover;display:block;
+ margin:4px auto;border:2px solid var(--goldline)}
+#foto44Modal{position:fixed;inset:0;z-index:90;display:none;align-items:center;
+ justify-content:center;background:rgba(5,4,10,.82);padding:18px}
+#foto44Modal.open{display:flex}
+.foto44Box{width:min(420px,100%);background:#14101d;border:1px solid var(--goldline);
+ border-radius:22px;padding:18px}
+.foto44Box h3{margin:0 0 4px;font-size:18px}
+.foto44Box p{margin:0 0 12px;color:var(--muted);font-size:13px;line-height:1.45}
+.foto44Prev{width:min(260px,72vw);aspect-ratio:1;margin:0 auto;border-radius:50%;
+ overflow:hidden;border:2px solid var(--goldline);background:#0b0c10;touch-action:none;cursor:grab}
+.foto44Prev img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.foto44Box input[type=range]{width:100%;margin:14px 0 4px;min-height:32px}
+.foto44Btns{display:grid;gap:8px;margin-top:12px}
+.foto44Btns button{min-height:48px;width:100%}
+</style>
+<script>
+/* ================= v44: foto de perfil no nível 10 =================
+   Antes do nível 10: avatar padrão com cadeado e progresso. No 10+:
+   tocar no avatar escolhe foto do aparelho, recorte quadrado simples
+   com zoom e arrastar, prévia redonda, salva redimensionada (256px)
+   na conta de teste (S.profile.photo sincroniza no progresso).
+   Sem conta ou abaixo do 10 não troca, nem editando o estado na mão:
+   foto plantada com XP baixo é apagada e nunca aparece. */
+var FOTO44_NIVEL=10,FOTO44_MAX=90000;
+function foto44Nivel(){return (typeof levelFromXP==="function")?levelFromXP(S.xp.total):1}
+function foto44Liberada(){return foto44Nivel()>=FOTO44_NIVEL}
+function foto44Valida(u){
+ return typeof u==="string"&&u.length<=FOTO44_MAX
+  &&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u);
+}
+function foto44Atual(){
+ if(!(typeof isLogged==="function"&&isLogged()))return "";
+ if(!foto44Liberada()){
+  if(S.profile&&S.profile.photo){delete S.profile.photo;if(typeof jmgSave==="function")jmgSave()}
+  return "";
+ }
+ return foto44Valida(S.profile&&S.profile.photo)?S.profile.photo:"";
+}
+function foto44Hint(){
+ var n=foto44Nivel();
+ if(!foto44Liberada())
+  return '<div class="fotoHint44">🔒 <b>Foto de perfil libera no nível 10</b> · você está no nível '+n+'/10</div>';
+ return '<div class="fotoHint44">📷 Toque no avatar pra '+(foto44Atual()?"trocar a foto":"colocar sua foto")+'</div>';
+}
+var _foto44Img=null,_foto44Zoom=1,_foto44X=0,_foto44Y=0;
+function foto44ModalHTML(){
+ return '<div class="foto44Box"><h3>Foto de perfil</h3>'
+  +'<p>Escolha uma foto do aparelho. Arraste pra enquadrar e use o zoom; ela é salva pequena, sem pesar.</p>'
+  +'<div class="foto44Prev" id="foto44Prev"><img id="foto44PrevImg" alt=""></div>'
+  +'<input type="range" id="foto44Zoom" min="1" max="3" step="0.01" value="1" aria-label="Zoom da foto">'
+  +'<input type="file" id="foto44File" accept="image/jpeg,image/png,image/webp" style="display:none">'
+  +'<div class="foto44Btns">'
+  +'<button class="btnGold" onclick="document.getElementById(\'foto44File\').click()">ESCOLHER FOTO</button>'
+  +'<button class="btnGold" id="foto44Salvar" onclick="foto44Salvar()" disabled style="opacity:.45">SALVAR FOTO</button>'
+  +(foto44Atual()?'<button class="btnGhost" onclick="foto44Remover()">REMOVER FOTO</button>':"")
+  +'<button class="btnGhost" onclick="foto44Fechar()">CANCELAR</button>'
+  +'</div></div>';
+}
+function foto44Abrir(){
+ if(!(typeof isLogged==="function"&&isLogged())){
+  if(typeof openAccount==="function")openAccount();return false}
+ if(!foto44Liberada()){
+  toast("🔒 Foto de perfil libera no nível 10. Você está no nível "+foto44Nivel()+"/10.");
+  return false}
+ var m=$("foto44Modal");
+ if(!m){m=document.createElement("div");m.id="foto44Modal";document.body.appendChild(m)}
+ m.innerHTML=foto44ModalHTML();m.classList.add("open");
+ _foto44Img=null;_foto44Zoom=1;_foto44X=0;_foto44Y=0;
+ var atual=foto44Atual(),img=$("foto44PrevImg");
+ if(atual&&img)img.src=atual;
+ var file=$("foto44File");
+ file.onchange=function(){if(file.files&&file.files[0])foto44Ler(file.files[0])};
+ var zoom=$("foto44Zoom");
+ zoom.oninput=function(){_foto44Zoom=parseFloat(zoom.value)||1;foto44DesenharPrev()};
+ var prev=$("foto44Prev"),drag=null;
+ prev.onpointerdown=function(e){drag={x:e.clientX,y:e.clientY,ox:_foto44X,oy:_foto44Y};
+  try{prev.setPointerCapture(e.pointerId)}catch(err){}};
+ prev.onpointermove=function(e){if(!drag)return;
+  _foto44X=drag.ox+(e.clientX-drag.x);_foto44Y=drag.oy+(e.clientY-drag.y);
+  foto44DesenharPrev()};
+ prev.onpointerup=prev.onpointercancel=function(){drag=null};
+ m.onclick=function(e){if(e.target===m)foto44Fechar()};
+ if(!atual)file.click();
+ return true;
+}
+function foto44Fechar(){var m=$("foto44Modal");if(m)m.classList.remove("open")}
+function foto44DesenharPrev(){
+ var img=$("foto44PrevImg");if(!img)return;
+ img.style.transform="translate("+_foto44X+"px,"+_foto44Y+"px) scale("+_foto44Zoom+")";
+}
+function foto44Ler(file){
+ if(!/^image\/(jpeg|png|webp)$/.test(file.type||"")){
+  toast("Escolha uma imagem JPG, PNG ou WebP.");return false}
+ if(file.size>8*1024*1024){toast("Foto muito grande: máximo 8 MB.");return false}
+ var url=URL.createObjectURL(file),img=new Image();
+ img.onload=function(){
+  _foto44Img=img;_foto44Zoom=1;_foto44X=0;_foto44Y=0;
+  var p=$("foto44PrevImg");if(p){p.src=url;p.style.transform=""}
+  var z=$("foto44Zoom");if(z)z.value="1";
+  var b=$("foto44Salvar");if(b){b.disabled=false;b.style.opacity="1"}
+ };
+ img.onerror=function(){toast("Não consegui abrir essa imagem. Tenta outra foto.")};
+ img.src=url;return true;
+}
+function foto44Recortar(){
+ if(!_foto44Img)return "";
+ var prev=$("foto44Prev"),lado=prev?prev.clientWidth:260;
+ var canvas=document.createElement("canvas");canvas.width=256;canvas.height=256;
+ var ctx=canvas.getContext("2d");
+ var escala=Math.max(lado/_foto44Img.naturalWidth,lado/_foto44Img.naturalHeight)*_foto44Zoom;
+ var w=_foto44Img.naturalWidth*escala,h=_foto44Img.naturalHeight*escala;
+ var x=(lado-w)/2+_foto44X,y=(lado-h)/2+_foto44Y,k=256/lado;
+ ctx.fillStyle="#0b0c10";ctx.fillRect(0,0,256,256);
+ ctx.drawImage(_foto44Img,x*k,y*k,w*k,h*k);
+ var out=canvas.toDataURL("image/jpeg",0.82);
+ if(out.length>FOTO44_MAX){
+  var c2=document.createElement("canvas");c2.width=192;c2.height=192;
+  c2.getContext("2d").drawImage(canvas,0,0,192,192);
+  out=c2.toDataURL("image/jpeg",0.7);
+ }
+ return out;
+}
+function foto44Salvar(){
+ if(!(typeof isLogged==="function"&&isLogged())||!foto44Liberada()){
+  toast("🔒 Foto de perfil libera no nível 10.");return false}
+ var data=foto44Recortar();
+ if(!foto44Valida(data)){toast("Não consegui salvar essa foto. Tenta outra imagem.");return false}
+ S.profile.photo=data;
+ var me=(typeof memberOf==="function")?memberOf(ME):null;if(me)me.photo=data;
+ if(typeof jmgSave==="function")jmgSave();
+ if(typeof flushSync==="function")flushSync();
+ foto44Fechar();renderPerfil44();foto44AplicarAvatares();
+ if(typeof rebuildRanks==="function")rebuildRanks();
+ toast("📷 Foto de perfil salva na sua conta.");
+ return true;
+}
+function foto44Remover(){
+ if(!(typeof isLogged==="function"&&isLogged())||!foto44Liberada())return false;
+ delete S.profile.photo;
+ var me=(typeof memberOf==="function")?memberOf(ME):null;if(me)delete me.photo;
+ if(typeof jmgSave==="function")jmgSave();
+ if(typeof flushSync==="function")flushSync();
+ foto44Fechar();renderPerfil44();foto44AplicarAvatares();
+ if(typeof rebuildRanks==="function")rebuildRanks();
+ toast("Foto de perfil removida.");
+ return true;
+}
+/* foto aparece onde o avatar já aparece: perfil, ranking, comunidade, painel */
+function foto44AplicarAvatares(){
+ var foto=foto44Atual();
+ var prof=$("perfil");
+ if(prof){
+  var wrap=prof.querySelector(".avatarWrap"),img=prof.querySelector(".avatarImg");
+  if(img){
+   if(!img.dataset.padrao44)img.dataset.padrao44=img.src;
+   img.src=foto||img.dataset.padrao44;
+  }
+  if(wrap){
+   wrap.onclick=function(){foto44Abrir()};
+   wrap.title=foto44Liberada()?"Trocar foto de perfil":"Foto de perfil libera no nível 10";
+   var selo=wrap.querySelector(".lock44,.cam44");
+   if(selo)selo.remove();
+   var s=document.createElement("span");
+   s.className=foto44Liberada()?"cam44":"lock44";
+   s.textContent=foto44Liberada()?"📷":"🔒";
+   wrap.appendChild(s);
+  }
+ }
+ if(!foto)return;
+ document.querySelectorAll(".ravatarInit").forEach(function(el){
+  var rank=el.closest(".rank"),nome=rank&&rank.querySelector(".who b span");
+  if(nome&&nome.textContent===ME)el.innerHTML='<img src="'+foto+'" alt="">';
+ });
+ document.querySelectorAll(".pod").forEach(function(el){
+  var b=el.querySelector("b");
+  if(b&&b.textContent===ME&&!el.querySelector(".podFoto44")){
+   var i=document.createElement("img");i.className="podFoto44";i.src=foto;i.alt="";
+   b.parentNode.insertBefore(i,b);
+  }
+ });
+ document.querySelectorAll(".senderRow").forEach(function(el){
+  var b=el.querySelector("b");
+  if(b&&b.textContent===ME&&!el.querySelector(".senderFoto44")){
+   var i=document.createElement("img");i.className="senderFoto44";i.src=foto;i.alt="";
+   el.insertBefore(i,el.firstChild);
+  }
+ });
+ document.querySelectorAll(".admAvatar").forEach(function(el){
+  var linha=el.closest(".admLine,.admSheetTop"),h=linha&&linha.querySelector("h2,.tx b,b");
+  var nome=h?h.textContent.replace(/ADMIN|Testador/g,"").trim():"";
+  if(nome===ME||(linha&&linha.textContent.indexOf(ME)>-1&&el.textContent.length<=2))
+   el.innerHTML='<img src="'+foto+'" alt="">';
+ });
+}
+/* dica/cadeado entram no card; avatar e listas acompanham */
+var _renderPerfil44Foto=renderPerfil44;
+renderPerfil44=function(){
+ _renderPerfil44Foto();
+ var slot=$("perfil44Slot");
+ if(slot&&!(typeof semConta39==="function"&&semConta39())
+    &&slot.innerHTML.indexOf("fotoHint44")<0)
+  slot.innerHTML+=foto44Hint();
+ foto44AplicarAvatares();
+};
+if(typeof rankTab==="function"){
+ var _rankTab44=rankTab;
+ rankTab=function(btn,key){_rankTab44(btn,key);foto44AplicarAvatares()};
+}
+if(typeof renderMembers==="function"){
+ var _renderMembers44=renderMembers;
+ renderMembers=function(){_renderMembers44();foto44AplicarAvatares()};
+}
+if(typeof refreshCards==="function"){
+ var _refreshCards44=refreshCards;
+ refreshCards=function(){_refreshCards44();foto44AplicarAvatares()};
+}
+var _go44=go;
+go=function(id,fromHash){_go44(id,fromHash);foto44AplicarAvatares()};
+/* subir de nível libera na hora, sem recarregar */
+if(typeof creditXP==="function"){
+ var _creditXP44=creditXP;
+ creditXP=function(source,amount,opts){
+  var antes=foto44Nivel(),r=_creditXP44(source,amount,opts);
+  if(antes<FOTO44_NIVEL&&foto44Nivel()>=FOTO44_NIVEL){
+   if(typeof jmgNotify==="function")
+    jmgNotify("📷 Foto de perfil liberada","Você chegou ao nível 10: toque no avatar do perfil pra colocar sua foto.");
+   renderPerfil44();
+  }
+  return r;
+ };
+}
+(function jmgInit44Foto(){try{renderPerfil44()}catch(e){}})();
+</script>
 <script>
 /* v41: todas as camadas já rodaram e a tela (Início ou aba do hash)
    já está no visual final; espera a pintura e só então revela. */
