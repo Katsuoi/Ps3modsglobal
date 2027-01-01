@@ -13917,5 +13917,197 @@ window.classes57={CLASSES:CLASSES57,current:current57,choose:choose57,
 render57();
 })();
 </script>
+<!-- ================= v57 (cont.): molduras animadas + XP semana/mês e ligas =================
+ Pedidos Zyrt 01/01/2027 14:12–14:13 -03: moderador com círculo girando na
+ foto e jeito de trocar; membros ganham molduras por missões difíceis.
+ Ficha mostrava XP da semana mas não o do mês: agora semana e mês, liga da
+ semana, do mês e da temporada, posição só quando existe de verdade. -->
+<style>
+/* moldura: anel girando leve (só transform), discreto */
+.mold57{position:relative!important}
+.mold57::after{content:"";position:absolute;inset:-4px;border-radius:50%;pointer-events:none;
+ background:conic-gradient(from 0deg,transparent 0 18%,var(--m57a,#f5c451) 30%,transparent 42% 58%,var(--m57b,#9b5cff) 70%,transparent 82% 100%);
+ -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));
+ mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));
+ animation:mold57spin 9s linear infinite}
+@keyframes mold57spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.mold57::after{animation:none}}
+.mold57-moderador{--m57a:#9b5cff;--m57b:#f5c451}
+.mold57-admin{--m57a:#f5c451;--m57b:#ffdf8a}
+.mold57-classe{--m57a:#3ecf6e;--m57b:#f5c451}
+.mold57-temporada{--m57a:#4db2ff;--m57b:#9b5cff}
+.mold57-lenda{--m57a:#ff5c8a;--m57b:#f5c451}
+.mold57Box{margin-top:12px;background:#17121f;border:1px solid #ffffff17;border-radius:16px;padding:13px}
+.mold57Box h3{margin:0 0 3px;font-size:15px;color:#f3e9d2}
+.mold57Box p{margin:0 0 10px;color:#b9aec9;font-size:12px;line-height:1.45}
+.mold57Grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(min-width:640px){.mold57Grid{grid-template-columns:repeat(6,1fr)}}
+.mold57Opt{background:#100c18;border:1px solid #ffffff1c;border-radius:13px;padding:10px 6px;color:#e9e2f5;
+ display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;min-height:82px}
+.mold57Opt.on{border-color:#f5c451;box-shadow:0 0 0 1px #f5c45166}
+.mold57Opt.lock{opacity:.55}
+.mold57Opt small{color:#a99bbd;font-size:10px;line-height:1.3;text-align:center}
+.mold57Ava{width:40px;height:40px;border-radius:50%;background:linear-gradient(145deg,#3a2a55,#17121f);
+ display:flex;align-items:center;justify-content:center;font-weight:800;color:#f5c451}
+.xp57Grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.xp57Card{background:#100c18;border:1px solid #ffffff17;border-radius:13px;padding:10px 12px}
+.xp57Card b{display:block;font-size:17px;color:#f5c451}
+.xp57Card span{font-size:11px;color:#b9aec9;display:block;line-height:1.45}
+.xp57Liga{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.xp57Liga span{background:#241a38;border:1px solid #9b5cff44;color:#e9e2f5;border-radius:999px;
+ padding:5px 10px;font-size:11.5px}
+</style>
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+function esc57(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+ return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function conta57(){return typeof contaGoogle35==="function"?contaGoogle35():null}
+function papel57(){var c=conta57();return c?(c.role||"membro"):"membro"}
+function nivel57(){try{return levelFromXP(S.xp.total)}catch(e){return 1}}
+function pontosClasse57(){try{var st=typeof CL57!=="undefined"?CL57.state():null;
+ if(!st)return 0;return Object.keys(st.pontos||{}).reduce(function(a,k){return a+(st.pontos[k]||0)},0)}catch(e){return 0}}
+var MOLDURAS57=[
+ {id:"nenhuma",nome:"Sem moldura",req:"Sempre liberada",ok:function(){return true}},
+ {id:"moderador",nome:"Moderador",req:"Só moderador/admin",ok:function(){return papel57()==="moderador"||papel57()==="admin"}},
+ {id:"admin",nome:"Admin",req:"Só admin",ok:function(){return papel57()==="admin"}},
+ {id:"classe",nome:"Mestre da classe",req:"100 pontos de classe (missões difíceis, teto diário)",ok:function(){return pontosClasse57()>=100}},
+ {id:"temporada",nome:"Temporada",req:"1.000 XP no mês (só fonte verificada)",ok:function(){return (S.xp.month||0)>=1000}},
+ {id:"lenda",nome:"Lenda",req:"Nível 12 da conta",ok:function(){return nivel57()>=12}}
+];
+function molduraState57(){
+ if(!S.moldura57||typeof S.moldura57!=="object")S.moldura57={equipada:""};
+ return S.moldura57;
+}
+function molduraOk57(id){var m=MOLDURAS57.filter(function(x){return x.id===id})[0];
+ return !!m&&m.ok()}
+function molduraEquipada57(){
+ var st=molduraState57();
+ if(st.equipada&&molduraOk57(st.equipada))return st.equipada;
+ /* moderador/admin já entra com a moldura especial, sem precisar caçar */
+ if(papel57()==="admin")return "admin";
+ if(papel57()==="moderador")return "moderador";
+ return "";
+}
+window.equiparMoldura57=function(id){
+ if(!molduraOk57(id)){if(typeof toast==="function")toast("Essa moldura ainda não foi conquistada.");return false}
+ molduraState57().equipada=id==="nenhuma"?"":id;
+ if(typeof jmgSave==="function")jmgSave();
+ renderMolduras57();decorarMoldura57();
+ if(typeof toast==="function")toast(id==="nenhuma"?"Moldura removida.":"Moldura equipada.");
+ return true;
+};
+function aplicarMoldura57(el){
+ if(!el)return;
+ MOLDURAS57.forEach(function(m){el.classList.remove("mold57-"+m.id)});
+ el.classList.remove("mold57");
+ var eq=molduraEquipada57();
+ if(eq){el.classList.add("mold57");el.classList.add("mold57-"+eq)}
+}
+function decorarMoldura57(){
+ if(typeof S==="undefined")return;
+ document.querySelectorAll("#perfil .avatarWrap,#perfil .profileAvatar57").forEach(aplicarMoldura57);
+ /* ranking/comunidade/guilda/postado por: só onde o nome é o da própria conta */
+ var c=conta57(),meuNome=c?(c.nome||c.name||""):"";
+ var slug=typeof ME!=="undefined"?ME:"";
+ document.querySelectorAll(".rankRow,.senderRow,.g53Msg,.postedBy51").forEach(function(row){
+  var t=row.textContent||"";
+  if((meuNome&&t.indexOf(meuNome)>-1)||(slug&&t.indexOf(slug)>-1)){
+   row.querySelectorAll(".ravatarInit,.senderAva,.g53Ava,.postedByAva51,img").forEach(function(a){
+    if(a.tagName==="IMG"&&a.parentElement)aplicarMoldura57(a.parentElement);
+    else aplicarMoldura57(a);
+   });
+  }
+ });
+}
+function renderMolduras57(){
+ var perfil=$("perfil");if(!perfil||typeof S==="undefined")return;
+ var old=$("mold57Box");if(old)old.remove();
+ if(typeof semConta39==="function"&&semConta39())return;
+ var eq=molduraEquipada57()||"nenhuma";
+ var box=document.createElement("div");box.id="mold57Box";box.className="mold57Box";
+ box.innerHTML="<h3>Moldura da foto</h3><p>Moderador e admin têm círculo girando próprio. " +
+  "Membro conquista as outras em missão difícil — sem farm, teto diário vale. Aparece no perfil, ranking, comunidade, guilda e no “Postado por”.</p>" +
+  '<div class="mold57Grid">' + MOLDURAS57.map(function(m){
+   var ok=m.ok();
+   return '<button type="button" class="mold57Opt'+(eq===m.id?" on":"")+(ok?"":" lock")+'" ' +
+    'onclick="equiparMoldura57(\''+m.id+'\')">' +
+    '<span class="mold57Ava'+(m.id!=="nenhuma"?" mold57 mold57-"+m.id:"")+'">K</span>' +
+    "<b>"+esc57(m.nome)+"</b><small>"+(ok?(eq===m.id?"Equipada":"Toque pra equipar"):esc57(m.req))+"</small></button>";
+  }).join("") + "</div>";
+ var classes=$("classes57Box");
+ if(classes&&classes.parentNode)classes.parentNode.insertBefore(box,classes.nextSibling);
+ else perfil.appendChild(box);
+ decorarMoldura57();
+}
+/* ---------- XP semana/mês + ligas ---------- */
+function ligaPorXP57(xp,escala){
+ var lim=[0,100,300,600,1000].map(function(v){return v*escala});
+ var nomes=["Bronze","Prata","Ouro","Ébano","Dragão"],i=0;
+ lim.forEach(function(v,idx){if(xp>=v)i=idx});
+ return nomes[i];
+}
+function posicao57(lista){
+ try{
+  var c=conta57(),nomes=[typeof ME!=="undefined"?ME:"",c?(c.nome||c.name||""):"",c?(c.slug||""):""].filter(Boolean);
+  for(var i=0;i<(lista||[]).length;i++){
+   if(nomes.indexOf(lista[i][0])>-1)return (i+1)+"º de "+lista.length;
+  }
+ }catch(e){}
+ return "sem posição ainda";
+}
+function resumoXP57(){
+ var sem=S.xp.week||0,mes=S.xp.month||0;
+ var ligaSem=typeof LEAGUES!=="undefined"&&typeof jmgLeagueIndex==="function"?LEAGUES[jmgLeagueIndex()]:ligaPorXP57(sem,1);
+ var ligaMes=ligaPorXP57(mes,4);
+ var mesNome="";try{mesNome=new Date().toLocaleDateString("pt-BR",{month:"long"})}catch(e){}
+ return '<div class="xp57Grid">' +
+  '<div class="xp57Card"><b>'+sem+' XP</b><span>na semana · posição '+esc57(posicao57(typeof ranks!=="undefined"?ranks.semanal:[]))+'</span></div>' +
+  '<div class="xp57Card"><b>'+mes+' XP</b><span>no mês'+(mesNome?" ("+esc57(mesNome)+")":"")+' · posição '+esc57(posicao57(typeof ranks!=="undefined"?ranks.mensal:[]))+'</span></div>' +
+  "</div>" +
+  '<div class="xp57Liga"><span>Liga da semana: <b>'+esc57(ligaSem)+'</b></span>' +
+  '<span>Liga do mês: <b>'+esc57(ligaMes)+'</b></span>' +
+  '<span>Temporada: <b>'+esc57(ligaMes)+'</b> · '+mes+' XP</span></div>';
+}
+function renderXP57(){
+ if(typeof S==="undefined")return;
+ var ficha=$("fichaBox");
+ if(ficha&&!ficha.querySelector(".xp57Grid")){
+  var d=document.createElement("div");d.innerHTML=resumoXP57();ficha.appendChild(d);
+ }
+ var ranking=$("ranking");
+ if(ranking){
+  var old=$("xp57Ranking");if(old)old.remove();
+  if(!(typeof semConta39==="function"&&semConta39())){
+   var box=document.createElement("div");box.id="xp57Ranking";box.className="mold57Box";
+   box.style.margin="12px 18px 0";
+   box.innerHTML="<h3>Teu XP e tuas ligas</h3>"+resumoXP57();
+   var alvo=ranking.querySelector(".titleRow");
+   if(alvo&&alvo.parentNode)alvo.parentNode.insertBefore(box,alvo.nextSibling);
+   else ranking.insertBefore(box,ranking.firstChild);
+  }
+ }
+ var ligas=$("ligas");
+ if(ligas&&!$("xp57Ligas")){
+  var b=document.createElement("div");b.id="xp57Ligas";b.className="panel";
+  b.innerHTML="<h3>Semana, mês e temporada</h3>"+resumoXP57()+
+   '<p class="muted" style="margin-bottom:0">XP só de fonte verificada. Posição aparece quando existe de verdade no ranking — nada inventado.</p>';
+  ligas.appendChild(b);
+ }
+}
+var _ficha57=jmgRenderFicha;
+jmgRenderFicha=function(){_ficha57();renderXP57();renderMolduras57()};
+var _league57=jmgRenderLeague;
+jmgRenderLeague=function(){_league57();renderXP57()};
+var _go57=go;
+go=function(id){var r=_go57(id);
+ setTimeout(function(){renderXP57();renderMolduras57();decorarMoldura57()},0);
+ return r};
+window.MOLD57={lista:MOLDURAS57,ok:molduraOk57,equipada:molduraEquipada57,
+ equipar:window.equiparMoldura57,ligaPorXP:ligaPorXP57,posicao:posicao57,resumo:resumoXP57};
+setTimeout(function(){renderXP57();renderMolduras57();decorarMoldura57()},0);
+})();
+</script>
 
 </body></html>
