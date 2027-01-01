@@ -6129,4 +6129,280 @@ function bot32RenderAll(){
 })();
 </script>
 
+
+<style id="v34-deslizar-foto">
+/* v34: deslizar o dedo na foto ampliada e na galeria (print PAN Sofia: só setinha passava) */
+#lightbox{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.96);overscroll-behavior:contain}
+#lightbox .lbTop{position:relative;z-index:3;padding:calc(env(safe-area-inset-top) + 14px) 16px 8px}
+#lightbox .lbTop .iconBtn{width:48px;height:48px;flex:none;font-size:19px}
+#lbCount{font-variant-numeric:tabular-nums;font-weight:800;color:var(--gold2)}
+.lbStage{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none;cursor:grab}
+.lbStage:active{cursor:grabbing}
+.lbTrack{display:flex;height:100%;will-change:transform}
+.lbTrack.snap{transition:transform .3s cubic-bezier(.22,.9,.28,1)}
+.lbSlide{flex:0 0 100%;height:100%;display:flex;align-items:center;justify-content:center}
+.lbSlide img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
+#lightbox>#lbImg{display:none}
+#lightbox .lbNav{position:absolute;left:0;right:0;z-index:3;pointer-events:none;
+ bottom:calc(env(safe-area-inset-bottom) + 96px);padding:0 16px}
+#lightbox .lbNav button{pointer-events:auto;width:58px;height:58px;font-size:30px;line-height:1;
+ background:rgba(16,13,24,.72);backdrop-filter:blur(10px);box-shadow:0 10px 26px #000a}
+#lightbox .lbNav button:active{transform:scale(.94)}
+.lbHint{position:absolute;left:0;right:0;z-index:3;text-align:center;pointer-events:none;
+ bottom:calc(env(safe-area-inset-bottom) + 164px);color:#ffffffb8;font-size:12.5px;font-weight:700;
+ text-shadow:0 2px 10px #000}
+@media (min-width:700px){
+ #lightbox .lbNav{bottom:calc(env(safe-area-inset-bottom) + 34px);padding:0 28px}
+ .lbHint{bottom:calc(env(safe-area-inset-bottom) + 102px)}
+}
+/* foto grande do mod: deslizar passa a galeria, rolar pra baixo continua normal */
+#detalhe .hero{touch-action:pan-y}
+#detalhe .hero #dImg{user-select:none;-webkit-user-select:none;-webkit-user-drag:none;will-change:transform}
+.galCount34{position:absolute;top:10px;right:10px;z-index:4;padding:5px 10px;border-radius:999px;
+ background:rgba(10,8,16,.72);border:1px solid var(--goldline);color:var(--gold2);
+ font-size:11.5px;font-weight:900;font-variant-numeric:tabular-nums;pointer-events:none;backdrop-filter:blur(8px)}
+/* fileiras roláveis: dedo desliza sem travar a página */
+.catChips,.chips,.galThumbs,.admTabs,.tabs{
+ overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;
+ touch-action:pan-x pan-y;scrollbar-width:none}
+.catChips::-webkit-scrollbar,.chips::-webkit-scrollbar,.galThumbs::-webkit-scrollbar,
+.admTabs::-webkit-scrollbar,.tabs::-webkit-scrollbar{display:none}
+.galThumbs{scroll-snap-type:x proximity}
+.galThumbs button{scroll-snap-align:start}
+</style>
+<script>
+/* v34: gesto de deslizar no lightbox + foto do mod + fileiras roláveis */
+(function(){
+"use strict";
+/* decisão pura do gesto (testável): dx<0 esquerda=próxima, dx>0 direita=anterior, dy>0 baixo=fechar */
+function decide34(dx,dy,dt,width){
+ dt=Math.max(1,dt||1);width=width||390;
+ var ax=Math.abs(dx),ay=Math.abs(dy);
+ if(ay>ax*1.15){
+  if(dy>=90||(dy>=48&&dy/dt>=0.5))return "close";
+  return "stay";
+ }
+ if(ax<ay*1.15)return "stay";
+ var lim=Math.max(46,Math.min(70,width*0.16));
+ if(ax>=lim||(ax>=24&&ax/dt>=0.42))return dx<0?"next":"prev";
+ return "stay";
+}
+function clamp34(i,n){return Math.max(0,Math.min(i,Math.max(0,n-1)))}
+if(typeof window!=="undefined")window.JMG34={decide:decide34,clamp:clamp34};
+if(typeof document==="undefined"||typeof document.getElementById!=="function"||
+   typeof document.querySelector!=="function")return;
+function $(id){return document.getElementById(id)}
+var lb=$("lightbox");if(!lb)return;
+
+/* ----- estrutura: palco + trilho de fotos que acompanha o dedo ----- */
+var stage=document.createElement("div");stage.className="lbStage";stage.id="lbStage";
+var track=document.createElement("div");track.className="lbTrack";track.id="lbTrack";
+stage.appendChild(track);
+var oldImg=$("lbImg");
+if(oldImg&&oldImg.parentNode)oldImg.parentNode.insertBefore(stage,oldImg);
+else lb.appendChild(stage);
+var hint=document.createElement("div");hint.className="lbHint";hint.textContent="Deslize para passar as fotos";
+lb.appendChild(hint);
+
+function buildTrack34(){
+ track.innerHTML=(_lbImgs||[]).map(function(u){
+  return '<div class="lbSlide"><img src="'+esc(u)+'" alt="" draggable="false" onerror="jmgImgFallback(this)"></div>';
+ }).join("");
+}
+function paint34(dx,dy,animate){
+ track.classList.toggle("snap",!!animate);
+ track.style.transform="translate3d(calc("+(-_lbIdx*100)+"% + "+(dx||0)+"px),"+(dy||0)+"px,0)";
+}
+function syncHero34(){
+ if(typeof _galIdx34!=="undefined")_galIdx34=_lbIdx;
+ var m=(typeof MODS!=="undefined"&&typeof cur!=="undefined")?MODS[cur]:null;
+ var imgs=m?modImages(m):_lbImgs;
+ var img=$("dImg");
+ if(img&&imgs[_lbIdx]&&img.getAttribute("src")!==imgs[_lbIdx])img.src=imgs[_lbIdx];
+ paintGalCount34(imgs.length);
+ document.querySelectorAll("#galBox .galThumbs button").forEach(function(b,i){
+  b.classList.toggle("on",i===_lbIdx)});
+}
+var _show34=jmgLbShow;
+jmgLbShow=function(animate){
+ if(!_lbImgs||!_lbImgs.length)return;
+ _lbIdx=clamp34(_lbIdx,_lbImgs.length);
+ if(track.children.length!==_lbImgs.length)buildTrack34();
+ var c=$("lbCount");if(c)c.textContent=(_lbIdx+1)+" / "+_lbImgs.length;
+ var oi=$("lbImg");if(oi)oi.src=_lbImgs[_lbIdx]||"";
+ paint34(0,0,animate!==false);
+ lb.style.background="";
+ syncHero34();
+};
+var _open34=openLightbox;
+openLightbox=function(i){
+ _open34(i);buildTrack34();paint34(0,0,false);
+ if(window.requestAnimationFrame)requestAnimationFrame(function(){paint34(0,0,false)});
+};
+lbStep=function(d){
+ if(!_lbImgs||!_lbImgs.length)return;
+ var n=_lbIdx+d,wrap=false;
+ if(n<0){n=_lbImgs.length-1;wrap=true}
+ if(n>=_lbImgs.length){n=0;wrap=true}
+ _lbIdx=n;jmgLbShow(!wrap);
+};
+var _close34=closeLightbox;
+closeLightbox=function(){
+ paint34(0,0,false);lb.style.background="";_close34();syncHero34();
+};
+
+/* ----- gesto no lightbox: toque e mouse, foto segue o dedo ----- */
+var drag=null,suppressClickUntil=0;
+stage.addEventListener("pointerdown",function(e){
+ if(drag)return;
+ drag={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,
+       t0:Date.now(),axis:null,moved:false};
+ try{stage.setPointerCapture(e.pointerId)}catch(err){}
+});
+stage.addEventListener("pointermove",function(e){
+ if(!drag||e.pointerId!==drag.id)return;
+ drag.x=e.clientX;drag.y=e.clientY;
+ var dx=drag.x-drag.x0,dy=drag.y-drag.y0;
+ if(!drag.axis){
+  if(Math.abs(dx)<8&&Math.abs(dy)<8)return;
+  drag.axis=Math.abs(dx)>=Math.abs(dy)*1.15?"x":(Math.abs(dy)>=Math.abs(dx)*1.15?"y":null);
+  if(!drag.axis)return;
+ }
+ drag.moved=true;
+ if(e.cancelable)e.preventDefault();
+ if(drag.axis==="x"){
+  var rdx=dx;
+  if((_lbIdx===0&&dx>0)||(_lbIdx===_lbImgs.length-1&&dx<0))rdx=dx*0.35; /* ponta: resistência, sem tela vazia */
+  paint34(rdx,0,false);
+ }else{
+  var rdy=dy>0?dy:dy*0.25;
+  paint34(0,rdy,false);
+  lb.style.background="rgba(0,0,0,"+Math.max(0.35,0.96-Math.max(0,dy)/520)+")";
+ }
+});
+function endDrag34(e,cancelled){
+ if(!drag||e.pointerId!==drag.id)return;
+ var dx=drag.x-drag.x0,dy=drag.y-drag.y0,dt=Date.now()-drag.t0;
+ var wasMoved=drag.moved;drag=null;
+ if(wasMoved)suppressClickUntil=Date.now()+350;
+ if(cancelled){paint34(0,0,true);lb.style.background="";return}
+ var act=decide34(dx,dy,dt,stage.clientWidth||window.innerWidth||390);
+ if(act==="close"){closeLightbox();return}
+ if(act==="next")_lbIdx=clamp34(_lbIdx+1,_lbImgs.length);
+ if(act==="prev")_lbIdx=clamp34(_lbIdx-1,_lbImgs.length);
+ lb.style.background="";
+ jmgLbShow(true); /* encaixa na foto certa; arrasto curto volta pra mesma */
+}
+stage.addEventListener("pointerup",function(e){endDrag34(e,false)});
+stage.addEventListener("pointercancel",function(e){endDrag34(e,true)});
+/* tocar fora da foto (área preta) fecha; tocar na foto não */
+stage.addEventListener("click",function(e){
+ if(Date.now()<suppressClickUntil)return;
+ var img=track.children[_lbIdx]&&track.children[_lbIdx].querySelector("img");
+ if(!img||!img.naturalWidth){return}
+ var r=stage.getBoundingClientRect();
+ var scale=Math.min(r.width/img.naturalWidth,r.height/img.naturalHeight);
+ var w=img.naturalWidth*scale,h=img.naturalHeight*scale;
+ var x=e.clientX-r.left,y=e.clientY-r.top;
+ if(x<(r.width-w)/2||x>(r.width+w)/2||y<(r.height-h)/2||y>(r.height+h)/2)closeLightbox();
+});
+
+/* ----- foto grande da página do mod: deslizar passa a galeria ----- */
+var _galIdx34=0,_galMod34=null;
+function paintGalCount34(total){
+ var hero=document.querySelector("#detalhe .hero");if(!hero)return;
+ var el=hero.querySelector(".galCount34");
+ if(!total||total<2){if(el)el.remove();return}
+ if(!el){el=document.createElement("span");el.className="galCount34";hero.appendChild(el)}
+ el.textContent=(_galIdx34+1)+" / "+total+" · deslize";
+}
+var _renderGallery34=jmgRenderGallery;
+jmgRenderGallery=function(m){
+ _renderGallery34(m);
+ var imgs=modImages(m);
+ if(_galMod34!==m.id){_galMod34=m.id;_galIdx34=0}
+ _galIdx34=clamp34(_galIdx34,imgs.length);
+ var img=$("dImg");
+ if(img&&imgs[_galIdx34])img.src=imgs[_galIdx34];
+ paintGalCount34(imgs.length);
+ document.querySelectorAll("#galBox .galThumbs button").forEach(function(b,i){
+  b.classList.toggle("on",i===_galIdx34)});
+};
+(function heroSwipe34(){
+ var hero=document.querySelector("#detalhe .hero");if(!hero)return;
+ var img=$("dImg");if(img)img.draggable=false;
+ var d=null,suppressUntil=0;
+ hero.addEventListener("pointerdown",function(e){
+  if(e.target.closest&&e.target.closest("button,a"))return;
+  d={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,t0:Date.now(),axis:null};
+ });
+ hero.addEventListener("pointermove",function(e){
+  if(!d||e.pointerId!==d.id)return;
+  d.x=e.clientX;d.y=e.clientY;
+  var dx=d.x-d.x0,dy=d.y-d.y0;
+  if(!d.axis){
+   if(Math.abs(dx)<10&&Math.abs(dy)<10)return;
+   d.axis=Math.abs(dx)>=Math.abs(dy)*1.2?"x":"y"; /* vertical: página rola normal */
+  }
+  if(d.axis==="x"&&img){
+   if(e.cancelable)e.preventDefault();
+   img.style.transition="none";
+   img.style.transform="translateX("+(dx*0.35)+"px)";
+   img.style.opacity=String(Math.max(0.55,1-Math.abs(dx)/420));
+  }
+ });
+ function end(e,cancelled){
+  if(!d||e.pointerId!==d.id)return;
+  var dx=d.x-d.x0,dy=d.y-d.y0,dt=Date.now()-d.t0,axis=d.axis;d=null;
+  if(img){img.style.transition="transform .25s ease,opacity .25s ease";
+   img.style.transform="";img.style.opacity=""}
+  if(cancelled||axis!=="x")return;
+  if(Math.abs(dx)>10)suppressUntil=Date.now()+350;
+  var m=(typeof MODS!=="undefined"&&typeof cur!=="undefined")?MODS[cur]:null;
+  if(!m)return;
+  var imgs=modImages(m);if(imgs.length<2)return;
+  var act=decide34(dx,dy,dt,hero.clientWidth||390);
+  if(act==="next")_galIdx34=clamp34(_galIdx34+1,imgs.length);
+  else if(act==="prev")_galIdx34=clamp34(_galIdx34-1,imgs.length);
+  else return;
+  if(img)img.src=imgs[_galIdx34];
+  paintGalCount34(imgs.length);
+  document.querySelectorAll("#galBox .galThumbs button").forEach(function(b,i){
+   b.classList.toggle("on",i===_galIdx34)});
+ }
+ hero.addEventListener("pointerup",function(e){end(e,false)});
+ hero.addEventListener("pointercancel",function(e){end(e,true)});
+ if(img)img.onclick=function(){
+  if(Date.now()<suppressUntil)return;
+  openLightbox(_galIdx34);
+ };
+})();
+
+/* ----- fileiras roláveis: arrastar com o mouse também (dedo já rola nativo) ----- */
+document.addEventListener("pointerdown",function(e){
+ if(e.pointerType!=="mouse")return;
+ var row=e.target.closest&&e.target.closest(".catChips,.chips,.galThumbs,.admTabs,.tabs,.insignias");
+ if(!row||row.scrollWidth<=row.clientWidth+4)return;
+ var x0=e.clientX,sl=row.scrollLeft,moved=false;
+ function mv(ev){
+  var dx=ev.clientX-x0;
+  if(Math.abs(dx)>5)moved=true;
+  if(moved)row.scrollLeft=sl-dx;
+ }
+ function up(){
+  document.removeEventListener("pointermove",mv);
+  document.removeEventListener("pointerup",up);
+  if(moved){
+   var block=function(ev){ev.stopPropagation();ev.preventDefault();
+    document.removeEventListener("click",block,true)};
+   document.addEventListener("click",block,true);
+   setTimeout(function(){document.removeEventListener("click",block,true)},80);
+  }
+ }
+ document.addEventListener("pointermove",mv);
+ document.addEventListener("pointerup",up);
+});
+})();
+</script>
+
 </body></html>
