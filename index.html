@@ -1171,7 +1171,7 @@ body[data-accent="azul"]{--accent:#4fa8d9;--accent2:#a6d8f2;--gold:#4fa8d9;--gol
 <div class="screen" id="bot">
  <div class="titleRow"><h1 class="title">Bot de Conversão</h1></div>
  <div class="panel">
-  <p class="muted" style="margin-top:0">Site e bot na mesma conta: seus tickets, seu plano e suas conversões num lugar só. Envie o mod de PC e receba convertido pro console.</p>
+  <p class="muted" style="margin-top:0">Site e bot na mesma conta: seus tickets, seu plano e suas conversões num lugar só. Envie o mod de PC e receba convertido pro console — a conversão acontece no bot, na plataforma que você escolher.</p>
   <div class="seg" style="margin:14px 0 0">
    <button class="on" onclick="jmgBotPlat(this,'PS3')">PlayStation 3</button>
    <button onclick="jmgBotPlat(this,'Xbox 360')">Xbox 360</button>
@@ -5130,7 +5130,12 @@ jmgTouchStreak=function(){sanitizeState();return _jmgTouchStreak30()};
 /* relógio do servidor de teste quando sincroniza */
 var _flushSync30=typeof flushSync==="function"?flushSync:null;
 
-/* ---------- aba do bot interligada (v30) ---------- */
+/* ---------- aba do bot interligada (v30) ----------
+   Contrato desenhado das propostas da Penélope (31/12/2026), aguardando
+   aprovação do Zyrt/Katsuo: bot dono da identidade verificada e do saldo
+   único de tickets; site dono de XP/insígnias/confirmação; código de
+   vínculo 15 min uso único; prêmio idempotente com estorno; status sem
+   número interno. Confirmado: ban trava site e bot; código gerado no bot. */
 var BOT_PUBLIC_LINK=""; /* entra quando o Katsuo liberar o link público do bot */
 function botState(){
  if(isBanned())return "banido";
@@ -5169,7 +5174,7 @@ jmgRenderBot=function(){
   ?'<div class="row"><span>Tickets da conta do bot</span><b>🎟 '+esc(snap.tickets)+'</b></div>'
    +'<div class="row"><span>Plano</span><b>'+esc(snap.plan||"—")+'</b></div>'
   :'<div class="row"><span>Tickets do site</span><b>🎟 '+(me?me.tickets:0)+'</b></div>'
-   +'<p class="muted" style="margin:4px 0 0">Depois do vínculo, o saldo que vale é o da conta do bot — sem somar duplicado.</p>';
+   +'<p class="muted" style="margin:4px 0 0">Depois do vínculo, o saldo é único e mora na conta do bot — o site só lê, sem somar duplicado. Prêmio ganho aqui credita lá; se uma confirmação for provada falsa, o prêmio pode ser estornado.</p>';
  var head='<h3>Sua conta site + bot</h3>'+ticketsHtml
   +'<div class="row"><span>Conta do site</span><b>'+(isLogged()?esc(S.account.username):"sem conta")+'</b></div>'
   +'<div class="row"><span>Conta do bot</span><b>'+esc(st==="vinculado"?"vinculada ✓":st==="pendente"?"código aguardando validação":"não vinculada")+'</b></div>';
@@ -5183,14 +5188,14 @@ jmgRenderBot=function(){
    +'<div class="actions"><button class="btnGold big" onclick="requireAccount(\'converter mod\')">ENTRAR / CRIAR CONTA</button></div>';
  }else if(st==="sem_vinculo"||st==="pendente"){
   body='<h3 style="margin-top:20px">Vincular a conta do bot</h3>'
-   +'<div class="row"><span>1. No bot, gera seu código de vínculo</span><b>🤖</b></div>'
+   +'<div class="row"><span>1. No bot, gera seu código de vínculo (vale 15 minutos)</span><b>🤖</b></div>'
    +'<div class="row"><span>2. Cola o código aqui no site</span><b>📋</b></div>'
    +'<div class="row"><span>3. Tickets, plano e conversões aparecem aqui</span><b>✓</b></div>'
    +(st==="pendente"?'<p class="muted">Código '+esc(S.account.botCodeHint||"")+' registrado, aguardando validação. Se gerou outro código, cola o novo aqui.</p>':"")
    +'<label class="fieldLabel" for="botCodeInput">Código gerado no bot</label>'
    +'<input class="fieldInput" id="botCodeInput" type="text" placeholder="Cole o código do bot" autocomplete="off">'
    +'<div class="actions"><button class="btnGold" onclick="botLinkSubmit()">VINCULAR COM CÓDIGO DO BOT</button></div>'
-   +'<p class="muted" style="margin-bottom:0">Sem compartilhar senha: o código é de uso único e só liga as duas contas.</p>';
+   +'<p class="muted" style="margin-bottom:0">Sem compartilhar senha: o código é de uso único, vale 15 minutos e só liga as duas contas. Gerar um novo invalida o anterior.</p>';
  }else{
   body='<h3 style="margin-top:20px">Converter pra '+esc(plat)+'</h3>'
    +'<label class="fieldLabel" for="botLink">Link do mod de PC</label>'
