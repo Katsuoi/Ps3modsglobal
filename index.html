@@ -7903,6 +7903,282 @@ googleButtonHTML35=function(){
  #waitList{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 </style>
+<style id="v42-bot-agente">
+/* v42: seção Bot/Agente no Painel Admin (modelo do Zyrt).
+   Agente único de moderação dos dois sites, painel principal aqui.
+   Ponte preparada e honesta: sem rotas/secret confirmados, nada finge
+   dado real nem sucesso. Nenhum segredo neste arquivo. */
+.ponte42Status{display:flex;gap:10px;align-items:flex-start;margin:0 16px 12px;padding:12px 14px;
+ border:1px solid #f0c75e55;border-radius:15px;background:#f0c75e14;font-size:13px;line-height:1.5}
+.ponte42Status .dot{width:10px;height:10px;flex:none;margin-top:4px;border-radius:50%;
+ background:#f0c75e;box-shadow:0 0 0 4px #f0c75e22}
+.ponte42Status.ligada{border-color:#3ecf6e55;background:#3ecf6e12}
+.ponte42Status.ligada .dot{background:#3ecf6e;box-shadow:0 0 0 4px #3ecf6e22}
+.ponte42Status small{display:block;color:var(--muted);font-size:12px}
+.ag42Filters{display:flex;gap:7px;overflow-x:auto;padding:0 16px 12px;scrollbar-width:none}
+.ag42Filters::-webkit-scrollbar{display:none}
+.ag42Filters button{flex:none;min-height:34px;padding:7px 13px;border-radius:999px;
+ border:1px solid var(--line);background:#ffffff08;color:var(--muted);
+ font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.ag42Filters button.on{background:linear-gradient(145deg,#f6dd9a,#e3b95e 55%,#c08f36);
+ color:#201503;border-color:transparent}
+.ag42Row{display:flex;gap:10px;align-items:flex-start;padding:11px 16px;border-top:1px solid var(--line)}
+.ag42Row:first-of-type{border-top:0}
+.ag42Ic{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:11px;
+ background:#d9a94f18;border:1px solid var(--goldline);font-size:15px}
+.ag42Main{flex:1;min-width:0}
+.ag42Main b{display:block;font-size:13.5px;line-height:1.35;overflow-wrap:anywhere}
+.ag42Main small{display:block;margin-top:2px;color:var(--muted);font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.ag42Tag{flex:none;padding:4px 8px;border-radius:999px;font-size:9.5px;font-weight:900;
+ letter-spacing:.05em;text-transform:uppercase;border:1px solid var(--line);color:var(--muted)}
+.ag42Tag.jogos{color:#f2d488;border-color:#d9a94f66}
+.ag42Tag.bot{color:#c9a7ff;border-color:#9b6bff66}
+.ag42Tag.alerta{color:#ffb3b3;border-color:#ff6b6b66}
+.ag42Empty{padding:4px 16px 14px;color:var(--muted);font-size:13px;line-height:1.55}
+.ag42Actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:0 16px 14px}
+.ag42Actions button{min-height:46px;border-radius:13px;border:1px solid var(--line);
+ background:#ffffff08;color:var(--text);font:inherit;font-size:13px;font-weight:850;cursor:pointer;padding:8px}
+.ag42Actions button.gold{background:linear-gradient(145deg,#f6dd9a,#e3b95e 55%,#c08f36);color:#201503;border-color:transparent}
+.ag42Actions button.danger{color:#ffb3b3;border-color:#ff6b6b55}
+.ag42Actions button:disabled{opacity:.5;cursor:default}
+.ag42Two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+@media(min-width:700px){.ag42Actions{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+<script>
+/* ================= v42: Bot/Agente no Painel Admin =================
+   Decisões: painel principal é este (modelo do Zyrt) controlando o bot
+   pela ponte; agente único dos dois sites; Zyrt manda em tudo, até ban
+   e liberar, com cada ação registrada com autor.
+   A ponte do lado do bot tem operações documentadas, mas as rotas
+   exatas e o secret ainda não chegaram: a camada abaixo fica pronta
+   pra ligar sem refazer a tela e, até lá, mostra "ponte aguardando
+   ligação" sem inventar rota, dado ou sucesso. Secret nunca no
+   código do site nem no chat: entra no servidor da ponte. */
+var PONTE42={
+ /* preencher quando as rotas forem confirmadas pelo lado do bot:
+    base = endereço da ponte de teste; rotas = mapa operação->caminho.
+    Sem isso, ligada() é false e toda chamada falha fechada. */
+ base:"",rotas:null,
+ ligada:function(){return !!(this.base&&this.rotas)},
+ chamar:function(op,dados){
+  if(!this.ligada()||!this.rotas[op]){
+   return Promise.reject(new Error("ponte-aguardando-ligacao"));
+  }
+  /* chamada real entra aqui quando a rota existir: servidor-servidor,
+     idempotente, com autor e motivo; o navegador nunca vê o secret */
+  return Promise.reject(new Error("ponte-aguardando-ligacao"));
+ }
+};
+var AG42_KEY="jmg-v42-agente";
+var AG42={filtro:"todos",log:[]};
+try{var _ag42Raw=localStorage.getItem(AG42_KEY);
+ if(_ag42Raw){var _ag42=JSON.parse(_ag42Raw);
+  if(_ag42&&Array.isArray(_ag42.log))AG42.log=_ag42.log.slice(0,80);}}catch(e){}
+function ag42Save(){try{localStorage.setItem(AG42_KEY,JSON.stringify({log:AG42.log.slice(0,80)}))}catch(e){}}
+function ag42Log(kind,text,result){
+ AG42.log.unshift({at:Date.now(),kind:kind,text:String(text||"").slice(0,240),
+  by:(typeof ME!=="undefined"?ME:"admin"),result:result||""});
+ AG42.log=AG42.log.slice(0,80);ag42Save();
+}
+function ag42Mask(name){
+ var n=String(name||"").trim();if(!n)return "•••";
+ return n.slice(0,1).toUpperCase()+"•••"+(n.length>2?n.slice(-1):"");
+}
+function ag42When(at){
+ var d=new Date(at||Date.now()),hoje=new Date();
+ var hh=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+ return d.toDateString()===hoje.toDateString()?"hoje "+hh
+  :String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+" "+hh;
+}
+function ag42Events(){
+ var ev=[];
+ (typeof BOT32!=="undefined"?BOT32.audit:[]).forEach(function(a){
+  ev.push({at:a.at,site:"bot",kind:a.kind,text:a.text,by:a.by});});
+ AG42.log.forEach(function(a){
+  ev.push({at:a.at,site:"bot",kind:a.kind,text:a.text,by:a.by,result:a.result});});
+ if(typeof ADM!=="undefined"){
+  ADM.reports.filter(function(r){return r.open}).forEach(function(r){
+   ev.push({at:r.at||Date.now(),site:"jogos",kind:"Denúncia aberta",
+    text:(r.mod||r.title||"mod")+" · "+(r.reason||""),by:r.by||""});});
+  ADM.msgs.filter(function(m){return m.unread&&!m.done}).forEach(function(m){
+   ev.push({at:m.at||Date.now(),site:"jogos",kind:"Mensagem não lida",
+    text:(m.from||"membro")+" · "+String(m.text||m.preview||"").slice(0,90),by:""});});
+ }
+ ev.sort(function(a,b){return (b.at||0)-(a.at||0)});
+ if(AG42.filtro==="jogos")ev=ev.filter(function(e){return e.site==="jogos"});
+ if(AG42.filtro==="bot")ev=ev.filter(function(e){return e.site==="bot"});
+ if(AG42.filtro==="acoes")ev=ev.filter(function(e){return e.result});
+ return ev.slice(0,30);
+}
+function ag42Filter(f,btn){
+ AG42.filtro=f;
+ document.querySelectorAll(".ag42Filters button").forEach(function(b){
+  b.classList.toggle("on",b.dataset.f42===f)});
+ renderAgente42();
+}
+function ag42Row(ic,title,sub,tag,tagCls){
+ return '<div class="ag42Row"><span class="ag42Ic">'+ic+'</span><span class="ag42Main"><b>'
+  +esc(title)+'</b><small>'+esc(sub)+'</small></span>'
+  +(tag?'<span class="ag42Tag '+(tagCls||"")+'">'+esc(tag)+'</span>':"")+'</div>';
+}
+function renderAgente42(){
+ var box=$("ag42Box");if(!box)return;
+ var role=(typeof panelRole32==="function")?panelRole32():"membro";
+ var can=role==="admin";
+ var ligada=PONTE42.ligada();
+ var queue=(typeof BOT32!=="undefined")?BOT32.queue.length:0;
+ var reports=(typeof ADM!=="undefined")?ADM.reports.filter(function(r){return r.open}).length:0;
+ var msgs=(typeof ADM!=="undefined")?ADM.msgs.filter(function(m){return m.unread&&!m.done}).length:0;
+ var pend=(typeof ADM!=="undefined")?ADM.pending.length:0;
+ var precisa=reports+msgs+pend+queue+(ligada?0:1);
+ var ev=ag42Events();
+ var hoje=ev.filter(function(e){
+  return new Date(e.at||0).toDateString()===new Date().toDateString()}).length;
+ var members=(typeof ADM!=="undefined")?ADM.members:[];
+ var sel=$("ag42Member"),selVal=sel?sel.value:"";
+ box.innerHTML=
+  '<div class="ponte42Status'+(ligada?" ligada":"")+'"><span class="dot"></span><span><b>'
+  +(ligada?"Ponte ligada":"Ponte aguardando ligação")+'</b><small>'
+  +(ligada?"Eventos e ações dos dois sites por aqui, registrados com autor."
+    :"A tela está pronta no teu modelo. Falta ligar as rotas da ponte e a chave no servidor, fora do chat. Até lá, nenhum dado do bot é inventado e nenhuma ação finge sucesso.")
+  +'</small></span></div>'
+  +'<div class="admBotStats">'
+  +'<div><b>'+precisa+'</b><span>precisa de você</span></div>'
+  +'<div><b>'+hoje+'</b><span>eventos hoje</span></div>'
+  +'<div><b>'+queue+'</b><span>na fila do bot</span></div>'
+  +'<div><b>'+(ligada?"Ligada":"Aguardando")+'</b><span>ponte</span></div></div>'
+  +'<div class="ag42Filters">'
+  +[["todos","Todos"],["jogos","Jogos"],["bot","Bot"],["links","Links"],["acoes","Ações"]]
+    .map(function(f){return '<button data-f42="'+f[0]+'" class="'
+     +(AG42.filtro===f[0]?"on":"")+'" onclick="ag42Filter(\''+f[0]+'\',this)">'+f[1]+'</button>'}).join("")
+  +'</div>'
+  +'<div class="panel" style="margin:0 0 12px"><div class="admPanelHead"><span class="ic">⚠</span>'
+  +'<h3>Precisa de você</h3><span class="count">'+precisa+'</span></div>'
+  +(ligada?"":ag42Row("🔌","Ligar a ponte site+bot",
+     "Rotas e chave combinadas fora do chat; depois liberar/banir daqui reflete no bot.","bot","bot"))
+  +(pend?ag42Row("🎮",pend+" mod(s) pendente(s) de aprovação","Na aba Mods do painel.","jogos","jogos"):"")
+  +(reports?ag42Row("🚩",reports+" denúncia(s) aberta(s)","Na aba Mensagens do painel.","jogos","alerta"):"")
+  +(msgs?ag42Row("✉",msgs+" mensagem(ns) não lida(s)","Na aba Mensagens do painel.","jogos","jogos"):"")
+  +(queue?ag42Row("🤖",queue+" conversão(ões) na fila do bot","Detalhe na fila abaixo.","bot","bot"):"")
+  +(precisa===0?'<p class="ag42Empty">Nada esperando você agora.</p>':"")
+  +'</div>'
+  +'<div class="panel" style="margin:0 0 12px"><div class="admPanelHead"><span class="ic">🕘</span>'
+  +'<h3>Hoje e eventos recentes</h3><span class="count">'+ev.length+'</span></div>'
+  +(AG42.filtro==="links"
+    ?'<p class="ag42Empty">Links vigiados aparecem aqui quando a ponte ligar: o agente confere link off e só marca com confirmação. '
+     +'Sem a ponte, nenhum link é dado como conferido.</p>'
+    :(ev.length?ev.map(function(e){
+       return ag42Row(e.site==="bot"?"🤖":"🎮",e.kind,
+        (e.text||"")+(e.by?" · por "+e.by:"")+" · "+ag42When(e.at)
+        +(e.result?" · "+e.result:""),
+        e.site==="bot"?"bot":"jogos",e.site);}).join("")
+      :'<p class="ag42Empty">Nenhum evento neste filtro ainda. Ações do painel e do agente entram aqui com quem fez.</p>'))
+  +'</div>'
+  +'<div class="panel" style="margin:0 0 12px"><div class="admPanelHead"><span class="ic">🔗</span>'
+  +'<h3>Links vigiados</h3><span class="count">'+(ligada?"ativo":"aguardando")+'</span></div>'
+  +'<p class="ag42Empty">O agente confere os links de download e marca off só com confirmação. '
+  +(ligada?"":"Aguardando a ponte pra conferir de verdade.")+'</p>'
+  +'<div class="ag42Actions"><button '+(can?"":"disabled")
+  +' onclick="ag42Action(\'conferir-links\')">Conferir links agora</button></div></div>'
+  +'<div class="panel" style="margin:0 0 12px"><div class="admPanelHead"><span class="ic">👥</span>'
+  +'<h3>Membros do bot</h3><span class="count">'+members.length+'</span></div>'
+  +'<p class="ag42Empty">Nome mascarado, sem telefone e sem código. '
+  +(can?"Você manda em tudo: liberar, banir, tickets e plano, com motivo e registro."
+       :"Moderador só vê; liberar, banir, tickets e plano são do admin.")+'</p>'
+  +(members.length?members.slice(0,12).map(function(m){
+     return ag42Row("👤",ag42Mask(m.name),
+      (m.verified?"verificada":"não verificada")+" · "+(m.tickets||0)+" tickets · "
+      +(m.plan||"")+(m.status&&m.status!=="ativo"?" · "+m.status:""),
+      m.status==="banido"?"banido":(m.verified?"ok":"pendente"),
+      m.status==="banido"?"alerta":"bot");}).join("")
+    :'<p class="ag42Empty">Nenhum membro carregado neste teste ainda.</p>')
+  +'<div class="admFieldRow"><label for="ag42Member">Pessoa pra ação</label>'
+  +'<select class="admInput" id="ag42Member" '+(can?"":"disabled")+'>'
+  +members.map(function(m,i){return '<option value="'+i+'">'+esc(ag42Mask(m.name))
+     +' · '+esc(m.name)+'</option>'}).join("")+'</select></div>'
+  +'<div class="admFieldRow"><div class="ag42Two">'
+  +'<div><label for="ag42Tickets">Tickets (+/-)</label>'
+  +'<input class="admInput" id="ag42Tickets" type="number" value="1" '+(can?"":"disabled")+'></div>'
+  +'<div><label for="ag42Plan">Plano (mods/semana)</label>'
+  +'<input class="admInput" id="ag42Plan" type="number" min="1" max="100" value="10" '+(can?"":"disabled")+'></div>'
+  +'</div></div>'
+  +'<div class="ag42Actions">'
+  +'<button class="gold" '+(can?"":"disabled")+' onclick="ag42Action(\'liberar\')">Liberar pessoa</button>'
+  +'<button class="danger" '+(can?"":"disabled")+' onclick="ag42Action(\'banir\')">Banir</button>'
+  +'<button '+(can?"":"disabled")+' onclick="ag42Action(\'desbanir\')">Desbanir</button>'
+  +'<button '+(can?"":"disabled")+' onclick="ag42Action(\'tickets\')">Ajustar tickets</button>'
+  +'<button '+(can?"":"disabled")+' onclick="ag42Action(\'plano\')">Mudar plano</button>'
+  +'<button '+(can?"":"disabled")+' onclick="ag42Action(\'abrir-site\')">Abrir site do bot</button>'
+  +'<button class="danger" '+(can?"":"disabled")+' onclick="ag42Action(\'fechar-site\')">Fechar site do bot</button>'
+  +'</div></div>';
+ var sel2=$("ag42Member");if(sel2&&selVal)sel2.value=selVal;
+}
+var AG42_LABELS={"liberar":"Liberar pessoa","banir":"Banir","desbanir":"Desbanir",
+ "tickets":"Ajustar tickets","plano":"Mudar plano","abrir-site":"Abrir site do bot",
+ "fechar-site":"Fechar site do bot","conferir-links":"Conferir links agora"};
+function ag42Action(op){
+ if(typeof admAdminGuard==="function"&&!admAdminGuard())return false;
+ var label=AG42_LABELS[op]||op;
+ var member=null,extra="";
+ if(["liberar","banir","desbanir","tickets","plano"].indexOf(op)>=0){
+  var sel=$("ag42Member");
+  member=(typeof ADM!=="undefined"&&sel)?ADM.members[parseInt(sel.value,10)]:null;
+  if(!member){toast("Escolhe a pessoa primeiro.");return false}
+ }
+ if(op==="tickets"){
+  var d=parseInt(($("ag42Tickets")||{}).value,10);
+  if(!d){toast("Escreve quantos tickets, positivo ou negativo.");return false}
+  extra=(d>0?"+":"")+d+" tickets";
+ }
+ if(op==="plano"){
+  var p=parseInt(($("ag42Plan")||{}).value,10);
+  if(!p||p<1||p>100){toast("Plano válido é de 1 a 100 mods por semana.");return false}
+  extra=p+" mods/semana";
+ }
+ admAsk(label+"?",
+  (member?"Pessoa: "+member.name+" ("+ag42Mask(member.name)+"). ":"")
+  +(extra?extra+". ":"")
+  +(PONTE42.ligada()?"A ação vai pela ponte e fica registrada com teu nome."
+    :"A ponte ainda está aguardando ligação: a tentativa fica registrada aqui, mas nada muda no bot até ligar."),
+  function(reason){
+   if(String(reason||"").trim().length<3){
+    toast("Escreve o motivo pra registrar a ação.");return}
+   var dados={op:op,member:member?member.name:null,extra:extra,
+    reason:reason,by:(typeof ME!=="undefined"?ME:"admin"),
+    idempotencyKey:"ag42-"+Date.now()+"-"+op};
+   PONTE42.chamar(op,dados).then(function(){
+    ag42Log(label,(member?member.name:"")+" · "+reason,"feito pela ponte");
+    renderAgente42();toast("✅ "+label+" feito e registrado.");
+   }).catch(function(){
+    ag42Log(label,(member?member.name:"")+" · "+reason,"aguardando ponte");
+    renderAgente42();
+    toast("🔌 Ponte aguardando ligação: "+label.toLowerCase()
+     +" ficou registrado aqui, mas ainda não mudou no bot.");
+   });
+  },true);
+ return true;
+}
+/* montagem v42: aba Bot vira Bot/Agente e a seção entra no topo dela,
+   mantendo fila, histórico, configurações e registro que já existiam */
+(function jmgInit42(){
+ var tab=document.querySelector('#admTabs .admTab[data-sec="bot"]');
+ if(tab){
+  tab.childNodes.forEach(function(n){
+   if(n.nodeType===3&&n.textContent.trim()==="Bot")n.textContent="Bot/Agente ";});
+ }
+ var sec=$("admSec-bot");
+ if(sec&&!$("ag42Box")){
+  var box=document.createElement("div");box.id="ag42Box";
+  sec.insertBefore(box,sec.firstChild);
+ }
+ var head=sec?sec.querySelector(".admPanelHead h3"):null;
+ if(head&&head.textContent.trim()==="Bot de conversão")
+  head.textContent="Bot de conversão e agente";
+ renderAgente42();
+})();
+var _renderAdmin42=renderAdmin;
+renderAdmin=function(){_renderAdmin42();renderAgente42();};
+</script>
 <script>
 /* v41: todas as camadas já rodaram e a tela (Início ou aba do hash)
    já está no visual final; espera a pintura e só então revela. */
