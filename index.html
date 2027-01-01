@@ -4302,4 +4302,489 @@ confirmGuardEnsure();guardPrune();
 renderWaitAdmin();refreshCards();
 if(cur!=null&&MODS[cur])renderDetailState();
 </script>
+<style>
+/* v29: selo de penalidade e banimento */
+.penaltyWarn{margin:14px 0 0;background:linear-gradient(160deg,#3a1212,#1d0a0a);border:1px solid #ff6b6b88;border-radius:13px;padding:12px 13px;font-size:13.5px;line-height:1.55;color:#ffd9d9}
+.penaltyWarn b{color:#ff9a9a}
+.penaltyTag{display:inline-flex;align-items:center;gap:4px;background:linear-gradient(145deg,#7a1616,#450c0c);border:1px solid #ff6b6baa;color:#ffd9d9;border-radius:999px;padding:2px 8px;font-size:10.5px;font-weight:900;letter-spacing:.02em;vertical-align:middle;margin-left:6px;white-space:nowrap}
+.penaltyTag.banned{background:linear-gradient(145deg,#a11212,#5c0a0a);color:#fff}
+.penaltyPanel{border-color:#ff6b6b66!important;background:linear-gradient(160deg,#241014,#120d09)}
+.penaltySeal{display:flex;gap:11px;align-items:flex-start;background:#ff6b6b12;border:1px solid #ff6b6b55;border-radius:13px;padding:11px 12px;margin-top:9px}
+.penaltySeal .pIco{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#a11212,#450c0c);border:1px solid #ff6b6baa;color:#ffd9d9;font-size:18px;font-weight:900}
+.penaltySeal small{color:var(--muted);line-height:1.5;display:block}
+.penaltySeal.removed{opacity:.55}
+.penaltySeal.removed b{text-decoration:line-through}
+.bannedBanner{margin:12px 16px 0;background:linear-gradient(160deg,#450c0c,#1d0a0a);border:1px solid #ff6b6baa;border-radius:15px;padding:13px 14px;color:#ffd9d9;font-size:13.5px;line-height:1.55}
+.bannedBanner b{color:#fff}
+.admPenaltyRow{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.admPenaltyRow:first-of-type{border-top:none}
+.admPenaltyRow .tx{flex:1;min-width:0}
+.admPenaltyRow small{color:var(--muted);display:block;line-height:1.45}
+.btnPenalty{flex:none;background:linear-gradient(180deg,#c92a2a,#8a1616);color:#fff;border:1px solid #ff6b6baa;border-radius:11px;padding:9px 12px;font-family:inherit;font-weight:900;font-size:12px;cursor:pointer}
+.penaltyHist{margin-top:10px;font-size:12.5px;color:var(--muted);line-height:1.6}
+</style>
+<div class="modal" id="penaltyModal"><div class="sheet">
+ <h2 id="penaltyModalTitle" style="margin:0 0 6px">Selo de penalidade</h2>
+ <p class="muted" id="penaltyModalText" style="margin:0;line-height:1.55"></p>
+ <label class="fieldLabel" for="penaltyReason" id="penaltyReasonLabel">Motivo / prova resumida</label>
+ <textarea class="fieldInput" id="penaltyReason" rows="3" maxlength="280" placeholder="Ex.: testei no PS3, o item não aparece na forja e trava ao equipar"></textarea>
+ <div class="authError" id="penaltyError"></div>
+ <div class="actions"><button class="btnGold" id="penaltySubmit" onclick="submitPenaltyModal()">APLICAR SELO</button>
+ <button class="btnGhost" onclick="closePenaltyModal()">CANCELAR</button></div>
+</div></div>
+<script>
+/* ================= v29: selo de penalidade e banimento =================
+   Regra do Zyrt (31/12/2026): aviso antes de confirmar; se os admins
+   comprovarem que o mod marcado como funcional não funciona, a pessoa
+   recebe selo de penalidade; com 2 selos a conta é banida e não baixa
+   nem converte mods. Ver o catálogo continua livre.
+   Selos/banimento moram no progresso da conta de teste; no oficial, a
+   trava precisa de validação no servidor (e a do bot, da API do Katsuo). */
+var PENALTY_RULES={banAt:2};
+var PENALTY_WARN="⚠️ <b>Aviso:</b> só confirme se você testou de verdade no console. Se os admins comprovarem que este mod não funciona, você recebe um <b>selo de penalidade</b>. Com <b>2 selos</b>, sua conta é <b>banida</b> e não baixa nem converte mods.";
+function penaltyEnsure(){
+ if(!S.penalty)S.penalty={seals:[],history:[],bannedByPenalty:false};
+ if(!Array.isArray(S.penalty.seals))S.penalty.seals=[];
+ if(!Array.isArray(S.penalty.history))S.penalty.history=[];
+ return S.penalty;
+}
+function activeSeals(){return penaltyEnsure().seals.filter(function(s){return s.active})}
+function sealCountOf(name){
+ if(name===ME)return activeSeals().length;
+ var m=(typeof memberOf==="function")?memberOf(name):null;
+ return m?(m.penaltyCount||0):0;
+}
+function isBanned(){return activeSeals().length>=PENALTY_RULES.banAt}
+function penaltyTagHTML(name){
+ var n=sealCountOf(name);
+ if(!n)return "";
+ return n>=PENALTY_RULES.banAt
+  ?'<span class="penaltyTag banned" title="Conta banida por penalidade">⛔ BANIDO '+n+"/"+PENALTY_RULES.banAt+"</span>"
+  :'<span class="penaltyTag" title="Selo de penalidade">⚠ PENALIDADE '+n+"/"+PENALTY_RULES.banAt+"</span>";
+}
+function penaltyDate(at){try{return new Date(at).toLocaleDateString("pt-BR")}catch(e){return ""}}
+function penaltyHistory(kind,text){
+ penaltyEnsure().history.unshift({at:Date.now(),kind:kind,text:text});
+ penaltyEnsure().history=penaltyEnsure().history.slice(0,60);
+}
+function syncPenaltyMirror(){
+ var p=penaltyEnsure(),n=activeSeals().length,banned=n>=PENALTY_RULES.banAt;
+ var mem=(typeof memberOf==="function")?memberOf(ME):null;
+ if(mem){
+  mem.penaltyCount=n;
+  if(banned){mem.status="banido";p.bannedByPenalty=true}
+  else if(p.bannedByPenalty&&mem.status==="banido"){mem.status="ativo";p.bannedByPenalty=false}
+ }
+ return banned;
+}
+function bannedToast(action){
+ toast("⛔ Conta banida por penalidade (2 selos): não pode "+action+". Ver os mods continua livre. Conteste no seu perfil se foi engano.");
+ return false;
+}
+function guardBanned(action){return isBanned()?bannedToast(action):true}
+/* ---------- aviso antes de confirmar (checklist e download) ---------- */
+function injectPenaltyWarning(){
+ var modal=$("confirmModal");if(!modal)return false;
+ if($("penaltyWarn")){$("penaltyWarn").innerHTML=PENALTY_WARN;return true}
+ var d=document.createElement("div");
+ d.id="penaltyWarn";d.className="penaltyWarn";d.innerHTML=PENALTY_WARN;
+ var actions=modal.querySelector(".actions");
+ if(actions&&actions.parentNode)actions.parentNode.insertBefore(d,actions);
+ else modal.appendChild(d);
+ return true;
+}
+var _openConfirmChecklist29=openConfirmChecklist;
+openConfirmChecklist=function(i){
+ if(isBanned())return bannedToast("confirmar mods");
+ var ok=_openConfirmChecklist29(i);
+ if(ok)injectPenaltyWarning();
+ return ok;
+};
+/* anota o XP real creditado em cada confirmação, pra poder retirar */
+var _doConfirmMember29=doConfirmMember;
+doConfirmMember=function(i,decl){
+ if(isBanned())return bannedToast("confirmar mods");
+ var before=S.xp.total,ok=_doConfirmMember29(i,decl);
+ if(ok){
+  var g=confirmGuardEnsure(),last=g.log[g.log.length-1];
+  if(last&&last.k===modKey(MODS[i])){last.xp=Math.max(0,S.xp.total-before);last.modName=MODS[i].n}
+ }
+ return ok;
+};
+/* ---------- aplicar / retirar selo ---------- */
+function findModByKey(k){return MODS.filter(function(m){return modKey(m)===k})[0]||null}
+function revokeConfirmXP(entry,mod){
+ var amount=entry&&entry.xp!=null?entry.xp:0;
+ if(!amount&&entry&&entry.pendingXp)amount=0; /* pendente ainda não creditou */
+ amount=Math.min(amount,S.xp.total);
+ if(amount>0){
+  S.xp.total-=amount;
+  if(S.xp.week!=null)S.xp.week=Math.max(0,S.xp.week-amount);
+  if(S.xp.month!=null)S.xp.month=Math.max(0,S.xp.month-amount);
+  var day=entry?jmgToday(new Date(entry.at)):jmgToday();
+  var rec=(S.xp.byDay||{})[day];
+  if(rec){rec.total=Math.max(0,(rec.total||0)-amount);rec.repeat=Math.max(0,(rec.repeat||0)-amount)}
+ }
+ if(mod&&S.xp.tested)delete S.xp.tested[modKey(mod)];
+ return amount;
+}
+function applyPenaltySeal(who,mod,reason,entry){
+ if(!isAdmin){toast("Só admin aplica selo de penalidade.");return false}
+ reason=(reason||"").trim();
+ if(reason.length<3){toast("Escreve o motivo/prova resumida da penalidade.");return false}
+ if(!who||!mod){toast("Escolha a confirmação que foi comprovada falsa.");return false}
+ var p=penaltyEnsure(),k=modKey(mod);
+ var dup=p.seals.some(function(s){return s.active&&s.who===who&&s.modKey===k});
+ if(dup){toast(who+" já tem selo ativo por este mod.");return false}
+ var now=Date.now();
+ var seal={id:"pen-"+now+"-"+k.replace(/[^a-z0-9]+/gi,""),who:who,modKey:k,modName:mod.n,
+  reason:reason.slice(0,280),at:now,updatedAt:now,active:true,
+  removedAt:0,removedReason:"",appealed:false,appealText:"",appealAt:0,xpRevoked:0};
+ /* mod volta pra fila se aquela confirmação era a que liberava */
+ var g=confirmGuardEnsure(),pend=pendingOf(mod);
+ if(pend&&pend.by===who)delete g.pendingSecond[k];
+ var wasLiberating=mod.s==="ok"&&(mod.confirmedBy===who||(entry&&entry.second));
+ if(wasLiberating){
+  mod.s="wait";mod.confirmedSession=false;mod.byAdmin=false;mod.confirmedBy="";
+  if(mod.firstBy===who){mod.firstBy="";mod.firstAt=""}
+ }
+ if(who===ME){
+  seal.xpRevoked=revokeConfirmXP(entry,mod);
+  if(S.stats.tests>0)S.stats.tests--;
+  var tm=memberOf(ME);if(tm&&tm.tests>0)tm.tests--;
+ }
+ p.seals.unshift(seal);
+ var n=activeSeals().length,banned=syncPenaltyMirror();
+ penaltyHistory("selo","Selo "+n+"/"+PENALTY_RULES.banAt+" aplicado a "+who+" por “"+mod.n+"”: "+reason
+  +(seal.xpRevoked?" · "+seal.xpRevoked+" XP retirado":"")+(banned?" · CONTA BANIDA":""));
+ if(who===ME)jmgNotify(banned?"⛔ Conta banida":"⚠ Selo de penalidade",
+  "“"+mod.n+"” foi comprovado que não funciona: "+reason+". Selos: "+n+"/"+PENALTY_RULES.banAt
+  +(banned?". Conta banida: não baixa nem converte mods.":""));
+ toast(banned
+  ?"⛔ 2º selo aplicado: "+who+" banido — não baixa nem converte mods."
+  :"⚠ Selo de penalidade "+n+"/"+PENALTY_RULES.banAt+" aplicado a "+who+" por “"+mod.n+"”. Mod voltou pra fila"
+   +(seal.xpRevoked?" e "+seal.xpRevoked+" XP foi retirado":"")+".");
+ renderPenaltyAll();jmgSave();
+ return seal;
+}
+function admApplyPenaltyLog(logIdx,reason){
+ var g=confirmGuardEnsure(),entry=g.log[logIdx];
+ if(!entry){toast("Confirmação não encontrada.");return false}
+ var mod=findModByKey(entry.k);
+ if(!mod){toast("Mod da confirmação não está mais no catálogo.");return false}
+ return applyPenaltySeal(entry.by,mod,reason,entry);
+}
+function admApplyPenaltyMod(modIdx,reason){
+ var mod=MODS[modIdx];if(!mod)return false;
+ var g=confirmGuardEnsure(),k=modKey(mod);
+ var entry=g.log.filter(function(e){return e.k===k}).slice(-1)[0]||null;
+ var pend=pendingOf(mod);
+ var who=entry?entry.by:(pend?pend.by:(mod.confirmedBy&&mod.confirmedBy!=="Admin"?mod.confirmedBy:mod.firstBy));
+ if(!who||who==="Admin"){toast("Este mod não tem confirmação de membro pra penalizar.");return false}
+ return applyPenaltySeal(who,mod,reason,entry);
+}
+function removePenaltySeal(sealId,reason){
+ if(!isAdmin){toast("Só admin retira selo de penalidade.");return false}
+ var p=penaltyEnsure();
+ var seal=p.seals.filter(function(s){return s.id===sealId})[0];
+ if(!seal||!seal.active){toast("Selo ativo não encontrado.");return false}
+ var wasBanned=isBanned();
+ seal.active=false;seal.removedAt=Date.now();seal.updatedAt=seal.removedAt;
+ seal.removedReason=(reason||"").trim().slice(0,280);
+ var banned=syncPenaltyMirror();
+ penaltyHistory("retirada","Selo de "+seal.who+" por “"+seal.modName+"” retirado"
+  +(seal.removedReason?": "+seal.removedReason:"")+(wasBanned&&!banned?" · CONTA DESBANIDA":""));
+ toast(wasBanned&&!banned
+  ?"Selo retirado: "+seal.who+" desbanido, volta a baixar e converter."
+  :"Selo retirado de "+seal.who+" ("+activeSeals().length+"/"+PENALTY_RULES.banAt+" ativos).");
+ renderPenaltyAll();jmgSave();
+ return true;
+}
+function appealPenalty(sealId,text){
+ var p=penaltyEnsure();
+ var seal=p.seals.filter(function(s){return s.id===sealId})[0];
+ if(!seal||!seal.active){toast("Selo ativo não encontrado pra contestar.");return false}
+ text=(text||"").trim();
+ if(text.length<3){toast("Conta rapidinho por que o selo foi engano.");return false}
+ seal.appealed=true;seal.appealText=text.slice(0,280);seal.appealAt=Date.now();seal.updatedAt=seal.appealAt;
+ ADM.msgs.unshift({from:ME,subject:"Contestação de penalidade — "+seal.modName,
+  body:"Contesto o selo por “"+seal.modName+"” (motivo do admin: "+seal.reason+"). Minha versão: "+seal.appealText,
+  unread:true,done:false});
+ penaltyHistory("contestacao",ME+" contestou o selo por “"+seal.modName+"”: "+seal.appealText);
+ toast("Contestação enviada: caiu nas mensagens do Painel Admin pra revisão.");
+ renderPenaltyAll();jmgSave();
+ return true;
+}
+/* ---------- modal aplicar / retirar / contestar ---------- */
+var _penaltyModal={mode:"apply-log",logIdx:null,modIdx:null,sealId:null};
+function openPenaltyModal(mode,opts){
+ opts=opts||{};_penaltyModal={mode:mode,logIdx:opts.logIdx,modIdx:opts.modIdx,sealId:opts.sealId};
+ var t=$("penaltyModalTitle"),x=$("penaltyModalText"),lab=$("penaltyReasonLabel"),btn=$("penaltySubmit");
+ if(mode==="appeal"){
+  var seal=penaltyEnsure().seals.filter(function(s){return s.id===opts.sealId})[0];
+  t.textContent="Contestar penalidade";
+  x.textContent=seal?("Selo por “"+seal.modName+"” — motivo do admin: "+seal.reason+". Conta sua versão; cai nas mensagens do admin."):"";
+  lab.textContent="Sua versão";btn.textContent="ENVIAR CONTESTAÇÃO";
+ }else if(mode==="remove"){
+  t.textContent="Retirar selo de penalidade";
+  x.textContent="Retirar o selo registra a decisão no histórico. Se for o 2º selo, a conta é desbanida na hora.";
+  lab.textContent="Motivo da retirada (engano / apelação aceita)";btn.textContent="RETIRAR SELO";
+ }else{
+  t.textContent="Aplicar selo de penalidade";
+  x.textContent="Só aplique se os admins comprovaram que o mod não funciona. O mod volta pra fila, o XP da confirmação é retirado e, com 2 selos, a conta é banida (não baixa nem converte).";
+  lab.textContent="Motivo / prova resumida";btn.textContent="APLICAR SELO";
+ }
+ $("penaltyReason").value="";
+ var e=$("penaltyError");if(e){e.textContent="";e.style.display="none"}
+ $("penaltyModal").classList.add("open");
+}
+function closePenaltyModal(){$("penaltyModal").classList.remove("open")}
+function submitPenaltyModal(){
+ var reason=($("penaltyReason").value||"").trim();
+ if(reason.length<3){
+  var e=$("penaltyError");e.textContent="Escreve o motivo com pelo menos algumas palavras.";e.style.display="block";return false}
+ var ok=false,m=_penaltyModal;
+ if(m.mode==="appeal")ok=appealPenalty(m.sealId,reason);
+ else if(m.mode==="remove")ok=removePenaltySeal(m.sealId,reason);
+ else if(m.mode==="apply-mod")ok=!!admApplyPenaltyMod(m.modIdx,reason);
+ else ok=!!admApplyPenaltyLog(m.logIdx,reason);
+ if(ok)closePenaltyModal();
+ return ok;
+}
+/* ---------- perfil / ficha ---------- */
+function sealRowHTML(s,showActions){
+ return '<div class="penaltySeal'+(s.active?"":" removed")+'"><span class="pIco">⚠</span><div style="flex:1;min-width:0">'
+  +"<b>"+(s.active?"Selo de penalidade":"Selo retirado")+" — "+esc(s.modName)+"</b>"
+  +"<small>Motivo: "+esc(s.reason)+"<br>"+penaltyDate(s.at)
+  +(s.xpRevoked?" · "+s.xpRevoked+" XP retirado":"")
+  +(s.appealed?"<br>Contestação enviada: "+esc(s.appealText):"")
+  +(!s.active&&s.removedReason?"<br>Retirado: "+esc(s.removedReason):"")
+  +"</small>"
+  +(showActions&&s.active&&!s.appealed
+   ?'<div class="actions" style="margin-top:8px"><button class="btnGhost" onclick="openPenaltyModal(\'appeal\',{sealId:\''+s.id+'\'})">CONTESTAR</button></div>'
+   :"")
+  +"</div></div>";
+}
+function renderPenaltyProfile(){
+ var prof=$("perfil");if(!prof)return;
+ var box=$("penaltyBox");
+ if(!box){
+  box=document.createElement("div");box.id="penaltyBox";box.className="panel penaltyPanel";
+  var ficha=$("fichaBox");
+  if(ficha&&ficha.parentNode)ficha.parentNode.insertBefore(box,ficha.nextSibling);
+  else prof.appendChild(box);
+ }
+ var p=penaltyEnsure(),n=activeSeals().length,banned=isBanned();
+ box.innerHTML="<h3 style=\"margin:0\">⚠ Penalidades "+n+"/"+PENALTY_RULES.banAt+"</h3>"
+  +(banned
+   ?'<div class="bannedBanner" style="margin:12px 0 0"><b>⛔ Conta banida.</b> Com 2 selos você não baixa mods, não confirma/curte/nota/envia e não converte no bot. Ver o catálogo continua livre. Se foi engano, conteste abaixo.</div>'
+   :n
+   ?'<p class="muted" style="line-height:1.55">Você tem '+n+" selo(s) ativo(s). Com "+PENALTY_RULES.banAt+", a conta é banida e não baixa nem converte mods. Só confirme mod que você testou de verdade.</p>"
+   :'<p class="muted" style="line-height:1.55">Nenhum selo. Lembrete: confirmar mod sem testar, se os admins comprovarem que não funciona, dá selo de penalidade — com 2, a conta é banida.</p>')
+  +p.seals.map(function(s){return sealRowHTML(s,true)}).join("")
+  +(p.history.length?'<div class="penaltyHist"><b style="color:var(--text)">Histórico</b><br>'
+   +p.history.slice(0,8).map(function(h){return penaltyDate(h.at)+" — "+esc(h.text)}).join("<br>")+"</div>":"");
+ /* selo junto ao nome no card do perfil */
+ var tags=prof.querySelector(".profileTags");
+ if(tags){
+  var old=tags.querySelector(".penaltyTag");if(old)old.remove();
+  if(n)tags.insertAdjacentHTML("beforeend",penaltyTagHTML(ME));
+ }
+}
+var _jmgRenderFicha29=jmgRenderFicha;
+jmgRenderFicha=function(){_jmgRenderFicha29();renderPenaltyProfile()};
+/* ---------- comunidade / ranking: selo junto ao nome ---------- */
+var _rankRows29=rankRows;
+rankRows=function(key,limit){
+ var html=_rankRows29(key,limit);
+ (ranks[key]||[]).forEach(function(r){
+  var tag=penaltyTagHTML(r[0]);
+  if(tag)html=html.replace("<span>"+r[0]+"</span>","<span>"+r[0]+"</span>"+tag);
+ });
+ return html;
+};
+var _renderWaitAdmin29=renderWaitAdmin;
+renderWaitAdmin=function(){
+ _renderWaitAdmin29();
+ var list=$("waitList");
+ if(list&&activeSeals().length){
+  list.innerHTML=list.innerHTML.split("enviado por <b>"+ME+"</b>")
+   .join("enviado por <b>"+ME+"</b>"+penaltyTagHTML(ME));
+ }
+ renderPenaltyAdmin();
+};
+/* ---------- painel admin: confirmações, selos, histórico ---------- */
+function penaltyCandidates(){
+ var g=confirmGuardEnsure(),seen={},out=[];
+ g.log.slice().reverse().forEach(function(e,ri){
+  var idx=g.log.length-1-ri,k=e.k+"|"+e.by;
+  if(seen[k])return;seen[k]=1;
+  var mod=findModByKey(e.k);if(!mod)return;
+  var hasSeal=penaltyEnsure().seals.some(function(s){return s.active&&s.who===e.by&&s.modKey===e.k});
+  out.push({logIdx:idx,entry:e,mod:mod,hasSeal:hasSeal});
+ });
+ return out.slice(0,20);
+}
+function renderPenaltyAdmin(){
+ var sec=$("admSec-mods");if(!sec)return;
+ var box=$("admPenaltyBox");
+ if(!box){
+  box=document.createElement("div");box.id="admPenaltyBox";box.className="panel penaltyPanel";
+  sec.appendChild(box);
+ }
+ var cands=penaltyCandidates(),p=penaltyEnsure();
+ box.innerHTML='<div class="admPanelHead"><span class="ic">⚠</span><h3>Confirmações falsas e penalidades</h3></div>'
+  +'<p class="admSub">Se os admins comprovarem que um mod marcado como funcional não funciona, aplique o selo em quem confirmou. O mod volta pra fila, o XP é retirado e, com 2 selos, a conta é banida (não baixa nem converte).</p>'
+  +(cands.length?cands.map(function(c){
+    return '<div class="admPenaltyRow"><div class="tx"><b>'+esc(c.mod.n)+"</b>"+penaltyTagHTML(c.entry.by)
+     +"<small>confirmado por <b>"+esc(c.entry.by)+"</b> · "+esc(c.entry.console||"")+" · via "+esc(c.entry.via||"")
+     +" · "+penaltyDate(c.entry.at)+(c.mod.s==="ok"?" · liberado":" · aguardando")+"</small></div>"
+     +(c.hasSeal?'<span class="penaltyTag">SELO APLICADO</span>'
+      :'<button class="btnPenalty" onclick="openPenaltyModal(\'apply-log\',{logIdx:'+c.logIdx+'})">⚠ APLICAR SELO</button>')
+     +"</div>"}).join("")
+   :'<p class="admEmpty">Nenhuma confirmação de membro registrada ainda.</p>')
+  +(p.seals.length?'<p class="admSub" style="margin-top:14px">Selos desta conta de teste</p>'
+   +p.seals.map(function(s){
+     return '<div class="admPenaltyRow"><div class="tx"><b>'+esc(s.who)+"</b>"+(s.active?penaltyTagHTML(s.who):"")
+      +"<small>"+esc(s.modName)+" — "+esc(s.reason)+" · "+penaltyDate(s.at)
+      +(s.appealed?"<br>Contestação: "+esc(s.appealText):"")+"</small></div>"
+      +(s.active?'<button class="admAct" style="flex:none" onclick="openPenaltyModal(\'remove\',{sealId:\''+s.id+'\'})">Retirar selo</button>'
+       :'<span class="tag green">RETIRADO</span>')
+      +"</div>"}).join(""):"")
+  +(p.history.length?'<div class="penaltyHist"><b style="color:var(--text)">Histórico de penalidades</b><br>'
+   +p.history.slice(0,10).map(function(h){return penaltyDate(h.at)+" — "+esc(h.text)}).join("<br>")+"</div>":"");
+}
+var _memberTags29=memberTags;
+memberTags=function(m){return _memberTags29(m)+penaltyTagHTML(m.name)};
+var _renderMembers29=renderMembers;
+renderMembers=function(){_renderMembers29()};
+var _renderMemberSheet29=renderMemberSheet;
+renderMemberSheet=function(){
+ _renderMemberSheet29();
+ var i=admSheetIdx;if(i===null||i===undefined)return;
+ var m=ADM.members[i],sheet=$("admMemberSheet");if(!m||!sheet)return;
+ if(sheet.innerHTML.indexOf("penaltySheetBox")>=0)return;
+ var isMe=m.name===ME,p=penaltyEnsure();
+ var seals=isMe?p.seals:[];
+ var hist=isMe?p.history:[];
+ var d=document.createElement("div");
+ d.className="admSheetGroup penaltySheetBox";
+ d.innerHTML='<div style="padding:12px 14px"><b>⚠ Penalidades '+sealCountOf(m.name)+"/"+PENALTY_RULES.banAt+"</b>"
+  +(isBanned()&&isMe?'<p class="muted" style="line-height:1.55">⛔ Banido por penalidade: não baixa nem converte mods. Retirar um selo desbane.</p>':"")
+  +(seals.length?seals.map(function(s){return sealRowHTML(s,false)
+     +(s.active?'<div class="actions" style="margin-top:6px"><button class="btnGhost" onclick="openPenaltyModal(\'remove\',{sealId:\''+s.id+'\'})">RETIRAR SELO</button></div>':"")
+    }).join("")
+   :'<p class="muted" style="margin:8px 0 0">Nenhum selo nesta conta.</p>')
+  +(hist.length?'<div class="penaltyHist"><b style="color:var(--text)">Histórico</b><br>'
+   +hist.slice(0,8).map(function(h){return penaltyDate(h.at)+" — "+esc(h.text)}).join("<br>")+"</div>":"")
+  +"</div>";
+ sheet.appendChild(d);
+};
+var _renderAdmin29=renderAdmin;
+renderAdmin=function(){_renderAdmin29();renderPenaltyAdmin();renderPenaltyProfile()};
+/* ---------- banimento trava baixar/agir; ver catálogo continua livre ---------- */
+var _openDownload29=openDownload;
+openDownload=function(){if(isBanned())return bannedToast("baixar mods");return _openDownload29()};
+var _goOfficialDownload29=goOfficialDownload;
+goOfficialDownload=function(){if(isBanned())return bannedToast("baixar mods");return _goOfficialDownload29()};
+var _recordDownload29=recordDownload;
+recordDownload=function(){if(isBanned())return bannedToast("baixar mods");return _recordDownload29()};
+var _like29=like;
+like=function(b){if(isBanned())return bannedToast("curtir mods");return _like29(b)};
+var _rate29=rate;
+rate=function(n){if(isBanned())return bannedToast("dar nota");return _rate29(n)};
+var _toggleFav29=toggleFav;
+toggleFav=function(i,btn){if(isBanned())return bannedToast("favoritar mods");return _toggleFav29(i,btn)};
+var _submitMod29=submitMod;
+submitMod=function(){if(isBanned())return bannedToast("enviar mods");return _submitMod29()};
+var _testResult29=testResult;
+testResult=function(ok){if(isBanned())return bannedToast("testar mods");return _testResult29(ok)};
+var _creditXP29=creditXP;
+creditXP=function(source,amount,opts){if(isBanned())return 0;return _creditXP29(source,amount,opts)};
+var _awardPrize29=awardPrize;
+awardPrize=function(who,tickets,what,key){
+ if(who===ME&&isBanned())return false;
+ return _awardPrize29(who,tickets,what,key);
+};
+var _jmgBotOrder29=jmgBotOrder;
+jmgBotOrder=function(){
+ if(isBanned()){
+  toast("⛔ Conta banida por penalidade: conversão também fica bloqueada. A trava no bot de verdade entra quando a API do lado do Katsuo ligar.");
+  return false;
+ }
+ return _jmgBotOrder29();
+};
+var _jmgRenderBot29=jmgRenderBot;
+jmgRenderBot=function(){
+ _jmgRenderBot29();
+ var box=$("botPanel");if(!box||!isBanned())return;
+ if(box.innerHTML.indexOf("bannedBanner")<0){
+  box.insertAdjacentHTML("afterbegin",
+   '<div class="bannedBanner" style="margin:0 0 14px"><b>⛔ Conta banida por penalidade (2 selos).</b> Você não baixa mods aqui e a conversão no bot também fica bloqueada. <span class="honestTag">TRAVA NO BOT QUANDO A API DO KATSUO LIGAR</span> Conteste no perfil se foi engano.</div>');
+ }
+};
+var _renderDetailState29=renderDetailState;
+renderDetailState=function(){
+ _renderDetailState29();
+ var det=$("detalhe");if(!det)return;
+ det.querySelectorAll("button").forEach(function(b){
+  var t=b.textContent.trim();
+  if(t==="BAIXAR MOD"||t==="⛔ CONTA BANIDA — NÃO BAIXA"){
+   if(isBanned()){b.disabled=true;b.textContent="⛔ CONTA BANIDA — NÃO BAIXA"}
+   else{b.disabled=false;b.textContent="BAIXAR MOD"}
+  }
+ });
+};
+function renderPenaltyAll(){
+ syncPenaltyMirror();
+ renderPenaltyProfile();renderPenaltyAdmin();
+ if(typeof renderMembers==="function")renderMembers();
+ if(typeof renderMsgs==="function")renderMsgs();
+ if(typeof renderAdminCounts==="function")renderAdminCounts();
+ if(typeof refreshCards==="function")refreshCards();
+ if(typeof renderWaitAdmin==="function")renderWaitAdmin();
+ if(typeof rebuildRanks==="function")rebuildRanks();
+ if(typeof jmgRenderBot==="function")jmgRenderBot();
+ if(cur!=null&&MODS[cur]&&typeof renderDetailState==="function")renderDetailState();
+}
+/* ---------- sincronização no progresso da conta ---------- */
+var _progressSections29=progressSections;
+progressSections=function(){
+ var s=_progressSections29();s.penalty=penaltyEnsure();return s;
+};
+function mergePenalty(a,b){
+ a=a||{seals:[],history:[]};b=b||{seals:[],history:[]};
+ var byId={};
+ [].concat(a.seals||[],b.seals||[]).forEach(function(s){
+  if(!s||!s.id)return;
+  if(!byId[s.id]||(s.updatedAt||s.at||0)>=(byId[s.id].updatedAt||byId[s.id].at||0))byId[s.id]=s;
+ });
+ var seals=Object.keys(byId).map(function(k){return byId[k]})
+  .sort(function(x,y){return (y.at||0)-(x.at||0)});
+ var seen={},hist=[];
+ [].concat(a.history||[],b.history||[]).forEach(function(h){
+  var k=h.at+"|"+h.kind+"|"+h.text;
+  if(!seen[k]){seen[k]=1;hist.push(h)}
+ });
+ hist.sort(function(x,y){return (y.at||0)-(x.at||0)});
+ return {seals:seals,history:hist.slice(0,60),
+  bannedByPenalty:!!(a.bannedByPenalty||b.bannedByPenalty)};
+}
+var _mergeProgress29=mergeProgress;
+mergeProgress=function(local,server){
+ var m=_mergeProgress29(local,server);
+ if(m)m.penalty=mergePenalty(local&&local.penalty,server&&server.penalty);
+ return m;
+};
+var _applyMerged29=applyMerged;
+applyMerged=function(m){
+ if(m&&m.penalty)S.penalty=mergePenalty(S.penalty,m.penalty);
+ _applyMerged29(m);
+ penaltyEnsure();syncPenaltyMirror();renderPenaltyAll();
+};
+/* montagem v29 */
+penaltyEnsure();syncPenaltyMirror();injectPenaltyWarning();
+renderPenaltyProfile();renderPenaltyAdmin();
+if(cur!=null&&MODS[cur])renderDetailState();
+</script>
 </body></html>
