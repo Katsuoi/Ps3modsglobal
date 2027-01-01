@@ -7318,4 +7318,233 @@ setInterval(function(){
   #inicio .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 </style>
+<style id="v39-sem-conta">
+/* v39: sem conta não existe perfil. Correção do print do Zyrt
+   (01/01/2027): nem entrou com o Google e já aparecia cartão com nome,
+   selo, estatísticas, nível, XP, sequência e liga. Sem conta, o Perfil
+   é só convite pra Entrar com o Google; progresso local de teste fica
+   escondido até entrar e migrar pra conta, sem apagar nada. */
+body[data-conta39="sem"] #perfil>*:not(.titleRow):not(#accountBox){display:none!important}
+body[data-conta39="sem"] #ticketPill{display:none!important}
+body[data-conta39="sem"] #fichaBox,body[data-conta39="sem"] #penaltyBox{display:none!important}
+body[data-conta39="sem"] #config .cfgNomeRow39,
+body[data-conta39="sem"] #config details.panel{display:none!important}
+#accountBox .convite39{text-align:left}
+#accountBox .convite39 h3{margin:0 0 8px;font-size:19px}
+#accountBox .convite39 p{color:var(--muted);line-height:1.55;margin:0 0 12px}
+#accountBox .convite39 .googleBtn{width:100%}
+@media (min-width:700px){#accountBox .convite39{max-width:560px;margin:0 auto}}
+</style>
+<script>
+/* ================= v39: sem conta, sem perfil ================= */
+function semConta39(){return !(typeof isLogged==="function"&&isLogged())}
+function aplicarConta39(){
+ var sem=semConta39();
+ if(document.body&&document.body.dataset)document.body.dataset.conta39=sem?"sem":"com";
+ var prof=$("perfil");
+ if(prof){
+  if(prof.classList)prof.classList.toggle("semConta39",sem);
+  var h1=prof.querySelector?prof.querySelector("h1.title"):null;
+  if(h1)h1.textContent=sem?"Perfil":"Meu Perfil";
+ }
+ var pill=$("ticketPill");
+ if(pill)pill.style.display=sem?"none":"";
+ return sem;
+}
+function convite39HTML(titulo,texto){
+ return '<div class="convite39"><h3>'+esc(titulo)+'</h3>'
+  +'<p>'+texto+'</p>'
+  +(typeof googleButtonHTML35==="function"?googleButtonHTML35()
+    :'<button type="button" class="btnGold big" onclick="openAccount()">ENTRAR COM O GOOGLE</button>')
+  +'<div class="googleSteps">'
+  +'<div><b>1</b><span>Entrar com o Google</span></div>'
+  +'<div><b>2</b><span>Verificar a conta</span></div>'
+  +'<div><b>3</b><span>Baixar e converter</span></div></div>'
+  +'<p style="margin:12px 0 0">Ver os mods continua livre, sem conta. '
+  +'A conta guarda seu progresso e, depois da verificação, libera baixar, converter, testar e ganhar XP/prêmios. '
+  +'A mesma conta vale no site e na aba do bot, já conectada.</p>'
+  +((typeof localHadProgress==="function"&&localHadProgress())
+    ?'<p class="okBox" style="margin-top:12px">Você tem progresso guardado neste aparelho de teste. '
+     +'Ele fica escondido enquanto você não entra e passa pra sua conta quando entrar com o Google, sem apagar nada.</p>'
+    :"")
+  +'<p class="muted" style="margin:12px 0 0"><span class="simTag">simulação de teste</span> '
+  +'Neste site de teste, o botão não fala com o Google de verdade e não pede seu e-mail nem sua senha.</p></div>';
+}
+/* Perfil sem conta: só o convite, nada de cartão/ficha/estatística */
+var _renderAccountBox39=renderAccountBox;
+renderAccountBox=function(){
+ aplicarConta39();
+ var box=$("accountBox");if(!box)return;
+ if(semConta39()){
+  box.innerHTML=convite39HTML("Entre pra ter seu perfil",
+   "Você ainda não entrou, então ainda não tem perfil, nível nem progresso pra mostrar aqui.");
+  return;
+ }
+ _renderAccountBox39();
+};
+/* ficha de personagem só existe com conta */
+var _jmgRenderFicha39=jmgRenderFicha;
+jmgRenderFicha=function(){
+ aplicarConta39();
+ var box=$("fichaBox");
+ if(semConta39()){if(box){box.innerHTML="";box.style.display="none"}return}
+ if(box)box.style.display="";
+ _jmgRenderFicha39();
+};
+if(typeof renderPenaltyProfile==="function"){
+ var _renderPenaltyProfile39=renderPenaltyProfile;
+ renderPenaltyProfile=function(){
+  if(semConta39()){var b=$("penaltyBox");if(b){b.innerHTML="";b.style.display="none"}return}
+  _renderPenaltyProfile39();
+ };
+}
+/* nome/@ só com conta */
+var _jmgProfileUI39=jmgProfileUI;
+jmgProfileUI=function(){
+ aplicarConta39();
+ if(semConta39())return;
+ _jmgProfileUI39();
+};
+var _syncProfile39=syncProfile;
+syncProfile=function(){
+ aplicarConta39();
+ if(semConta39())return;
+ _syncProfile39();
+};
+/* Início sem conta: missões viram convite, fila é da comunidade */
+var _jmgRenderHomeStrip39=jmgRenderHomeStrip;
+jmgRenderHomeStrip=function(){
+ aplicarConta39();
+ var box=$("homeStrip");if(!box)return;
+ if(!semConta39()){_jmgRenderHomeStrip39();return}
+ var wait=(typeof MODS!=="undefined"?MODS:[]).filter(function(m){
+  return m.s==="wait"&&!m.removedAdm&&!m.hiddenAdm}).length;
+ box.innerHTML='<button class="stripCard" onclick="openAccount()"><span class="xpTag">sem conta</span>'
+  +'<b>🎯 Missões e progresso</b>'
+  +'<small>Entre com o Google e verifique pra testar mods, ganhar XP e guardar seu progresso na conta.</small></button>'
+  +'<button class="stripCard" onclick="go(\'comunidade\')"><span class="xpTag">'+wait+' na fila</span>'
+  +'<b>◐ Aguardando teste</b>'
+  +'<small>Mods da comunidade esperando teste. Ver é livre; testar é com conta verificada.</small></button>';
+};
+/* missões/ligas/insígnias/enviar: sem conta cai no convite do Google */
+var _jmgRenderMissions39=jmgRenderMissions;
+jmgRenderMissions=function(){
+ if(semConta39()){
+  ["dailyMissions","weeklyMissions"].forEach(function(id){
+   var el=$(id);if(el)el.innerHTML='<p class="muted" style="margin:0">Entre com o Google e verifique sua conta pra fazer missões e ganhar XP.</p>';
+  });
+  return;
+ }
+ _jmgRenderMissions39();
+};
+var _jmgRenderLeague39=jmgRenderLeague;
+jmgRenderLeague=function(){
+ if(semConta39()){
+  var list=$("leagueList");if(list)list.innerHTML='<p class="muted" style="margin:0">Entre com o Google e verifique sua conta pra disputar a liga.</p>';
+  var mine=$("leagueMine");if(mine)mine.textContent="";
+  var tk=$("leagueTickets");if(tk)tk.textContent="—";
+  return;
+ }
+ _jmgRenderLeague39();
+};
+/* ranking: sem conta não entra na lista nem tem "sua posição" */
+var _rankRows39=rankRows;
+rankRows=function(key,limit){
+ if(semConta39()&&typeof ranks!=="undefined"&&ranks[key]){
+  var old=ranks[key];
+  ranks[key]=old.filter(function(r){return r[0]!==ME});
+  var html=_rankRows39(key,limit);
+  ranks[key]=old;
+  return html;
+ }
+ return _rankRows39(key,limit);
+};
+var _jmgMyPosition39=jmgMyPosition;
+jmgMyPosition=function(key){
+ var el=$("myPos");if(!el)return;
+ if(semConta39()){
+  el.innerHTML='Você ainda não entrou. <a style="color:var(--gold2);font-weight:900;cursor:pointer" onclick="openAccount()">Entre com o Google</a> e verifique pra disputar o ranking.';
+  return;
+ }
+ _jmgMyPosition39(key);
+};
+/* comunidade: mod enviado localmente não aparece como "enviado por você" sem conta */
+var _senderOf39=senderOf;
+senderOf=function(i){
+ var s=_senderOf39(i);
+ if(semConta39()&&s===ME)return "comunidade";
+ return s;
+};
+/* aba do bot sem conta: convite, sem tickets/plano/conversões inventados */
+var _jmgRenderBot39=jmgRenderBot;
+jmgRenderBot=function(){
+ aplicarConta39();
+ var box=$("botPanel");if(!box)return;
+ if(semConta39()){
+  box.innerHTML=convite39HTML("Entre pra usar o bot",
+   "Você ainda não entrou, então não tem tickets, plano nem conversões pra mostrar aqui. "
+   +"Com a conta verificada, esta aba abre já conectada, sem código de vínculo.");
+  return;
+ }
+ _jmgRenderBot39();
+};
+/* configurações sem conta: sem nome de aventureiro nem progresso da pessoa */
+var _jmgRenderConfig39=jmgRenderConfig;
+jmgRenderConfig=function(){
+ aplicarConta39();
+ var cfgName=$("cfgName");
+ if(cfgName&&cfgName.closest){
+  var row=cfgName.closest(".setRow");
+  if(row)row.classList.add("cfgNomeRow39");
+ }
+ _jmgRenderConfig39();
+ if(!semConta39())return;
+ var t=$("cfgProgTitle"),x=$("cfgProgText"),a=$("cfgProgActions");
+ if(t)t.textContent="Sem conta";
+ if(x)x.innerHTML="Você ainda não entrou. Ver os mods é livre; pra guardar progresso e, depois da verificação, baixar e converter, entra com o Google.";
+ if(a)a.innerHTML=(typeof googleButtonHTML35==="function"?googleButtonHTML35()
+  :'<button type="button" class="btnGold big" onclick="openAccount()">ENTRAR COM O GOOGLE</button>');
+};
+/* página do mod sem conta: nada de sua nota/curtiu/favoritado local */
+var _renderDetailState39=renderDetailState;
+renderDetailState=function(){
+ _renderDetailState39();
+ if(!semConta39())return;
+ var rm=$("rateMine");if(rm)rm.textContent="";
+ var lb=$("likeBtn");
+ if(lb&&lb.textContent.indexOf("CURTIU")>-1)lb.textContent="♥ CURTIR";
+ var fb=$("favBtn");if(fb)fb.textContent="☆ FAVORITAR";
+ var tr=$("testRuleText");
+ if(tr)tr.textContent="Ver o mod é livre. Pra baixar, testar, curtir e dar nota, entra com o Google e verifica sua conta.";
+ var abc=$("adminConfirmBox");if(abc)abc.style.display="none";
+};
+/* telas de progresso sem conta caem no convite; ver mods segue livre */
+var _go39=go;
+go=function(id,fromHash){
+ if(semConta39()&&["missoes","ligas","insignias","enviar"].indexOf(id)>-1){
+  openAccount("Pra usar esta parte, entra com o Google e verifica sua conta. Ver os mods continua livre, sem conta.");
+  return;
+ }
+ _go39(id,fromHash);
+ aplicarConta39();
+ if(id==="perfil")renderAccountBox();
+ if(id==="inicio")jmgRenderHomeStrip();
+ if(id==="bot")jmgRenderBot();
+ if(id==="config")jmgRenderConfig();
+ if(id==="ranking")jmgMyPosition(typeof _rankKey26!=="undefined"?_rankKey26:"semanal");
+};
+/* sair volta pro estado sem conta na hora, sem cartão fantasma */
+var _logoutSite39=logoutSite;
+logoutSite=function(){
+ _logoutSite39();
+ aplicarConta39();renderAccountBox();jmgRenderFicha();jmgRenderHomeStrip();jmgRenderBot();jmgRenderConfig();
+};
+/* montagem v39 */
+(function jmgInit39(){
+ aplicarConta39();
+ renderAccountBox();jmgRenderFicha();jmgRenderHomeStrip();jmgRenderBot();jmgRenderConfig();
+ if(typeof rebuildRanks==="function")rebuildRanks();
+ jmgMyPosition(typeof _rankKey26!=="undefined"?_rankKey26:"semanal");
+})();
+</script>
 </body></html>
