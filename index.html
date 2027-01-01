@@ -9597,4 +9597,130 @@ renderAdmin=function(){
 banWarn48();provaBox48();
 PONTE48.status().then(function(){renderAgente42()});
 </script>
+<!-- v49: trocar de jogo, Skyrim ativo, outros em breve -->
+<style>
+.gameChip49{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(212,175,55,.45);background:rgba(212,175,55,.08);color:#f3d27a;border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.gameBar49{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 2px 10px;font-size:13px;color:#cfc7b8}
+.gameBar49 b{color:#fff}
+.jogos49{padding:18px 16px 110px;max-width:980px;margin:0 auto}
+.jogos49 h2{font-size:24px;margin:4px 0 6px;color:#fff}
+.jogos49 p.sub{color:#bdb4a4;margin:0 0 18px;font-size:14px;line-height:1.45}
+.gameGrid49{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:700px){.gameGrid49{grid-template-columns:1fr 1fr 1fr}}
+.gameCard49{text-align:left;border:1px solid rgba(255,255,255,.12);background:linear-gradient(160deg,rgba(88,60,160,.20),rgba(20,18,28,.92));border-radius:20px;padding:18px;color:#fff;cursor:pointer;min-height:148px;display:flex;flex-direction:column;gap:8px}
+.gameCard49 .ic{font-size:30px}
+.gameCard49 b{font-size:19px}
+.gameCard49 small{color:#c9c0ae;line-height:1.4;font-size:13px}
+.gameCard49 .tag49{align-self:flex-start;border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:800;letter-spacing:.04em}
+.tagAtivo49{background:#d4af37;color:#1a1405}
+.tagBreve49{background:rgba(255,255,255,.12);color:#ddd}
+.gameCard49.on{border-color:#d4af37;box-shadow:0 0 0 1px #d4af37 inset}
+.gameCard49.soon{opacity:.82}
+.breve49{padding:26px 18px 110px;max-width:760px;margin:0 auto;text-align:center}
+.breve49 .ic{font-size:52px}
+.breve49 h2{color:#fff;font-size:25px;margin:10px 0 8px}
+.breve49 p{color:#c9c0ae;line-height:1.55;font-size:14.5px}
+.breveSecs49{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0;text-align:left}
+.breveSecs49 div{border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px 14px;color:#e8e0cf;font-size:13.5px;background:rgba(255,255,255,.03)}
+.breveSecs49 small{display:block;color:#9d9484;margin-top:3px}
+.btnVolta49{background:linear-gradient(90deg,#e8c766,#c79a2e);color:#1a1405;border:0;border-radius:999px;padding:13px 22px;font-weight:800;font-size:15px;cursor:pointer}
+.btnGhost49{background:transparent;color:#f3d27a;border:1px solid rgba(212,175,55,.5);border-radius:999px;padding:12px 20px;font-weight:700;cursor:pointer;margin-left:8px}
+</style>
+<script>
+(function(){
+var GAMES49=[
+ {id:"skyrim",nome:"Skyrim",ic:"🐉",ativo:true,desc:"Catálogo, comunidade, missões e postar mods já funcionando aqui."},
+ {id:"oblivion",nome:"Oblivion",ic:"🌀",ativo:false,desc:"Planejado pra depois. Ainda sem catálogo nem mods aqui."},
+ {id:"novos",nome:"Novos jogos",ic:"🎮",ativo:false,desc:"Outros jogos entram aqui quando forem liberados, cada um com seu catálogo."}
+];
+var KEY49="jmg-game-v49";
+function gameById49(id){for(var i=0;i<GAMES49.length;i++)if(GAMES49[i].id===id)return GAMES49[i];return GAMES49[0]}
+var curGame49="skyrim";
+try{var saved49=localStorage.getItem(KEY49);if(saved49&&gameById49(saved49))curGame49=saved49}catch(e){}
+function curGameObj49(){return gameById49(curGame49)}
+function saveGame49(){try{localStorage.setItem(KEY49,curGame49)}catch(e){}
+ try{if(typeof S!=="undefined"&&S){S.game=curGame49;if(typeof saveState==="function")saveState();if(typeof syncProgress==="function")syncProgress()}}catch(e){}}
+function chipHTML49(){var g=curGameObj49();
+ return '<button type="button" class="gameChip49" onclick="openGames49()" aria-label="Trocar de jogo">🎮 '+g.nome+' ▾</button>'}
+function renderChips49(){
+ document.querySelectorAll(".gameChip49").forEach(function(c){
+  c.outerHTML=chipHTML49()});
+ document.querySelectorAll(".gameBar49 b").forEach(function(b){b.textContent=curGameObj49().nome});
+}
+function injectChips49(){
+ var top=document.querySelector("#inicio .top");
+ if(top&&!top.querySelector(".gameChip49")){
+  var wrap=document.createElement("span");wrap.innerHTML=chipHTML49();
+  top.appendChild(wrap.firstChild)}
+ ["catalogo","categorias","comunidade","perfil"].forEach(function(id){
+  var scr=document.getElementById(id);if(!scr||scr.querySelector(".gameBar49"))return;
+  var bar=document.createElement("div");bar.className="gameBar49";
+  bar.innerHTML='<span>Jogo atual: <b>'+curGameObj49().nome+'</b></span>'+chipHTML49();
+  scr.insertBefore(bar,scr.firstChild)});
+}
+function buildScreens49(){
+ var main=document.getElementById("main");if(!main)return;
+ if(!document.getElementById("jogos")){
+  var s=document.createElement("div");s.className="screen";s.id="jogos";
+  s.innerHTML='<div class="jogos49"><h2>Trocar de jogo</h2>'
+   +'<p class="sub">Cada jogo tem seu catálogo, categorias, comunidade, missões e postar mod, tudo separado e organizado. Por enquanto só o Skyrim está ativo.</p>'
+   +'<div class="gameGrid49" id="gameGrid49"></div></div>';
+  main.appendChild(s)}
+ if(!document.getElementById("jogo-breve")){
+  var b=document.createElement("div");b.className="screen";b.id="jogo-breve";
+  b.innerHTML='<div class="breve49"><div class="ic" id="breveIc49">🎮</div>'
+   +'<h2 id="breveTitle49">Em breve</h2><p id="breveText49"></p>'
+   +'<div class="breveSecs49">'
+   +'<div>📚 Catálogo<small>mods só deste jogo</small></div>'
+   +'<div>🗂️ Categorias<small>organizadas por jogo</small></div>'
+   +'<div>👥 Comunidade<small>testar, curtir e nota</small></div>'
+   +'<div>🎯 Missões<small>progresso por jogo</small></div>'
+   +'<div>➕ Postar mod<small>quando liberar</small></div>'
+   +'<div>👤 Perfil<small>mesma conta, jogo escolhido</small></div></div>'
+   +'<button class="btnVolta49" onclick="pickGame49(\'skyrim\')">Voltar pro Skyrim</button>'
+   +'<button class="btnGhost49" onclick="openGames49()">Trocar de jogo</button></div>';
+  main.appendChild(b)}
+}
+function renderGames49(){
+ var grid=document.getElementById("gameGrid49");if(!grid)return;
+ var total=(typeof MODS!=="undefined"&&MODS)?MODS.length:0;
+ grid.innerHTML=GAMES49.map(function(g){
+  var on=g.id===curGame49;
+  return '<button type="button" class="gameCard49'+(on?" on":"")+(g.ativo?"":" soon")+'" onclick="pickGame49(\''+g.id+'\')">'
+   +'<span class="ic">'+g.ic+'</span><b>'+g.nome+'</b>'
+   +'<span class="tag49 '+(g.ativo?"tagAtivo49":"tagBreve49")+'">'
+   +(g.ativo?(on?"✓ JOGO ATUAL":"ATIVO"):"EM BREVE")+'</span>'
+   +'<small>'+g.desc+(g.ativo&&total?" "+total+" mods no catálogo.":"")+'</small></button>'}).join("");
+}
+window.openGames49=function(){buildScreens49();renderGames49();go49raw("jogos")};
+function showBreve49(sec){
+ buildScreens49();var g=curGameObj49();
+ var t=document.getElementById("breveTitle49"),x=document.getElementById("breveText49"),ic=document.getElementById("breveIc49");
+ if(ic)ic.textContent=g.ic;
+ if(t)t.textContent=g.nome+" — em breve";
+ if(x)x.textContent=(sec?sec+" de "+g.nome+" ainda não liberou. ":"")
+  +"Por enquanto o site é focado em Skyrim. Quando "+g.nome+" entrar, catálogo, categorias, comunidade, missões e postar mod ficam aqui, separados dos mods de Skyrim, sem misturar.";
+ go49raw("jogo-breve");
+}
+window.pickGame49=function(id){
+ var g=gameById49(id);curGame49=g.id;saveGame49();renderChips49();renderGames49();
+ if(g.ativo){go49raw("inicio");if(typeof toast==="function")toast("🎮 Jogo: Skyrim")}
+ else showBreve49("");
+ return g.id;
+};
+var SEC49={inicio:"Início",catalogo:"Catálogo",categorias:"Categorias",comunidade:"Comunidade",
+ enviar:"Postar mod",missoes:"Missões",detalhe:"Mod",ranking:"Ranking",insignias:"Insígnias",ligas:"Ligas"};
+var _go49=window.go;
+function go49raw(id){if(typeof _go49==="function")_go49(id)}
+window.go=function(id){
+ if(curGame49!=="skyrim"&&SEC49[id]){showBreve49(SEC49[id]);return}
+ go49raw(id);
+};
+window.currentGame49=function(){return curGame49};
+window.GAMES49=GAMES49;
+buildScreens49();injectChips49();renderChips49();renderGames49();
+if(curGame49!=="skyrim")showBreve49("");
+})();
+</script>
+
 </body></html>
