@@ -7784,4 +7784,48 @@ refreshWeekly39();
  jmgMyPosition(typeof _rankKey26!=="undefined"?_rankKey26:"semanal");
 })();
 </script>
+<style id="v40-google-clique">
+/* v40: botão Entrar com o Google clicável em todo caminho.
+   Causa do bug (print/voz do Zyrt 01/01/2027): googleSignIn35 escrevia
+   a caixa de simulação em #googleSim35, que mora dentro da tela
+   #entrada (.screen{display:none} fora da ativa). Clicando pelo Perfil,
+   aba do bot, configurações ou caixa de verificação, a simulação abria
+   numa tela escondida e nada acontecia na tela da pessoa. */
+.googleBtn{position:relative;z-index:2;pointer-events:auto;touch-action:manipulation;cursor:pointer}
+.googleBtn svg,.googleBtn span{pointer-events:none}
+</style>
+<script>
+/* ================= v40: clique do Google abre onde a pessoa vê ================= */
+var _googleSignIn35=googleSignIn35;
+googleSignIn35=function(){
+ if(typeof isBanned==="function"&&isBanned())return bannedToast("entrar na conta");
+ /* garante a tela de entrada montada e VISÍVEL antes de abrir a
+    simulação; sem isso ela nascia escondida e o clique parecia morto */
+ if(!$("googleSim35")&&typeof rebuildEntrada35==="function")rebuildEntrada35();
+ if(typeof go==="function")go("entrada");
+ var r=_googleSignIn35();
+ if(!r&&typeof openAccount==="function"){
+  openAccount();
+  r=_googleSignIn35();
+ }
+ var box=$("googleSim35");
+ if(box&&box.scrollIntoView){
+  try{box.scrollIntoView({behavior:"smooth",block:"center"})}catch(e){box.scrollIntoView()}
+ }
+ return r;
+};
+/* sem id repetido: o botão aparece no Perfil, bot, configurações e
+   verificação ao mesmo tempo; id duplicado é inválido e confunde clique */
+var _googleButtonHTML35=googleButtonHTML35;
+googleButtonHTML35=function(){
+ return _googleButtonHTML35().replace(' id="googleBtn35"',' data-google-btn="1"');
+};
+/* remonta os convites já com o botão novo, sem depender de recarregar */
+(function jmgInit40(){
+ try{if(typeof renderAccountBox==="function")renderAccountBox()}catch(e){}
+ try{if(typeof jmgRenderBot==="function")jmgRenderBot()}catch(e){}
+ try{if(typeof jmgRenderConfig==="function")jmgRenderConfig()}catch(e){}
+ try{if(typeof rebuildEntrada35==="function"&&$("googleSim35")&&!$("googleSim35").innerHTML)rebuildEntrada35()}catch(e){}
+})();
+</script>
 </body></html>
