@@ -6405,4 +6405,270 @@ document.addEventListener("pointerdown",function(e){
 })();
 </script>
 
+<style id="v35-google-login">
+/* v35: entrada com a conta do Google, sem usuário/senha */
+.googleBtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:58px;
+ border-radius:16px;border:1px solid #d9b45b88;background:linear-gradient(180deg,#ffffff,#f1ead9);
+ color:#1c1a14;font-family:inherit;font-size:16.5px;font-weight:900;cursor:pointer;
+ box-shadow:0 10px 28px #d9a94f2e,inset 0 1px 0 #fff}
+.googleBtn:active{transform:translateY(1px)}
+.googleBtn svg{width:24px;height:24px;flex:none}
+.googleBtn:disabled{opacity:.6;cursor:wait}
+.googleSteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 0}
+.googleSteps div{background:#ffffff07;border:1px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center}
+.googleSteps b{display:block;color:var(--gold2);font-size:17px;line-height:1.15}
+.googleSteps span{display:block;margin-top:4px;color:var(--muted);font-size:11.5px;line-height:1.35;font-weight:750}
+.googleSimBox{margin-top:14px;border:1px solid #b48cff66;background:#8b5cf614;border-radius:16px;padding:14px}
+.googleSimBox h3{margin:0 0 6px}
+.simTag{display:inline-block;padding:3px 9px;border-radius:999px;background:#8b5cf62b;border:1px solid #b48cff66;
+ color:#d8c2ff;font-size:10.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase}
+#completeProfile35{margin-top:14px}
+@media(max-width:520px){.googleSteps{grid-template-columns:1fr 1fr 1fr}.googleBtn{font-size:15.5px}}
+</style>
+<script>
+/* ================= v35: entrar com a conta do Google =================
+   Correção do Zyrt (01/01/2027): nada de usuário/senha na entrada.
+   Conta única site+bot entra com o Google; ver mods é livre e, depois
+   do login, a verificação libera baixar/converter/progredir.
+   Neste site de teste o botão abre SIMULAÇÃO rotulada: não fala com o
+   Google, não coleta e-mail nem senha. Login Google real depende do
+   OAuth configurado pelo Katsuo. Conta antiga do teste mantém o mesmo
+   progresso (migração no teste); migração real depende do Katsuo. */
+function googleG35(){
+ return '<svg viewBox="0 0 48 48" aria-hidden="true">'
+ +'<path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/>'
+ +'<path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>'
+ +'<path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>'
+ +'<path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>';
+}
+function googleButtonHTML35(){
+ return '<button type="button" class="googleBtn" id="googleBtn35" onclick="googleSignIn35()">'
+  +googleG35()+'<span>Entrar com o Google</span></button>';
+}
+function hasOldTestProgress35(){
+ try{return !!(typeof isLogged==="function"&&isLogged())||
+  (typeof localHadProgress==="function"&&localHadProgress())}catch(e){return false}
+}
+function rebuildEntrada35(reason){
+ var wrap=document.querySelector("#entrada .entryWrap");
+ if(!wrap)return false;
+ var panel=wrap.querySelector(".panel");
+ if(!panel)return false;
+ var old=hasOldTestProgress35();
+ panel.innerHTML=
+  '<p class="warnBox" id="authReason" style="margin-top:0">'
+  +esc(reason||"Ver os mods é livre, sem conta. Pra baixar, converter e guardar seu progresso, entra com o Google e verifica sua conta.")
+  +'</p>'
+  +googleButtonHTML35()
+  +'<div class="googleSteps">'
+  +'<div><b>1</b><span>Entrar com o Google</span></div>'
+  +'<div><b>2</b><span>Verificar a conta</span></div>'
+  +'<div><b>3</b><span>Baixar e converter</span></div></div>'
+  +'<p class="muted">A mesma conta vale no site e na aba do bot, já conectada. Depois de verificar, ela libera baixar, converter, testar e ganhar XP/prêmios.</p>'
+  +(old?'<p class="okBox">Já tinha conta ou progresso neste teste? Entrar com o Google mantém seu progresso aqui, sem apagar nada.</p>':"")
+  +'<div id="googleSim35"></div>'
+  +'<div id="completeProfile35"></div>'
+  +'<div class="actions"><button class="btnGhost big" onclick="guestBrowse()">SÓ QUERO VER OS MODS →</button></div>'
+  +'<p class="muted" style="margin-bottom:0"><span class="simTag">simulação de teste</span> '
+  +'Neste site de teste, o botão não fala com o Google de verdade e não pede seu e-mail nem sua senha. '
+  +'No site oficial, ele abre a tela do Google pra você escolher sua conta.</p>';
+ return true;
+}
+function googleSignIn35(){
+ if(typeof isBanned==="function"&&isBanned())return bannedToast("entrar na conta");
+ var box=$("googleSim35");
+ if(!box){rebuildEntrada35();box=$("googleSim35")}
+ if(!box)return false;
+ box.innerHTML='<div class="googleSimBox"><span class="simTag">simulação de teste</span>'
+  +'<h3>Entrar com o Google</h3>'
+  +'<p class="muted" style="margin-top:0">Aqui no teste é só uma simulação pra você ver o caminho: '
+  +'nenhuma conta do Google é acessada e nenhum e-mail ou senha é pedido. '
+  +'Depois de entrar, a conta fica aguardando verificação — baixar e converter só liberam depois de verificar.</p>'
+  +'<div class="actions"><button class="btnGold big" id="googleContinue35" onclick="continueGoogle35()">CONTINUAR SIMULAÇÃO</button></div>'
+  +'<div class="actions"><button class="btnGhost big" onclick="cancelGoogle35()">CANCELAR</button></div></div>';
+ if(box.scrollIntoView)box.scrollIntoView({behavior:"smooth",block:"center"});
+ return true;
+}
+function cancelGoogle35(){var box=$("googleSim35");if(box)box.innerHTML="";return true}
+function randomTest35(n){
+ var chars="abcdefghijklmnopqrstuvwxyz0123456789",out="";
+ try{var a=new Uint32Array(n);crypto.getRandomValues(a);
+  for(var i=0;i<n;i++)out+=chars[a[i]%chars.length];return out}catch(e){}
+ for(var j=0;j<n;j++)out+=chars[Math.floor(Math.random()*chars.length)];
+ return out;
+}
+function markGoogle35(){
+ if(typeof AUTH!=="undefined"&&AUTH){
+  AUTH.provider="google-simulacao-teste";
+  try{localStorage.setItem(AUTH_KEY,JSON.stringify(AUTH))}catch(e){}
+ }
+ if(typeof S!=="undefined"&&S.account)S.account.provider="google-simulacao-teste";
+}
+function showCompleteProfile35(){
+ var box=$("completeProfile35");
+ if(!box){rebuildEntrada35();box=$("completeProfile35")}
+ if(!box)return false;
+ var plat=(S.profile&&S.profile.plat)||(S.settings&&S.settings.plat)||"PS3";
+ box.innerHTML='<div class="googleSimBox"><h3>Completar perfil</h3>'
+  +'<p class="muted" style="margin-top:0">Isso é depois do login e dá pra mudar quando quiser no Perfil e nas Configurações.</p>'
+  +'<label class="fieldLabel" for="profileName35">Nome de aventureiro</label>'
+  +'<input class="fieldInput" id="profileName35" type="text" maxlength="30" placeholder="Como aparece no perfil e ranking" value="'+esc((S.profile&&S.profile.name)||"")+'">'
+  +'<label class="fieldLabel">Sua plataforma</label>'
+  +'<div class="platGrid" style="margin-top:0" id="profilePlat35">'
+  +'<button type="button" class="platCard'+(plat==="PS3"?" on":"")+'" data-p="PS3" onclick="profilePick35(this)"><span class="check">✓</span><b>PS3</b><small>PlayStation 3</small></button>'
+  +'<button type="button" class="platCard'+(plat==="Xbox 360"?" on":"")+'" data-p="Xbox 360" onclick="profilePick35(this)"><span class="check">✓</span><b>Xbox 360</b><small>Xbox 360</small></button>'
+  +'</div>'
+  +'<div class="actions"><button class="btnGold big" onclick="saveProfile35()">SALVAR E CONTINUAR</button></div>'
+  +'<div class="actions"><button class="btnGhost big" onclick="skipProfile35()">PULAR POR AGORA</button></div></div>';
+ go("entrada");
+ if(box.scrollIntoView)box.scrollIntoView({behavior:"smooth",block:"center"});
+ return true;
+}
+function profilePick35(btn){
+ if(!btn||!btn.parentNode)return;
+ btn.parentNode.querySelectorAll(".platCard").forEach(function(b){b.classList.remove("on")});
+ btn.classList.add("on");
+}
+function afterProfile35(){
+ if(typeof isVerified==="function"&&isVerified()){go("inicio");return}
+ go("bot");
+ toast("Conta conectada. Agora verifica sua conta pra baixar e converter — ver mods continua livre.");
+}
+function saveProfile35(){
+ var name=($("profileName35")?$("profileName35").value:"").trim();
+ var btn=document.querySelector("#profilePlat35 .platCard.on");
+ var plat=btn?btn.dataset.p:"PS3";
+ if(name)S.profile.name=name;
+ S.profile.plat=plat;S.settings.plat=plat;
+ if(typeof syncPlat==="function")syncPlat(plat);
+ if(typeof ME!=="undefined"&&name)ME=jmgSlug(name);
+ jmgSave();syncProfile();renderAccountBox();jmgRenderConfig();jmgRenderBot();
+ toast("Perfil salvo"+(name?", "+name:"")+".");
+ afterProfile35();
+ return true;
+}
+function skipProfile35(){afterProfile35();return true}
+function localGoogleSession35(){
+ var name=(S.profile&&S.profile.name)||"Aventureiro";
+ AUTH={token:"simulacao-local-teste",provider:"google-simulacao-teste",
+  member:{id:"google-sim-teste",username:jmgSlug(name)||"aventureiro_teste"}};
+ try{localStorage.setItem(AUTH_KEY,JSON.stringify(AUTH))}catch(e){}
+ S.account.id=AUTH.member.id;S.account.username=AUTH.member.username;
+ S.profile.entered=true;
+ applyServerAccount({verified:false,verificationState:"nao_verificada",verificationSource:""});
+ jmgSave();renderAccountBox();jmgRenderConfig();jmgRenderBot();
+ return showCompleteProfile35();
+}
+function continueGoogle35(){
+ var btn=$("googleContinue35");
+ if(btn){btn.disabled=true;btn.textContent="AGUARDE…"}
+ /* migração no teste: conta antiga continua a mesma, progresso mantido */
+ if(typeof isLogged==="function"&&isLogged()){
+  markGoogle35();jmgSave();renderAccountBox();jmgRenderConfig();jmgRenderBot();
+  toast("Simulação de teste: conta conectada com o Google e progresso mantido.");
+  return showCompleteProfile35();
+ }
+ /* conta de teste criada por baixo dos panos só pra sincronizar no
+    backend de teste; a pessoa não digita usuário nem senha */
+ var username="google_teste_"+randomTest35(8);
+ var pass=randomTest35(24);
+ return apiFetch("/api/auth/register",{method:"POST",body:{username:username,password:pass}})
+  .then(function(r){
+   return afterLogin(r.member,r.token,true);
+  }).then(function(){
+   markGoogle35();
+   toast("Simulação de teste: entrou com o Google. Agora completa o perfil e verifica a conta.");
+   return showCompleteProfile35();
+  }).catch(function(){
+   return localGoogleSession35();
+  });
+}
+/* entrada antiga não existe mais: qualquer caminho cai no Google */
+authTab=function(){return rebuildEntrada35()};
+doAuth=function(){return googleSignIn35()};
+openAccount=function(reason){
+ rebuildEntrada35(reason||"Pra baixar, converter e guardar seu progresso, entra com o Google e verifica sua conta. Ver os mods continua livre, sem conta.");
+ go("entrada");
+};
+requireAccount=function(action){
+ if(isLogged())return true;
+ openAccount("Pra "+action+", entra com o Google e verifica sua conta. Ver os mods continua livre, sem conta.");
+ toast("Entra com o Google pra "+action+". Ver mods é livre.");
+ return false;
+};
+requireVerified=function(action){
+ if(isBanned()){bannedToast(action);return false}
+ if(!isLogged()){
+  openAccount("Pra "+action+", entra com o Google e verifica sua conta. Ver os mods continua livre, sem conta.");
+  toast("Entra com o Google e verifica pra "+action+". Ver mods é livre.");
+  return false;
+ }
+ if(!isVerified()){openVerification(action);return false}
+ return true;
+};
+/* caixa de verificação e perfil falam Google, não criar conta */
+var _verificationBox35=verificationBoxHTML;
+verificationBoxHTML=function(){
+ if(accountState()==="sem_conta"){
+  return '<div class="warnBox">Ver os mods é livre, sem conta. Pra baixar e converter, entra com o Google e faz a verificação.</div>'
+   +'<div class="actions">'+googleButtonHTML35()+'</div>';
+ }
+ return _verificationBox35();
+};
+var _renderAccountBox35=renderAccountBox;
+renderAccountBox=function(){
+ _renderAccountBox35();
+ var box=$("accountBox");if(!box)return;
+ box.innerHTML=box.innerHTML
+  .replace(/ENTRAR \/ CRIAR CONTA/g,"ENTRAR COM O GOOGLE")
+  .replace(/entra na sua conta e verifica/g,"entra com o Google e verifica")
+  .replace(/onclick="openAccount\(\)"/g,'onclick="openAccount()"');
+ if(isLogged()&&box.innerHTML.indexOf("Entrada com o Google")<0){
+  box.innerHTML=box.innerHTML.replace("</h3>",
+   '</h3><div class="row"><span>Entrada com o Google</span><b>'
+   +((AUTH&&AUTH.provider==="google-simulacao-teste")?"simulação de teste":"conectada")
+   +'</b></div>');
+ }
+};
+var _jmgRenderConfig35=jmgRenderConfig;
+jmgRenderConfig=function(){
+ _jmgRenderConfig35();
+ var x=$("cfgProgText"),a=$("cfgProgActions");
+ if(x)x.innerHTML=x.innerHTML.replace(/Crie uma conta pra ele morar nela/g,
+  "Entra com o Google pra ele morar na sua conta");
+ if(a)a.innerHTML=a.innerHTML.replace(/ENTRAR \/ CRIAR CONTA/g,"ENTRAR COM O GOOGLE");
+};
+/* simulação local de verificação só quando a sessão é a simulada local;
+   com conta do backend de teste, quem confirma continua o servidor */
+var _simulateVerification35=simulateVerification;
+simulateVerification=function(){
+ if(typeof AUTH!=="undefined"&&AUTH&&AUTH.token==="simulacao-local-teste"){
+  if(isBanned())return bannedToast("verificar a conta");
+  applyServerAccount({verified:true,verificationState:"verificada",verificationSource:"simulacao-teste"});
+  if(AUTH.member)AUTH.member.verified=true;
+  try{localStorage.setItem(AUTH_KEY,JSON.stringify(AUTH))}catch(e){}
+  jmgSave();jmgRenderBot();renderAccountBox();jmgRenderConfig();
+  toast("⚠ Simulação de teste: conta marcada como verificada só aqui no site de teste.");
+  return true;
+ }
+ return _simulateVerification35();
+};
+var _startVerification35=startVerification;
+startVerification=function(){
+ if(typeof AUTH!=="undefined"&&AUTH&&AUTH.token==="simulacao-local-teste"){
+  if(isBanned())return bannedToast("verificar a conta");
+  if(isVerified()){toast("Sua conta já está verificada ✓");return true}
+  S.account.verificationState="aguardando";jmgSave();jmgRenderBot();renderAccountBox();
+  toast("Verificação iniciada: sua conta ficou aguardando verificação.");
+  return true;
+ }
+ return _startVerification35();
+};
+/* montagem v35 */
+(function jmgInit35(){
+ rebuildEntrada35();
+ renderAccountBox();jmgRenderConfig();jmgRenderBot();
+})();
+</script>
+
 </body></html>
