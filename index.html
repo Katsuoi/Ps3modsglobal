@@ -46,7 +46,7 @@ window.__jmg41Teto=setTimeout(function(){
    teto de 4s revelava no meio do parse em celular lento; a foto do hero
    ainda era trocada no fim do arquivo. Agora: hero já nasce com a foto
    final, revelação só no fim de tudo e guarda de versão contra cache. */
-window.JMG60={versao:"20270101-v65",
+window.JMG60={versao:"20270101-v66",
  decide:function(atual,remota,urlV){
   if(!remota||remota===atual)return null;
   if(remota<atual)return null;
@@ -16526,4 +16526,137 @@ window.ponte65={
  else pronto();
 })();
 </script>
+<!-- v66: moldura ADM/moderador de verdade (print Zyrt 01/01/2027 22:05).
+ Causa: papel57 lia contaGoogle35(), função inexistente -> sempre "membro",
+ então admin/moderador nunca ganhava o círculo girando. Agora lê o cargo
+ real: panelRole32/isAdmin/AUTH/memberOf. Nome Katsuo sozinho não dá cargo. -->
+<style id="v66-moldura-adm">
+.mold66{position:relative!important;overflow:visible!important}
+.mold66::after{content:"";position:absolute;inset:-5px;border-radius:50%;pointer-events:none;z-index:3;
+ background:conic-gradient(from 0deg,transparent 0 14%,var(--m66a,#f5c451) 27%,#fff3c4 34%,transparent 45% 56%,var(--m66b,#9b5cff) 69%,transparent 82% 100%);
+ -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));
+ mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));
+ filter:drop-shadow(0 0 5px var(--m66a,#f5c451));
+ animation:mold66spin 7s linear infinite}
+@keyframes mold66spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.mold66::after{animation:none}}
+.mold66-admin{--m66a:#f5c451;--m66b:#ffdf8a}
+.mold66-moderador{--m66a:#9b5cff;--m66b:#f5c451}
+.mold66-classe{--m66a:#3ecf6e;--m66b:#f5c451}
+.mold66-temporada{--m66a:#4db2ff;--m66b:#9b5cff}
+.mold66-lenda{--m66a:#ff5c8a;--m66b:#f5c451}
+#role66Chip{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:5px 11px;
+ font-size:12px;font-weight:800;letter-spacing:.04em}
+#role66Chip.admin{background:linear-gradient(135deg,#f5c451,#c9932b);color:#241a05}
+#role66Chip.moderador{background:#2c1c4d;color:#d9c8ff;border:1px solid #9b5cff88}
+</style>
+<script>
+(function(){
+"use strict";
+function papel66(){
+ try{if(typeof panelRole32==="function"){var r=panelRole32();
+  if(r==="admin"||r==="moderador")return r}}catch(e){}
+ try{if(typeof isAdmin!=="undefined"&&isAdmin)return "admin"}catch(e){}
+ try{if(typeof S!=="undefined"&&S.isAdmin)return "admin"}catch(e){}
+ try{if(typeof AUTH!=="undefined"&&AUTH&&(AUTH.role==="admin"||AUTH.admin===true))return "admin";
+  if(typeof AUTH!=="undefined"&&AUTH&&AUTH.role==="moderador")return "moderador"}catch(e){}
+ try{if(typeof memberOf==="function"&&typeof ME!=="undefined"){var m=memberOf(ME);
+  if(m&&(m.role==="admin"||m.role==="moderador"))return m.role}}catch(e){}
+ return "membro";
+}
+function molduraOk66(id){
+ var p=papel66();
+ if(id==="nenhuma")return true;
+ if(id==="admin")return p==="admin";
+ if(id==="moderador")return p==="admin"||p==="moderador";
+ try{return !!(window.MOLD57&&MOLD57.ok(id))}catch(e){return false}
+}
+function equipada66(){
+ try{var eq=S.moldura57&&S.moldura57.equipada;
+  if(eq==="nenhuma")return "";
+  if(eq&&molduraOk66(eq))return eq}catch(e){}
+ var p=papel66();
+ if(p==="admin")return "admin";
+ if(p==="moderador")return "moderador";
+ return "";
+}
+var IDS66=["admin","moderador","classe","temporada","lenda"];
+function aplicar66(el){
+ if(!el||!el.classList)return;
+ IDS66.forEach(function(id){el.classList.remove("mold66-"+id);el.classList.remove("mold57-"+id)});
+ el.classList.remove("mold66");el.classList.remove("mold57");
+ var eq=equipada66();
+ if(eq){el.classList.add("mold66");el.classList.add("mold66-"+eq);
+  el.dataset.moldura66=eq}else delete el.dataset.moldura66;
+}
+function meuNome66(){
+ var nomes=[];
+ try{if(typeof ME!=="undefined"&&ME)nomes.push(String(ME))}catch(e){}
+ try{var h=document.querySelector("#perfil h2,#perfil .profName44,#perfil .profileName");
+  if(h&&h.textContent)nomes.push(h.textContent.trim())}catch(e){}
+ try{if(typeof S!=="undefined"&&S.account){nomes.push(S.account.nome||"",S.account.name||"",S.account.username||"")}}catch(e){}
+ return nomes.filter(Boolean);
+}
+function decorar66(){
+ if(typeof document==="undefined")return;
+ document.querySelectorAll("#perfil .avatarWrap,#perfil .profileAvatar57").forEach(aplicar66);
+ var nomes=meuNome66();
+ document.querySelectorAll(".rank,.rankRow,.senderRow,.g53Msg,.g53Member,.postedBy51,.communityRow,.memberRow").forEach(function(row){
+  var t=row.textContent||"";
+  var meu=nomes.some(function(n){return n&&t.indexOf(n)>-1});
+  if(!meu)return;
+  row.querySelectorAll(".ravatarInit,.ravatar,.senderAva,.g53Ava,.postedByAva51,.avatarWrap").forEach(aplicar66);
+ });
+ /* selo de cargo visível no perfil: confirma conta marcada admin/mod */
+ var p=papel66(),chip=document.getElementById("role66Chip");
+ if(p==="membro"){if(chip)chip.remove()}
+ else{
+  if(!chip){
+   chip=document.createElement("span");chip.id="role66Chip";
+   var alvo=document.querySelector("#perfil .tag44,#perfil .simTag");
+   if(alvo&&alvo.parentNode)alvo.parentNode.insertBefore(chip,alvo);
+   else{var nome=document.querySelector("#perfil h2");
+    if(nome&&nome.parentNode)nome.parentNode.appendChild(chip)}
+  }
+  if(chip){chip.className=p;chip.textContent=p==="admin"?"ADMIN":"MODERADOR"}
+ }
+ /* caixa de molduras: opções admin/mod liberadas conforme cargo real */
+ document.querySelectorAll("#mold57Box .mold57Opt").forEach(function(opt){
+  var oc=opt.getAttribute("onclick")||"";
+  var m=oc.match(/equiparMoldura57\('([^']+)'\)/);if(!m)return;
+  var ok=molduraOk66(m[1]);
+  opt.classList.toggle("lock",!ok);
+  opt.classList.toggle("on",(equipada66()||"nenhuma")===m[1]);
+ });
+}
+window.equiparMoldura57=function(id){
+ if(!molduraOk66(id)){if(typeof toast==="function")toast("Essa moldura ainda não foi conquistada.");return false}
+ if(typeof S!=="undefined"){if(!S.moldura57)S.moldura57={};
+  S.moldura57.equipada=id==="nenhuma"?"nenhuma":id}
+ if(typeof jmgSave==="function")jmgSave();
+ decorar66();
+ if(typeof toast==="function")toast(id==="nenhuma"?"Moldura removida.":"Moldura equipada.");
+ return true;
+};
+if(typeof setAccountRole32==="function"){
+ var _role66=setAccountRole32;
+ setAccountRole32=function(role,btn){var r=_role66(role,btn);
+  setTimeout(decorar66,0);return r};
+}
+if(typeof go==="function"){
+ var _go66=go;
+ go=function(id){var r=_go66(id);setTimeout(decorar66,30);return r};
+}
+var timer66=null;
+try{
+ new MutationObserver(function(){
+  if(timer66)return;
+  timer66=setTimeout(function(){timer66=null;decorar66()},350);
+ }).observe(document.body,{childList:true,subtree:true});
+}catch(e){}
+window.MOLD66={papel:papel66,ok:molduraOk66,equipada:equipada66,decorar:decorar66};
+setTimeout(decorar66,0);setTimeout(decorar66,600);
+})();
+</script>
+
 </body></html>
