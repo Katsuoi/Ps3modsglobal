@@ -16654,6 +16654,20 @@ try{
   timer66=setTimeout(function(){timer66=null;decorar66()},350);
  }).observe(document.body,{childList:true,subtree:true});
 }catch(e){}
+/* varredura v66: contaGoogle35 não existia e quebrava também a busca do
+   painel e o nome no XP; saveState idem na troca de jogo. Ponte pras
+   funções reais, cargo sempre do papel66 (nunca do nome). */
+if(typeof window.contaGoogle35!=="function"){
+ window.contaGoogle35=function(){
+  var nome="";try{nome=typeof ME!=="undefined"?String(ME||""):""}catch(e){}
+  var ver=false;try{ver=!!(typeof AUTH!=="undefined"&&AUTH&&(AUTH.verified||AUTH.provider))}catch(e){}
+  return {role:papel66(),nome:nome,name:nome,slug:nome,verified:ver,email:"",numero:""};
+ };
+}
+if(typeof window.saveState!=="function"){
+ window.saveState=function(){if(typeof jmgSaveSoon==="function")jmgSaveSoon();
+  else if(typeof jmgSave==="function")jmgSave()};
+}
 window.MOLD66={papel:papel66,ok:molduraOk66,equipada:equipada66,decorar:decorar66};
 setTimeout(decorar66,0);setTimeout(decorar66,600);
 })();
