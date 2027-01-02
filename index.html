@@ -46,7 +46,7 @@ window.__jmg41Teto=setTimeout(function(){
    teto de 4s revelava no meio do parse em celular lento; a foto do hero
    ainda era trocada no fim do arquivo. Agora: hero já nasce com a foto
    final, revelação só no fim de tudo e guarda de versão contra cache. */
-window.JMG60={versao:"20270101-v66",
+window.JMG60={versao:"20270101-v67",
  decide:function(atual,remota,urlV){
   if(!remota||remota===atual)return null;
   if(remota<atual)return null;
@@ -16670,6 +16670,166 @@ if(typeof window.saveState!=="function"){
 }
 window.MOLD66={papel:papel66,ok:molduraOk66,equipada:equipada66,decorar:decorar66};
 setTimeout(decorar66,0);setTimeout(decorar66,600);
+})();
+</script>
+
+<!-- v67: chat da guilda fora do Cloudflare (Supabase direto do celular).
+     Sem projeto Supabase configurado: aviso honesto e simulação local do teste.
+     Com projeto: passe curto do nosso servidor (1 requisição por sessão) e
+     mensagem direto celular -> Supabase, sem gastar a cota diária do site. -->
+<style>
+.g67Status{margin:10px 0;padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.45;
+ background:rgba(255,196,64,.08);border:1px solid rgba(255,196,64,.35);color:#f3e2b3}
+.g67Status.on{background:rgba(64,255,170,.08);border-color:rgba(64,255,170,.4);color:#c9f5df}
+</style>
+<script>
+(function(){
+"use strict";
+var MAXLEN67=240,MAXMSG67=50,TTL67=24*60*60*1000,MAXMIN67=6;
+var cfg67=null,passe67=null,ws67=null,wsGuild67="",enviadas67=[];
+function esc67(x){return String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;")
+ .replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function guildId67(){
+ try{var g=JSON.parse(localStorage.getItem("jmg-guildas-v53")||"{}");
+  return g.myGuildId||""}catch(e){return""}}
+function me67(){try{return String(typeof ME!=="undefined"&&ME?ME:
+ (typeof S!=="undefined"&&S.profile&&S.profile.name)||"")}catch(e){return""}}
+function toast67(m){if(typeof toast==="function")toast(m)}
+function status67(){
+ var wrap=document.getElementById("g53ChatWrap");if(!wrap)return;
+ var el=document.getElementById("g67Status");
+ if(!el){el=document.createElement("div");el.id="g67Status";el.className="g67Status";
+  var head=wrap.querySelector(".g53ChatHead");
+  if(head&&head.nextSibling)wrap.insertBefore(el,head.nextSibling);else wrap.appendChild(el)}
+ if(cfg67&&cfg67.configurado){
+  el.className="g67Status on";
+  el.innerHTML="<b>Chat fora do Cloudflare, ligado.</b> A mensagem vai direto do seu "
+   +"celular pro servidor do chat, sem gastar o limite diário do site. Últimas "
+   +MAXMSG67+" mensagens, apaga em 24h.";
+ }else{
+  el.className="g67Status";
+  el.innerHTML="<b>Chat da guilda ainda em simulação neste aparelho.</b> O servidor do "
+   +"chat (fora do Cloudflare, pra não gastar o limite diário do site) ainda não foi "
+   +"criado. Quando ligar: últimas "+MAXMSG67+" mensagens, apaga em 24h, texto curto.";
+ }}
+function carregarCfg67(){
+ if(cfg67)return Promise.resolve(cfg67);
+ return fetch("/api/guilda/status").then(function(r){return r.json()})
+  .then(function(d){cfg67=d||{configurado:false};status67();return cfg67})
+  .catch(function(){cfg67={configurado:false};status67();return cfg67});
+}
+function pedirPasse67(){
+ var gid=guildId67();
+ if(passe67&&passe67.guildId===gid&&passe67.exp>Date.now()+30000)
+  return Promise.resolve(passe67);
+ var tok="";try{tok=(typeof AUTH!=="undefined"&&AUTH&&AUTH.token)||""}catch(e){}
+ return fetch("/api/guilda/passe",{method:"POST",
+  headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok},
+  body:JSON.stringify({guildId:gid})})
+  .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}})})
+  .then(function(x){
+   if(!x.ok||!x.d.passe)throw new Error(x.d.error||"sem passe");
+   passe67={guildId:gid,token:x.d.passe,exp:x.d.expiresAt};return passe67});
+}
+function sbHeaders67(p){
+ return{"apikey":cfg67.anonKey,"Authorization":"Bearer "+p.token,
+  "Content-Type":"application/json"}}
+function buscar67(){
+ var gid=guildId67();if(!gid)return Promise.resolve([]);
+ return pedirPasse67().then(function(p){
+  var cut=new Date(Date.now()-TTL67).toISOString();
+  var url=cfg67.supabaseUrl+"/rest/v1/guild_messages?guild_id=eq."
+   +encodeURIComponent(gid)+"&created_at=gte."+encodeURIComponent(cut)
+   +"&order=created_at.desc&limit="+MAXMSG67;
+  return fetch(url,{headers:sbHeaders67(p)}).then(function(r){
+   if(!r.ok)throw new Error("chat "+r.status);return r.json()})
+   .then(function(rows){return rows.reverse()})});
+}
+function pintar67(rows){
+ var chat=document.getElementById("g53Chat");if(!chat)return;
+ var me=me67();
+ chat.innerHTML=rows.length?rows.map(function(m){
+  var mine=m.author_name===me;
+  var hora=new Date(m.created_at).toLocaleTimeString("pt-BR",
+   {hour:"2-digit",minute:"2-digit"});
+  return '<div class="g53Msg'+(mine?" me":"")+'"><div class="g53Bubble">'
+   +(mine?"":'<div class="g53Who">'+esc67(m.author_name)+"</div>")
+   +esc67(m.body)
+   +(m.flagged?'<div class="g53Time">⚠ sinalizado pro agente/painel</div>':"")
+   +'<div class="g53Time">'+hora+"</div></div></div>"}).join("")
+  :'<p class="g53Sub">Nenhuma mensagem nas últimas 24h.</p>';
+ chat.scrollTop=chat.scrollHeight;
+}
+function realtime67(){
+ var gid=guildId67();
+ if(!gid||(ws67&&wsGuild67===gid&&ws67.readyState<=1))return;
+ fechar67();
+ pedirPasse67().then(function(p){
+  var url=cfg67.supabaseUrl.replace(/^https:/,"wss:")
+   +"/realtime/v1/websocket?apikey="+encodeURIComponent(cfg67.anonKey)
+   +"&vsn=1.0.0";
+  ws67=new WebSocket(url);wsGuild67=gid;
+  var ref=1;
+  ws67.onopen=function(){
+   ws67.send(JSON.stringify({topic:"realtime:guilda-"+gid,event:"phx_join",
+    payload:{config:{postgres_changes:[{event:"INSERT",schema:"public",
+     table:"guild_messages",filter:"guild_id=eq."+gid}]},
+     access_token:p.token},ref:String(ref++)}));
+  };
+  ws67.onmessage=function(ev){
+   try{var m=JSON.parse(ev.data);
+    if(m.event==="postgres_changes")buscar67().then(pintar67).catch(function(){});
+   }catch(e){}};
+  ws67.onclose=function(){ws67=null;wsGuild67=""};
+ }).catch(function(){});
+}
+function fechar67(){if(ws67){try{ws67.close()}catch(e){}ws67=null;wsGuild67=""}}
+function enviar67(text){
+ text=String(text||"").trim().slice(0,MAXLEN67);
+ if(!text)return Promise.resolve(false);
+ if(/^@pen[eé]lope\s+/i.test(text))return Promise.resolve(null); /* ponte, fluxo antigo */
+ var cut=Date.now()-60000;
+ enviadas67=enviadas67.filter(function(t){return t>=cut});
+ if(enviadas67.length>=MAXMIN67){
+  toast67("Calma: no máximo "+MAXMIN67+" mensagens por minuto.");
+  return Promise.resolve(false)}
+ return pedirPasse67().then(function(p){
+  return fetch(cfg67.supabaseUrl+"/rest/v1/guild_messages",{method:"POST",
+   headers:Object.assign(sbHeaders67(p),{"Prefer":"return=minimal"}),
+   body:JSON.stringify({guild_id:guildId67(),author_name:me67(),body:text})});
+ }).then(function(r){
+  if(!r.ok)throw new Error("chat "+r.status);
+  enviadas67.push(Date.now());
+  return buscar67().then(pintar67).then(function(){return true});
+ }).catch(function(e){
+  toast67("Não deu pra enviar pro chat da guilda agora. Tenta de novo já já.");
+  return false});
+}
+/* intercepta o envio só quando o Supabase está configurado;
+   sem conta, o fluxo local de simulação continua, com o aviso honesto */
+document.addEventListener("submit",function(e){
+ if(!e.target||e.target.id!=="g53Composer")return;
+ if(!cfg67||!cfg67.configurado)return;
+ var inp=document.getElementById("g53Input");
+ if(!inp||/^@pen[eé]lope\s+/i.test(inp.value))return;
+ e.preventDefault();e.stopPropagation();
+ var texto=inp.value;
+ enviar67(texto).then(function(ok){if(ok)inp.value=""});
+},true);
+var obs67=new MutationObserver(function(){
+ if(document.getElementById("g53ChatWrap")){
+  status67();
+  if(cfg67&&cfg67.configurado){realtime67()}
+ }else if(ws67){fechar67()}
+});
+document.addEventListener("DOMContentLoaded",function(){
+ carregarCfg67();
+ obs67.observe(document.body,{childList:true,subtree:true});
+});
+if(document.readyState!=="loading"){carregarCfg67();
+ obs67.observe(document.body,{childList:true,subtree:true})}
+window.CHAT67={status:status67,enviar:enviar67,buscar:buscar67,
+ cfg:function(){return cfg67},fechar:fechar67};
 })();
 </script>
 
