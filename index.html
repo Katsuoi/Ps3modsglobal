@@ -46,7 +46,7 @@ window.__jmg41Teto=setTimeout(function(){
    teto de 4s revelava no meio do parse em celular lento; a foto do hero
    ainda era trocada no fim do arquivo. Agora: hero já nasce com a foto
    final, revelação só no fim de tudo e guarda de versão contra cache. */
-window.JMG60={versao:"20270101-v67",
+window.JMG60={versao:"20270102-v68",
  decide:function(atual,remota,urlV){
   if(!remota||remota===atual)return null;
   if(remota<atual)return null;
@@ -16831,6 +16831,221 @@ if(document.readyState!=="loading"){carregarCfg67();
  obs67.observe(document.body,{childList:true,subtree:true})}
 window.CHAT67={status:status67,enviar:enviar67,buscar:buscar67,
  cfg:function(){return cfg67},fechar:fechar67};
+})();
+</script>
+
+<!-- v68: busca mascarada da Penelope no ar do lado deles; ponte segue
+     fechada esperando secret. Painel status/fila/historico com cache,
+     sem polling frequente: so atualiza sozinho com painel aberto E
+     job ativo, a cada 60s. Busca mascarada pronta atras do proxy
+     fail-closed: sem secret nada e buscado e nada finge sucesso.
+     E-mail/numero inteiros nunca aparecem, so mascarados. -->
+<style>
+.p68Box{margin-top:12px;padding:12px;border:1px solid var(--line);
+ border-radius:15px;background:#ffffff06}
+.p68Box h4{margin:0 0 6px;font-size:13px}
+.p68Box p{margin:0 0 9px;font-size:12px;color:var(--muted);line-height:1.45}
+.p68Row{display:flex;gap:8px;flex-wrap:wrap}
+.p68Row .admInput{flex:1 1 200px;min-height:44px}
+.p68Row button,.p68Btns button{min-height:44px;border-radius:12px;
+ border:1px solid var(--line);background:#ffffff08;color:var(--text);
+ font:inherit;font-size:12.5px;font-weight:850;cursor:pointer;padding:0 14px}
+.p68Btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:9px;margin-top:10px}
+@media(min-width:700px){.p68Btns{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.p68Out{margin-top:10px;font-size:12.5px;line-height:1.55;word-break:break-word}
+.p68Out .p68Card{border:1px solid var(--line);border-radius:12px;
+ padding:10px 12px;background:#ffffff05}
+.p68Muted{color:var(--muted);font-size:11.5px}
+</style>
+<script>
+(function(){
+"use strict";
+/* ---------- cache painel: status/fila/historico ---------- */
+var TTL68={status:60000,fila:30000,historico:60000};
+var cache68={},voando68={},jobAtivo68=false,ultimaFila68=0;
+function esc68(x){return String(x==null?"":x).replace(/&/g,"&amp;")
+ .replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function chave68(op,dados){
+ dados=dados||{};
+ if(op==="historico")return op+":"+(dados.accountId||"sel")+":"+(dados.limit||20);
+ return op;
+}
+function temJobAtivo68(r){
+ try{
+  var s=JSON.stringify(r||{});
+  if(/"(convertendo|converting|processando|running|ativo|active)"/i.test(s))
+   return true;
+  var lista=(r&&(r.jobs||r.fila||r.queue||r.itens))||[];
+  if(Array.isArray(lista))return lista.some(function(j){
+   return j&&/convert|process|running|ativo|fila|queue|aguard/i
+    .test(String(j.status||j.estado||""))&&
+    !/pronto|ready|erro|error|cancel/i.test(String(j.status||j.estado||""));
+  });
+ }catch(e){}
+ return false;
+}
+var _chamar48=null;
+function chamarCache68(op,dados){
+ dados=dados||{};
+ if(!TTL68[op]||dados.force68){
+  var p=_chamar48(op,dados);
+  if(TTL68[op])p=p.then(function(r){
+   cache68[chave68(op,dados)]={t:Date.now(),r:r};
+   if(op==="fila"){jobAtivo68=temJobAtivo68(r);ultimaFila68=Date.now()}
+   return r;
+  });
+  return p;
+ }
+ var k=chave68(op,dados),c=cache68[k];
+ if(c&&Date.now()-c.t<TTL68[op])return Promise.resolve(c.r);
+ if(voando68[k])return voando68[k];
+ voando68[k]=_chamar48(op,dados).then(function(r){
+  cache68[k]={t:Date.now(),r:r};
+  if(op==="fila"){jobAtivo68=temJobAtivo68(r);ultimaFila68=Date.now()}
+  delete voando68[k];return r;
+ },function(e){delete voando68[k];throw e});
+ return voando68[k];
+}
+function painelAberto68(){
+ if(typeof document==="undefined"||document.visibilityState==="hidden")
+  return false;
+ var box=document.getElementById("ag42Box");
+ return !!(box&&box.offsetParent!==null);
+}
+/* sem polling frequente: checagem local barata a cada 15s, busca na
+   ponte no maximo a cada 60s e SO com painel aberto + job ativo */
+function tick68(){
+ if(!painelAberto68()||!jobAtivo68)return false;
+ if(Date.now()-ultimaFila68<60000)return false;
+ chamarCache68("fila",{force68:true}).then(function(){
+  if(typeof renderAgente42==="function")renderAgente42();
+ }).catch(function(){});
+ return true;
+}
+if(typeof setInterval==="function")setInterval(tick68,15000);
+/* ---------- busca mascarada (proxy fail-closed) ---------- */
+function buscar68(termo){
+ termo=String(termo||"").trim();
+ var body={idem:"ag68-"+Date.now()+"-buscar-"
+  +Math.random().toString(36).slice(2,10)};
+ if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(termo))body.email=termo.toLowerCase();
+ else{
+  var num=termo.replace(/[^\d+]/g,"");
+  if(!/^\+?\d{10,15}$/.test(num))
+   return Promise.reject(new Error("busca_invalida"));
+  body.numero=num.charAt(0)==="+"?num:"+"+num;
+ }
+ var headers={"Content-Type":"application/json"};
+ try{var adm=sessionStorage.getItem("ps3adm")
+   ||localStorage.getItem("ps3adm")||"";
+  if(adm)headers.Authorization="Bearer "+adm;}catch(e){}
+ return fetch("/api/ponte/painel/buscar",{method:"POST",headers:headers,
+  body:JSON.stringify(body)}).then(function(res){
+   return res.json().catch(function(){return{}}).then(function(d){
+    if(!res.ok||(d&&d.ok===false)){
+     var err=new Error((d&&d.error)||("ponte-http-"+res.status));
+     err.dados=d;throw err;
+    }
+    return d;
+   });
+  });
+}
+function pintarBusca68(el,d){
+ /* so campos mascarados/opacos; contato inteiro nunca pinta */
+ var linhas=[];
+ if(d.name)linhas.push("<b>"+esc68(d.name)+"</b>");
+ if(d.accountId)linhas.push("Conta: "+esc68(d.accountId));
+ if(d.emailMasked)linhas.push("E-mail: "+esc68(d.emailMasked));
+ if(d.numeroMasked)linhas.push("Número: "+esc68(d.numeroMasked));
+ linhas.push(d.verified?"Verificada":"Não verificada"
+  +(d.pending?" · pendente":"")+(d.banned?" · BANIDA":""));
+ if(d.plan)linhas.push("Plano: "+esc68(d.plan)
+  +(d.tickets!==undefined?" · tickets "+esc68(d.tickets):""));
+ el.innerHTML='<div class="p68Card">'+linhas.join("<br>")+"</div>";
+}
+function acaoBusca68(){
+ var inp=document.getElementById("p68Termo"),out=document.getElementById("p68Out");
+ if(!inp||!out)return false;
+ if(typeof admAdminGuard==="function"&&!admAdminGuard())return false;
+ out.innerHTML='<span class="p68Muted">Buscando…</span>';
+ buscar68(inp.value).then(function(d){pintarBusca68(out,d||{})})
+ .catch(function(e){
+  var msg=(e&&e.message)||"ponte-aguardando-ligacao";
+  out.innerHTML='<div class="p68Card">'
+   +(msg==="ponte-aguardando-ligacao"
+     ?"🔌 <b>Busca mascarada pronta</b>, mas a ponte ainda está fechada "
+      +"esperando o secret combinado fora do chat. Nada foi buscado."
+     :msg==="busca_invalida"
+     ?"Escreve o e-mail completo ou o número completo com DDI (ex.: +55…). "
+      +"Busca é exata, sem pedaço."
+     :msg==="conta_nao_encontrada"?"Nenhuma conta com esse contato."
+     :msg==="limite_busca_hora"?"Limite de buscas da hora atingido, espera um pouco."
+     :"⚠️ Ponte recusou: "+esc68(msg))
+   +"</div>";
+ });
+ return true;
+}
+function acaoPainel68(op,force){
+ var out=document.getElementById("p68Out");
+ if(typeof admAdminGuard==="function"&&!admAdminGuard())return false;
+ chamarCache68(op,{force68:!!force}).then(function(r){
+  if(out)out.innerHTML='<div class="p68Card">'
+   +esc68(JSON.stringify(r).slice(0,600))
+   +'<br><span class="p68Muted">'
+   +(op==="fila"?(jobAtivo68?"Job ativo: atualiza sozinho a cada 60s "
+      +"com o painel aberto.":"Sem job ativo: sem atualização automática.")
+     :"Guardado em cache por "+(TTL68[op]/1000)+"s pra não gastar a ponte.")
+   +"</span></div>";
+  if(typeof toast==="function")toast("✅ "+op+" recebido da ponte.");
+ }).catch(function(e){
+  var msg=(e&&e.message)||"ponte-aguardando-ligacao";
+  if(out)out.innerHTML='<div class="p68Card">'
+   +(msg==="ponte-aguardando-ligacao"
+     ?"🔌 Ponte fechada esperando o secret. Nada foi buscado no bot."
+     :"⚠️ Ponte: "+esc68(msg))+"</div>";
+ });
+ return true;
+}
+window.buscarMascarado68=acaoBusca68;
+window.painelCache68=acaoPainel68;
+function injetar68(){
+ var box=document.getElementById("ag42Box");
+ if(!box||document.getElementById("p68Box"))return;
+ var d=document.createElement("div");
+ d.id="p68Box";d.className="p68Box";
+ d.innerHTML="<h4>Buscar pessoa (mascarado)</h4>"
+  +"<p>E-mail completo ou número completo com DDI. Volta só nome, "
+  +"conta opaca e contato mascarado — e-mail e número inteiros nunca "
+  +"saem do bot. Status, fila e histórico ficam em cache e só "
+  +"atualizam sozinhos com o painel aberto e job ativo.</p>"
+  +'<div class="p68Row"><input class="admInput" id="p68Termo" type="text" '
+  +'placeholder="email@exemplo.com ou +5511999999999" '
+  +'onkeydown="if(event.key===\'Enter\')buscarMascarado68()">'
+  +'<button type="button" onclick="buscarMascarado68()">Buscar</button></div>'
+  +'<div class="p68Btns">'
+  +'<button type="button" onclick="painelCache68(\'status\')">Status do bot</button>'
+  +'<button type="button" onclick="painelCache68(\'fila\')">Fila</button>'
+  +'<button type="button" onclick="painelCache68(\'historico\')">Histórico</button>'
+  +'<button type="button" onclick="painelCache68(\'fila\',true)">Atualizar fila agora</button>'
+  +"</div>"
+  +'<div class="p68Out" id="p68Out"></div>';
+ box.appendChild(d);
+}
+if(typeof PONTE48!=="undefined"&&PONTE48.chamar&&!PONTE48._v68){
+ _chamar48=PONTE48.chamar.bind(PONTE48);
+ PONTE48.chamar=function(op,dados){return chamarCache68(op,dados)};
+ PONTE48._v68=true;
+ if(PONTE48.rotas)PONTE48.rotas.buscar=["POST","/painel/buscar"];
+}
+if(typeof renderAgente42==="function"&&!renderAgente42._v68){
+ var _render68=renderAgente42;
+ renderAgente42=function(){var r=_render68();injetar68();return r};
+ renderAgente42._v68=true;
+}
+window.PAINEL68={cache:cache68,ttl:TTL68,buscar:buscar68,tick:tick68,
+ chamar:chamarCache68,jobAtivo:function(){return jobAtivo68},
+ painelAberto:painelAberto68,injetar:injetar68};
 })();
 </script>
 
