@@ -16686,6 +16686,7 @@ setTimeout(decorar66,0);setTimeout(decorar66,600);
 (function(){
 "use strict";
 var MAXLEN67=240,MAXMSG67=50,TTL67=24*60*60*1000,MAXMIN67=6;
+var API67=(location.hostname.indexOf("teste.")===0? "https://ps3modsglobal-community-api-test.madarauchiha76189.workers.dev":"");
 var cfg67=null,passe67=null,ws67=null,wsGuild67="",enviadas67=[];
 function esc67(x){return String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;")
  .replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
@@ -16714,7 +16715,7 @@ function status67(){
  }}
 function carregarCfg67(){
  if(cfg67)return Promise.resolve(cfg67);
- return fetch("/api/guilda/status").then(function(r){return r.json()})
+ return fetch(API67+"/api/guilda/status").then(function(r){return r.json()})
   .then(function(d){cfg67=d||{configurado:false};status67();return cfg67})
   .catch(function(){cfg67={configurado:false};status67();return cfg67});
 }
@@ -16723,7 +16724,7 @@ function pedirPasse67(){
  if(passe67&&passe67.guildId===gid&&passe67.exp>Date.now()+30000)
   return Promise.resolve(passe67);
  var tok="";try{tok=(typeof AUTH!=="undefined"&&AUTH&&AUTH.token)||""}catch(e){}
- return fetch("/api/guilda/passe",{method:"POST",
+ return fetch(API67+"/api/guilda/passe",{method:"POST",
   headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok},
   body:JSON.stringify({guildId:gid})})
   .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}})})
